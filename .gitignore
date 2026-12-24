@@ -1,0 +1,8 @@
+node_modules/
+.env
+Flora-AI.html
+flora-riwayat-*.json
+flora-asli-*.json
+flora-hasil-*.json
+flora-tanpa-latar-*.png
+flora-masker-*.png

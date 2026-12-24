@@ -1,0 +1,36 @@
+# Uji antarmuka
+
+Gunakan browser dengan ukuran desktop dan HP.
+
+1. Pilih Monstera. Periksa label Contoh, nama ilmiah, famili, dan persentase piksel hijau. Simpan dan buka Tersimpan. Buka hasil, hapus, lalu periksa Riwayat.
+2. Unggah public/sample0.webp. Pilih Potong foto, geser batas kiri, dan gunakan potongan. Pastikan lebar foto berubah. Tekan Foto awal dan pastikan resolusi kembali.
+3. Pilih Simpan analisis warna. Buka ulang halaman dan periksa Tersimpan. Pastikan hasil lokal tidak mencantumkan prediksi spesies.
+4. Pilih kamera dan berikan izin. Uji pergantian kamera bila tersedia lalu ambil foto. Periksa indikator kamera padam setelah pengambilan. Ulangi pada Tangkap layar di browser desktop. Tolak izin pada percobaan berikutnya dan pastikan unggah tetap berfungsi.
+5. Pilih Visual 3D dan seret gambar. Uji tombol perbesar, perkecil, dan Foto 2D. Jalankan juga tanpa internet. Untuk membedakan mode render, buka konsol DevTools saat Visual 3D terbuka dan jalankan `document.querySelector('#cloud canvas').getContext('webgl2')`. Hasil berupa konteks WebGL jika Three.js aktif dan null untuk Canvas 2D.
+6. Untuk pengujian dengan kunci yang valid, kirim foto satu tanaman. Pastikan kandidat muncul atau ada pesan jika layanan tidak menemukan kecocokan. Jangan gunakan gambar berisi informasi pribadi.
+
+## Pemeriksaan tambahan versi 0.2.0
+
+7. Jalankan `npm run test:ui` setelah `npm ci`. Pengujian memakai Chrome atau Edge dengan profil sementara. Kamera dan layar menggunakan Canvas. Lakukan uji perangkat asli pada langkah 4 secara terpisah.
+8. Pilih Selada dan aktifkan **Sorot hijau**. Periksa apakah bagian hijau tampak terang dan bagian lain lebih gelap. Bandingkan dengan angka di panel. Ulangi dengan foto yang dipotong. Saat membuka ulang foto pribadi, perhatikan perbedaan penghitungan ulang pada pratinjau kecil.
+9. Periksa label pada **Visual 3D**. Coba halaman server dan HTML hasil build saat offline. WebGL yang tersedia seharusnya menampilkan **Three.js · WebGL**. Ulangi pada browser tanpa WebGL dan periksa **Canvas 2D**. Pastikan geser, perbesar dan kembali ke foto berfungsi pada kedua renderer.
+10. Di **Riwayat**, coba pencarian nama ilmiah dan filter sumber. Uji **Ekspor** hanya pada profil uji dengan contoh bawaan. Buka profil kosong dan impor file yang baru dibuat. Pastikan favorit kembali dan impor kedua tidak membuat duplikat. Uji file JSON yang rusak dan pastikan riwayat lama tetap utuh.
+11. Untuk pengujian kegagalan, pakai simulasi bawaan di `npm test` dan `npm run test:ui`. Hindari mengubah data asli pada profil pribadi. Pastikan foto tetap dapat ditinjau setelah pembatalan identifikasi dan permintaan yang dibatalkan tidak menambah riwayat.
+12. Saat ada kunci, cek label **Kunci Pl@ntNet terpasang** sebelum identifikasi pertama. Gunakan hanya foto yang diizinkan untuk dikirim. Periksa perubahan label setelah respons sukses dan tombol analisis lokal sesudah layanan gagal.
+
+
+## Segmentasi 0.3.0
+
+13. Tekan **Segmentasi** pada Monstera awal. Bandingkan kontur daun dan lubang dengan foto asli. Pot seharusnya hilang pada **Tanpa latar**. Unduh kedua jenis PNG dan periksa transparansi dan warna masker.
+14. Pilih contoh Selada. Buka **Segmentasi** dan coba sensitivitas 0, 50 dan 100. Periksa kotak, luas, peringatan tepi foto, warna dan penggeser **Bandingkan**. Simpan ringkasan dan pastikan Riwayat hanya mempunyai satu catatan untuk pemindaian itu.
+15. Ulangi pada unggahan. Klik **Gunakan hasil** lalu **Simpan analisis**. Pastikan tombol **Segmentasi pratinjau** tidak menimpa ringkasan yang sudah disimpan. Potong foto baru setelah menerapkan seleksi sementara dan pastikan pengukuran sebelumnya hilang.
+16. Coba gambar merah tanpa daun. Pastikan layar memberi panduan dan menonaktifkan tombol unduh. Ulangi uji foto dalam HTML mandiri tanpa internet. Jalankan pada HP fisik untuk memeriksa performa, navigasi dan geser dengan sentuhan.
+17. Sebelum menggunakan data untuk perbandingan pertumbuhan, kumpulkan foto berizin dan anotasi manual. Uji latar hijau, cahaya redup, daun kuning dan tumpang tindih secara terpisah. Jangan menafsirkan area piksel sebagai ukuran sentimeter.
+
+## Pengukuran 0.4.0
+
+18. Buka **Simulasi pengukuran**. Pastikan keempat sudut marker terdeteksi, garis dimensi dan satuan terlihat, serta simulasi tidak masuk riwayat. Uji perubahan skala dan kembalikan ke 5 cm.
+19. Unduh marker dari halaman pengukuran dan ulangi saat demo HTML luring. Cetak dengan skala 100%, verifikasi sisi hitam dan garis uji. Tempatkan penanda sejajar dengan tajuk. Bandingkan lebar objek yang diketahui dengan hasil Flora, lalu ulangi setelah mengubah jarak dan sudut kamera.
+20. Unggah gambar tanpa marker dan periksa bahwa centang simpan pengukuran belum aktif. Masukkan panjang acuan, tandai dua titik, geser titik dan uji masukan tidak valid. Gunakan penggaris untuk mengukur jarak yang berbeda dari acuan. Ulangi pada foto samping untuk tinggi.
+21. Buka **Bandingkan dengan penggaris asli** dan masukkan pengukuran independen. Cek selisih pada layar, riwayat setelah muat ulang, ekspor dan impor. Pastikan acuan tidak terbawa ke foto baru. Uji hasil lama dengan kalibrasi yang belum lengkap dan pastikan hasil tersimpan tetap utuh.
+

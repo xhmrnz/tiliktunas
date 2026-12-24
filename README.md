@@ -1,0 +1,689 @@
+# FLORA AI
+
+**Pemindai tanaman berbasis web · Prototipe 0.4.0 · 24 Desember 2026**
+
+FLORA AI membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
+
+**Mulai di Windows** dengan [Jalankan-Flora.cmd](Jalankan-Flora.cmd) dan buka [Flora lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `Flora-AI.html` setelah [membuat demo](#membuat-demo-satu-file).
+
+**Baru di 0.4.0** — Coba **Simulasi pengukuran** dari halaman Pemindai. Untuk foto sendiri, pilih **Ukur tanaman**. Gunakan [marker Flora siap cetak](output/pdf/Marker-Flora.pdf) atau tandai dua titik pada penggaris di foto. Flora mengestimasi lebar, panjang dan luas proyeksi area hijau. [Cara mengukur](#pengukuran-dalam-sentimeter) menjelaskan kalibrasi, penyimpanan dan keterbatasan. Seluruh proses ini berjalan di browser tanpa kunci API.
+
+Kamera fisik dan layanan identifikasi dengan kunci asli masih perlu diuji. Akurasi pengukuran fisik belum divalidasi di lapangan. Model prediksi dan IoT masih dalam [rencana pengembangan](#10-roadmap-12-fase).
+
+## Isi dokumen
+
+- [1. Migrasi ke Codex](#1-migrasi-ke-codex)
+- [2. Menjalankan aplikasi](#2-menjalankan-aplikasi)
+- [3. Alur pengguna dan status fitur](#3-alur-pengguna-dan-status-fitur)
+- [4. Arsitektur dan berkas](#4-arsitektur-dan-berkas)
+- [5. Pengolahan foto dan visualisasi 3D](#5-pengolahan-foto-dan-visualisasi-3d)
+- [6. Kontrak API](#6-kontrak-api)
+- [7. Data dan privasi](#7-data-dan-privasi)
+- [8. Pengujian dan pemecahan masalah](#8-pengujian-dan-pemecahan-masalah)
+- [9. Prioritas menuju versi 1.0](#9-prioritas-menuju-versi-10)
+- [10. Roadmap 12 fase](#10-roadmap-12-fase)
+- [11. Rancangan pengukuran dan AI](#11-rancangan-pengukuran-dan-ai)
+- [12. Pengembangan arsitektur dan data](#12-pengembangan-arsitektur-dan-data)
+- [13. Referensi dan lisensi](#13-referensi-dan-lisensi)
+
+## 1. Migrasi ke Codex
+
+### Paket awal 0.1.0
+
+Paket berisi sumber aplikasi, aset, pengujian, contoh konfigurasi, serta dokumen ini. Folder hasil ekstrak menjadi direktori kerja. Arsip tidak memuat `.env` pribadi, `node_modules`, akun, data browser, riwayat Git, konfigurasi model, atau transkrip percakapan. Belum ada repositori jarak jauh, instalasi di PC pengguna, atau deployment publik yang terkonfirmasi.
+
+1. Ekstrak ke lokasi yang kamu kelola, misalnya `D:\Projects\flora`. Pastikan `package.json`, `server.js`, `public`, dan `test` terlihat pada tingkat yang sama dengan README ini. Hindari membuka folder induk jika ada dua lapis folder setelah ekstraksi.
+2. Di aplikasi desktop, pilih **Codex → Work in → This computer** dan buka folder tersebut sebagai proyek lokal. Periksa kembali direktori kerja di terminal. Gunakan `Get-Location` di PowerShell atau `pwd` di Linux dan macOS. Lihat [panduan lingkungan Codex](https://learn.chatgpt.com/docs/environments/modes) dan [proyek lokal](https://learn.chatgpt.com/docs/projects).
+3. Jika menggunakan Codex CLI yang sudah terpasang, jalankan `codex` dari root proyek. Jika tersedia di akun, pilih **GPT-6.3 Astra** lewat pemilih model atau `codex -m gpt-6.3-astra`. Pengguna menginginkan kemampuan penalaran tertinggi yang tersedia untuk pekerjaan kompleks. Pilihan aktual bergantung pada akun dan klien. [Panduan model Codex](https://learn.chatgpt.com/docs/models) menjelaskan cara mengaturnya.
+4. Jalankan aplikasi dan pengujian sebelum mengubah kode. Gunakan folder ini sebagai sumber utama. `Flora-AI.html` adalah hasil build yang bisa dibuat ulang.
+5. Jika pengembangan akan dilacak dengan Git, periksa dulu apakah direktori sudah berada di dalam repositori. Gunakan repositori yang sesuai, tinjau `.gitignore` dan pastikan kredensial serta foto pribadi tidak masuk commit. Tidak diperlukan GitHub untuk menjalankan versi ini.
+
+### Prompt migrasi awal 0.1.0 (arsip)
+
+> Baca README.md FLORA AI sampai selesai dan periksa kode aktual di folder ini. Lanjutkan prototipe 0.1.0 yang sudah ada. Gunakan bahasa Indonesia yang ringkas saat melaporkan hasil. Fokus pertama adalah menjalankan aplikasi di komputer lokal, menguji API lokal dan build, serta memeriksa apakah Three.js benar-benar aktif atau Canvas yang berjalan. Pertahankan web responsif, kamera, unggah, tangkap layar, crop, riwayat, dan mode tanpa kunci. Jangan mencetak isi .env. Jangan kirim foto pribadi ke layanan luar untuk pengujian tanpa izin. Kerjakan prioritas menuju 1.0 di bagian 9, satu perubahan yang dapat diuji pada satu waktu. Jelaskan berkas yang berubah, tes yang lulus, batas pengujian, dan langkah berikutnya. Perbarui README jika perilaku berubah.
+
+### Keputusan produk yang perlu dijaga
+
+- Platform utama adalah **web** untuk komputer dan HP. Antarmuka menggunakan bahasa Indonesia dengan interaksi yang tetap mudah melalui sentuhan.
+- Gunakan **Three.js** untuk visualisasi interaktif. Pertahankan jalur Canvas ketika modul atau WebGL tidak tersedia.
+- Mulai dari satu individu tanaman per pemindaian. Identifikasi spesies, pengukuran individu, dan prediksi pertumbuhan memerlukan data yang berbeda.
+- Tampilkan sumber hasil secara jelas. Foto contoh memiliki label bawaan, persentase hijau merupakan perhitungan gambar, dan hasil Pl@ntNet merupakan kandidat spesies.
+- Dahulukan pemindai yang stabil. Masukkan matematika, computer vision, dan model yang dilatih sendiri secara bertahap. Skala fisik, pengamatan berulang, dan hasil timbangan perlu dikumpulkan sebelum membuat klaim ukuran atau berat.
+
+## 2. Menjalankan aplikasi
+
+### Pilih mode
+
+| Kemampuan | HTML mandiri | Server tanpa kunci | Server dengan kunci valid |
+|---|---|---|---|
+| Contoh, unggah, crop, analisis warna | Ya | Ya | Ya |
+| Kamera dan tangkap layar | Tergantung izin browser untuk file lokal | Tergantung perangkat dan izin | Tergantung perangkat dan izin |
+| Riwayat lokal | Jika penyimpanan file lokal diizinkan | Ya | Ya |
+| Visual 3D | Three.js tertanam bila tersedia saat build, dengan Canvas cadangan | Three.js lokal atau CDN, dengan Canvas cadangan | Sama |
+| Segmentasi dan pengukuran | Ya, bila OpenCV.js tertanam saat build | Ya, bila dependensi terpasang | Sama |
+| Identifikasi spesies foto pribadi | Tidak | Tidak | Ya, dengan internet dan kuota |
+| Koneksi ke GBIF | Tidak | Tidak | Bila diperlukan untuk kandidat utama |
+
+### Server lokal untuk pengembangan
+
+Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 0.4.0.
+
+Di terminal dalam folder `flora`, jalankan perintah berikut.
+
+```sh
+node --version
+npm --version
+npm ci
+npm test
+npm run build
+npm run test:ui
+npm start
+```
+
+- `npm run test:ui` menggunakan Chrome atau Edge terpasang. Langkah ini opsional untuk menjalankan aplikasi. Gunakan `npm ci --omit=dev` bila hanya memerlukan server dan build.
+- Buka [FLORA AI lokal](http://127.0.0.1:3000/). Terminal harus tetap terbuka. Hentikan server dengan `Ctrl+C`.
+- Periksa [status server](http://127.0.0.1:3000/api/status). Tanpa kunci dan dengan instalasi Three.js yang berhasil, hasil yang diharapkan ialah `{"ready":false,"local":true}`.
+- Di Windows, `Jalankan-Flora.cmd` memeriksa keberadaan Node, mencoba memasang dependensi bila berkas Three.js atau OpenCV.js tidak ditemukan, lalu menjalankan server. Skrip tidak memasang Node, membuka browser, atau memindahkan sesi Codex secara otomatis.
+- Jika npm diblokir jaringan, `node server.js` tetap bisa berjalan. Three.js akan dicoba melalui CDN bila paket lokal tidak ditemukan. Canvas tetap tersedia tanpa jaringan. Berkas `package-lock.json` menyimpan versi pasti Three.js, OpenCV.js dan alat uji browser. Jika OpenCV.js tidak tersedia, fitur lain termasuk Sorot hijau tetap dapat digunakan.
+- Server hanya mendengarkan di `127.0.0.1`. Alamat tersebut di HP mengacu ke HP itu sendiri. Untuk menguji kamera HP, siapkan alamat HTTPS yang dapat dijangkau perangkat dengan akses terbatas. Lihat [persyaratan kamera](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) dan [berbagi layar](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia).
+
+### Mengaktifkan identifikasi foto pribadi
+
+1. Dapatkan kunci dari [Pl@ntNet](https://my.plantnet.org/).
+2. Salin `.env.example` menjadi `.env` di direktori yang sama dengan `server.js`. Jika `.env` sudah ada, perbarui hanya pengaturan yang diperlukan.
+
+**PowerShell**
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) {
+    Copy-Item -LiteralPath .env.example -Destination .env
+}
+```
+
+**Linux atau macOS**
+
+```sh
+test -f .env || cp .env.example .env
+```
+
+3. Isi nilai kosong setelah tanda sama dengan pada baris pertama. Simpan kunci hanya di server.
+
+```dotenv
+PLANTNET_API_KEY=
+PORT=3000
+```
+
+4. Mulai ulang server dan muat ulang halaman. Jika porta diubah, gunakan alamat yang sesuai. Server membaca konfigurasi saat proses dimulai. Browser membaca status saat halaman dimuat.
+5. Unggah satu foto tanaman. Pilih **Identifikasi tanaman** setelah memeriksa area gambar yang akan dikirim. `ready: true` menunjukkan kunci terisi. Validitas dan kuota baru diketahui saat layanan merespons.
+
+### Membuat demo satu file
+
+```sh
+node build.js
+```
+
+Perintah menghasilkan `Flora-AI.html` di direktori kerja. Untuk nama lain gunakan `node build.js demo-lokal.html`. Skrip menanam HTML, CSS, JavaScript aplikasi, gambar, font, dan teks lisensi. Jika paket Three.js sudah terpasang, skrip juga menanam modul yang diperkecil dan teks lisensi MIT. Versi tersebut mendukung WebGL tanpa internet. Jika paket belum ada saat build, visual mencoba CDN dan tetap dapat berjalan dengan Canvas. Versi ini melewati pemeriksaan status server walaupun file disajikan oleh server statis. Untuk memakai Pl@ntNet, buka halaman utama dari `npm start`.
+
+Build menanam PDF marker sehingga bisa diunduh saat luring. Saat dependensi tersedia, build juga menanam kode OpenCV.js terkompresi gzip, worker dan lisensi. Buka demo di Chrome atau Edge terbaru dengan dukungan WebAssembly, Web Worker dan `DecompressionStream`. Kode OpenCV.js didekompresi saat tampilan segmentasi dibuka.
+
+## 3. Alur pengguna dan status fitur
+
+### Uji cepat tanpa API
+
+1. Buka **Pemindai**. Pratinjau awal menampilkan Monstera. Pilih **Visual 3D**, seret untuk memutar, perbesar tampilan, lalu kembali ke **Foto 2D**.
+2. Pilih contoh **Selada**. Hasil seharusnya menampilkan *Lactuca sativa*, famili Asteraceae, persentase hijau, dan penanda **Contoh**. Tidak ada panggilan identifikasi. Tekan **Sorot hijau** untuk melihat bagian gambar yang dihitung dan tekan sekali lagi untuk kembali.
+3. Tekan **Simpan**, buka **Tersimpan**, lalu buka ulang kartu. Mengubah status simpan hanya mengubah penanda favorit. **Hapus** meminta konfirmasi dan menghapus catatan dari kedua daftar.
+4. Pilih **Pindai lagi**. Unggah `public/sample0.webp` sebagai file biasa. Pilih **Potong foto**, atur kotak, lalu **Gunakan potongan**. Periksa resolusi. **Foto awal** mengembalikan gambar sebelum crop.
+5. Pilih **Simpan analisis warna**. Hasil diberi label **Lokal** dan otomatis masuk Tersimpan. File contoh yang diunggah manual mengikuti alur foto pribadi dan tidak otomatis diberi nama Monstera.
+6. Buka **Riwayat**, cari nama ilmiah atau famili dan pilih sumber. Coba **Ekspor** untuk membuat cadangan lokal. Impor file yang sama dua kali untuk memeriksa bahwa catatan tidak digandakan.
+7. Pada contoh Selada, pilih **Segmentasi** dan **Simpan ke riwayat**. Buka kembali catatan untuk melihat rincian di **Area terpilih**.
+
+8. Dari Pemindai, buka **Simulasi pengukuran**. Periksa bahwa keempat sudut marker ditandai, lalu ubah panjang sisi dari 5 menjadi 2,5 cm. Lebar dan panjang menjadi separuh, sedangkan luas menjadi seperempat. Simulasi tidak menambah riwayat.
+
+### Peta antarmuka
+
+| Area | Perilaku saat ini |
+|---|---|
+| Pemindai · `#scan` | Pratinjau, panel sumber, tiga contoh, garis pindai dekoratif dan tombol perbesar. Escape menutup tampilan yang diperbesar. |
+| Kamera | Meminta akses video tanpa audio, mengutamakan kamera belakang, mencoba lebar 1.920 px. Penggantian kamera bergantung pada perangkat. |
+| Tangkap layar | Meminta sumber melalui dialog browser dan mengambil satu frame setelah tombol ditekan. Sumber dapat dihentikan oleh pengguna. |
+| Unggah | Klik pemilih berkas atau tarik satu file. Bila beberapa file dijatuhkan, hanya file pertama yang dibaca. |
+| Tinjau gambar | Resolusi, persentase hijau, pemotongan, pemulihan foto awal, analisis lokal dan identifikasi bila tersedia. |
+| Segmentasi | Kontur, latar transparan, masker, perbandingan geser, ukuran dalam piksel dan distribusi warna. |
+| Ukur tanaman | Metode ArUco dan dua titik, penggaris interaktif, ukuran dalam cm dan pembanding penggaris fisik. |
+| Hasil | Nama, nama ilmiah, famili jika tersedia, persentase hijau, skor jika tersedia, kandidat alternatif serta tautan GBIF bila ada ID. |
+| Riwayat · `#history` | Pencarian nama atau famili, filter sumber, cadangan JSON dan pemulihan catatan. Entri terbaru muncul lebih dahulu. |
+| Tersimpan · `#saved` | Tampilan tersaring dari riwayat yang sama. Belum ada akun atau sinkronisasi. |
+| Panduan | Cara mengambil foto, arti visualisasi, alur pengiriman gambar, dan penyimpanan data. |
+
+Kamera dan layar menyediakan **pratinjau langsung**. Aplikasi memproses gambar diam pilihan pengguna. Belum ada pengenalan berulang per frame, unggah video rekaman, atau pelacakan banyak tanaman sekaligus.
+
+### Contoh bawaan
+
+| Aset | Nama | Nama ilmiah | Famili |
+|---|---|---|---|
+| `sample0.webp` | Monstera | *Monstera deliciosa* | Araceae |
+| `sample1.webp` | Selada | *Lactuca sativa* | Asteraceae |
+| `sample2.webp` | Tomat | *Solanum lycopersicum* | Solanaceae |
+
+`plant.webp` adalah ilustrasi Monstera dalam pot pada layar awal. Seluruh gambar bawaan dibuat untuk demo. Jangan memasukkannya sebagai data observasi lapangan, label berat, atau bukti akurasi pengenal spesies.
+
+## 4. Arsitektur dan berkas
+
+Aplikasi memakai HTML, CSS, JavaScript biasa dan server HTTP bawaan Node.js. Server menyajikan aset dan menyimpan kunci Pl@ntNet di sisi server. Browser mengelola kamera, pemotongan, visualisasi, dan riwayat. Tidak ada proses training saat aplikasi dijalankan.
+
+```mermaid
+flowchart TD
+    A["Kamera, file atau layar"] --> B["JPEG dan crop opsional"]
+    B --> C["Tinjau foto dan piksel hijau"]
+    C --> D["Simpan analisis lokal"]
+    C --> E["Pilih identifikasi"]
+    E --> F["Server Node.js"]
+    F --> G["Pl@ntNet"]
+    G --> H{"ID GBIF utama ada?"}
+    H -->|Tidak| I["Cocokkan nama di GBIF"]
+    H -->|Ya| J["Hasil identifikasi"]
+    I --> J
+    K["Contoh berlabel"] --> L["Hasil contoh"]
+    D --> M["Riwayat browser"]
+    J --> M
+    L --> M
+    M --> N["Filter Tersimpan"]
+    C --> O["Visual 3D opsional"]
+    C --> P["Segmentasi lokal dengan OpenCV.js"]
+    P --> Q["PNG atau ringkasan untuk riwayat"]
+```
+
+### Peta kode
+
+| Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
+|---|---|
+| [package.json](package.json) | `flora-ai` versi 0.4.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [server.js](server.js) | Membaca konfigurasi, menyediakan aset dan API, memanggil Pl@ntNet melalui `identify()` dan mencari ID GBIF. Mengekspor `server` agar tes bisa memilih porta sementara. |
+| [build.js](build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
+| [Jalankan-Flora.cmd](Jalankan-Flora.cmd) | Peluncur Windows untuk instalasi dependensi dan server. |
+| [.env.example](.env.example) dan [.gitignore](.gitignore) | Contoh konfigurasi tanpa kunci. Pengecualian awal mencakup `node_modules/`, `.env`, serta hasil `Flora-AI.html`. |
+| [public/index.html](public/index.html) | Navigasi, tampilan foto/video, wadah visual 3D, panel dinamis, daftar, dialog, input file dan notifikasi. |
+| [public/style.css](public/style.css) | Tata letak dua kolom desktop, penyesuaian pada 960 px, satu kolom hingga 760 px, dan animasi dengan dukungan pengurangan gerak. |
+| [public/app.js](public/app.js) | `route`, `home`, `live`, `read`, `scale`, `review`, `identify`, `add`, `show` dan pengendalian kamera. |
+| [public/history.js](public/history.js) | Validasi catatan lama, cadangan JSON, penggabungan, penyimpanan dan pemulihan. |
+| [public/library.js](public/library.js) | Antarmuka Riwayat dan Tersimpan, pencarian, impor dan ekspor. |
+| [public/crop.js](public/crop.js) | `openCrop` memetakan koordinat pointer ke piksel gambar. Ada empat slider batas dan validasi luas pilihan positif. |
+| [public/aruco.js](public/aruco.js) | Deteksi ID 0 dari DICT_4X4_50 pada foto di worker dengan OpenCV.js. |
+| [public/measure-core.js](public/measure-core.js) | Kalibrasi, transformasi perspektif, luas masker pada bidang acuan dan jarak dua titik. |
+| [public/measure.js](public/measure.js) | Simulasi, interaksi titik, grafik pengukuran dan pembandingan dengan penggaris. |
+| [output/pdf/Marker-Flora.pdf](output/pdf/Marker-Flora.pdf) | PDF A4 dengan marker 5 × 5 cm dan garis pemeriksa skala 10 cm. |
+| [public/segment.js](public/segment.js) | Tampilan Canvas, pengaturan sensitivitas, siklus hidup worker dan unduhan PNG. |
+| [public/segment-worker.js](public/segment-worker.js) | Pemuatan OpenCV dan pengolahan gambar di Web Worker. |
+| [public/segment-core.js](public/segment-core.js) | Segmentasi HSV, morfologi, komponen terhubung dan statistik area. |
+| [public/cloud.js](public/cloud.js) | `pixels` mengambil sampel warna. `mountCloud` menangani Canvas, pemuatan Three.js, rotasi, perubahan ukuran dan pembersihan sumber daya. |
+| [public/icons.js](public/icons.js) | Ikon Lucide yang dipakai saat elemen dibuat. |
+| `public/dm400.woff`, `public/dm700.woff` | Font lokal DM Sans reguler dan tebal. |
+| `public/plant.webp`, `public/sample0.webp` sampai `sample2.webp` | Ilustrasi utama dan tiga contoh. |
+| [test/aruco.test.js](test/aruco.test.js), [test/measure.test.js](test/measure.test.js) dan [scripts/measurement.js](scripts/measurement.js) | Deteksi marker nyata pada gambar sintetis, geometri terukur dan pengujian antarmuka. |
+| [test/segment.test.js](test/segment.test.js) dan [scripts/segmentation.js](scripts/segmentation.js) | Pengujian OpenCV dengan gambar sintetis dan pengujian segmentasi di browser. |
+| [test/api.test.js](test/api.test.js) | Tes otomatis dengan `node:test` dan respons eksternal simulasi. |
+| [test/history.test.js](test/history.test.js) dan [test/cloud.test.js](test/cloud.test.js) | Validasi riwayat, piksel dan pergantian renderer. |
+| [scripts/ui.js](scripts/ui.js) dan [scripts/media.js](scripts/media.js) | Uji browser otomatis memakai profil sementara, gambar contoh dan video simulasi. |
+| [test/antarmuka.md](test/antarmuka.md) | Langkah uji manual antarmuka. |
+
+Urutan skrip di HTML adalah `icons.js`, `cloud.js`, `crop.js`, `history.js`, `library.js`, `measure-core.js`, `measure.js`, `segment.js`, lalu `app.js`. Fungsi dan variabel digunakan lintas skrip di halaman yang sama. `window.inlineAssets` menandai mode HTML mandiri. Pertahankan urutan ini ketika mengubah pemuatan aset.
+
+### Perpindahan halaman dan sumber daya
+
+`stop()` menaikkan penghitung `generation` untuk mengabaikan hasil operasi lama, melepas tampilan titik, menghentikan track kamera atau layar dan membersihkan `video.srcObject`. Pengguna dapat berpindah halaman saat izin atau respons masih ditunggu. Tombol **Batalkan identifikasi** mempertahankan foto dalam tampilan tinjau. Pembatalan dan navigasi menghentikan permintaan browser. Server meneruskan pembatalan ke layanan luar saat mendeteksi putusnya koneksi. Foto yang sudah terkirim mungkin telah diterima penyedia.
+
+### Arah desain
+
+Antarmuka menggunakan latar terang bernuansa hijau, teks hijau tua, panel putih, sudut membulat, ilustrasi tanaman dan tombol utama yang jelas. Warna utama `#146441` dan teks `#152f24`. Pertahankan label sumber serta hasil yang mudah dibaca di layar kecil.
+
+## 5. Pengolahan foto dan visualisasi 3D
+
+### Dimensi dan kompresi
+
+| Tahap | Implementasi |
+|---|---|
+| File masuk | JPG, PNG, atau WebP. Batas browser 10.485.760 byte atau 10 MiB. |
+| Normalisasi | Sisi terpanjang maksimal 1.920 piksel, rasio aspek tetap, tanpa memperbesar foto kecil. Canvas menghasilkan JPEG kualitas 0,90. |
+| Crop | Kotak bisa ditarik dengan mouse atau sentuhan, atau diatur melalui slider. Hasil JPEG kualitas 0,94. Foto awal adalah gambar yang sudah dinormalisasi. |
+| Identifikasi | Browser mengirim JPEG yang sedang ditinjau. Batas server 6.000.000 byte. |
+| Riwayat | Sisi terpanjang maksimal 560 piksel, JPEG kualitas 0,80 sebagai data URL. Contoh memakai indeks aset. |
+
+### Persentase hijau
+
+`pixels(image, 170)` membuat sampel dengan sisi terpanjang 170 piksel. Sampel dengan alpha di bawah 128 dilewati. Nilai kanal RGB berada pada rentang 0–255.
+
+```text
+hijau = G > 1,06 × R dan G > 1,08 × B dan G > 42
+persentase = 100 × jumlah_piksel_hijau / max(jumlah_piksel_valid, 1)
+```
+
+Hasil disimpan sebagai string dengan satu angka desimal. Misalnya, 420 sampel hijau dari 1.000 sampel valid menghasilkan 42,0%. Seluruh area yang terlihat memengaruhi hasil, termasuk rumput, dinding, pot, dan bayangan. Crop dapat mengubah nilainya. Jangan menafsirkan angka ini sebagai persentase kesehatan, luas daun dalam cm², atau akurasi AI.
+
+**Sorot hijau** menumpangkan warna terang pada sampel yang lolos ambang dan menggelapkan sampel lain. Foto dan JPEG yang dikirim tidak berubah. Saat hasil pribadi dibuka kembali, sorotan dihitung ulang pada pratinjau 560 px sehingga angkanya dapat sedikit berbeda dari nilai saat pemindaian yang tetap ditampilkan di panel.
+
+### Segmentasi tanaman
+
+**Coba langsung** dengan tombol **Segmentasi** di foto Monstera dalam pot. Demo ini tidak menambah riwayat. Untuk foto sendiri, unggah atau ambil gambar, potong bila perlu, lalu pilih **Segmentasi**.
+
+- **Kontur** menandai tepi seleksi dan kotak yang melingkupi semua area terpilih. Kotak mencakup celah di antara daun.
+- **Tanpa latar** menunjukkan hasil dengan bagian di luar seleksi dibuat transparan. Pola kotak-kotak hanya untuk pratinjau.
+- **Masker** menampilkan piksel terpilih dalam warna putih dan sisanya hitam. **Bandingkan** menempatkan foto di kiri dan hasil di kanan. Geser garis pemisah atau gunakan tombol panah.
+- Naikkan **Sensitivitas warna** untuk menyertakan lebih banyak hijau pucat atau gelap. Tombol putar balik mengembalikan nilai awal 50. Jika seleksi kosong, ubah sensitivitas atau ganti foto.
+- **PNG transparan** dan **PNG masker** memakai resolusi analisis. Garis kontur, kotak dan teks tidak disertakan.
+- **Gunakan hasil** melampirkan ringkasan pada foto yang sedang ditinjau. Tekan **Simpan analisis** atau lakukan identifikasi untuk menyimpannya. Mengubah potongan foto menghapus seleksi sementara. Jika hasil sudah ada, **Simpan ke riwayat** memperbarui catatan itu.
+- Saat membuka ulang foto pribadi, hanya pratinjau kecil yang tersedia. **Segmentasi pratinjau** bisa menghasilkan angka berbeda. Jika sudah ada ringkasan, perhitungan ulang atas pratinjau tidak menimpa hasil asli. Buka **Area terpilih** pada hasil untuk melihat rincian yang tersimpan.
+
+**Cara membaca hasil** — Luas dalam px² adalah jumlah piksel yang lolos seleksi. Persentase foto membagi luas tersebut dengan jumlah piksel pada resolusi analisis. Tiga persentase warna dihitung di dalam area terpilih saja. Angka ini tidak menentukan kesehatan, ukuran fisik atau berat. Latar dan pot hijau bisa terpilih. Buah merah dan daun yang tidak hijau dapat terlewat. Jika kotak mencapai tepi gambar, periksa kembali apakah bagian tanaman terpotong.
+
+**Pemrosesan lokal** — Canvas mempertahankan rasio gambar dengan sisi terpanjang sampai 1.280 px tanpa memperbesar foto kecil. Worker menerima data RGBA satu kali, mengolahnya dengan OpenCV.js dan mengirim balik masker, kontur serta ringkasan. Aplikasi menghentikan worker ketika pengguna kembali atau berpindah halaman. Server hanya menyajikan pustaka dari `/opencv.js`. Demo HTML memakai pustaka yang tertanam. Foto asli tetap digunakan jika pengguna kemudian memilih identifikasi.
+
+1. Konversi RGBA → RGB → HSV 8-bit. Pada sensitivitas 50, H berkisar 34–80, S minimal 48 dan V minimal 42. Piksel dengan alpha di bawah 128 diabaikan.
+2. Operasi morfologi *opening* memakai kernel elips 3 × 3. Komponen terhubung dengan delapan arah yang lebih kecil dari nilai terbesar antara 9 piksel dan 0,01% gambar dibuang.
+3. Piksel yang tersisa dibagi menurut H. Di bawah 45 masuk kelompok hijau kekuningan, 45–74 hijau, 75 ke atas hijau kebiruan. Rongga tetap dikecualikan saat menghitung luas.
+4. Kotak dihitung dari masker akhir. Pengurangan hasil erosi dari masker menghasilkan kontur dalam. **Sorot hijau** tetap memakai sampel RGB pada bagian sebelumnya sehingga persentasenya dapat berbeda.
+
+### Pengukuran dalam sentimeter
+
+**Persiapan foto**
+
+1. Unduh [marker Flora](output/pdf/Marker-Flora.pdf) dari **Panduan** atau **Marker PDF** di layar pengukuran. Cetak di A4 pada skala 100%. Matikan penyesuaian ke halaman. Pastikan garis pembanding sepanjang 10 cm. Ukur ulang sisi luar kotak hitam tanpa bingkai putih. Sisakan margin putih saat memotong.
+2. Letakkan satu marker di samping tanaman, rata dan sedekat mungkin dengan bidang tajuk. Pastikan marker, keempat sudut hitam dan seluruh tanaman terlihat jelas. Gunakan latar polos yang tidak hijau. Foto tegak lurus dari atas. Hindari lensa sangat lebar.
+3. Unggah foto atau gunakan kamera. Potong foto sebelum mengukur dan pertahankan acuan di dalam gambar. Tekan **Ukur tanaman**. Periksa batas area hijau, sesuaikan sensitivitas bila perlu, lalu pastikan ukuran acuan sesuai.
+
+**Pilihan kalibrasi**
+
+- **ArUco** memakai satu marker `DICT_4X4_50` ID 0. Isikan panjang cetak terukur dalam cm, dengan nilai awal 5 cm. Kotak biru menandai empat sudut. Marker ganda, sisi kurang dari 32 piksel pada gambar analisis atau proyeksi yang tidak stabil tidak dipakai. Bila marker tidak ditemukan, metode manual tersedia.
+- **Dua titik** memakai jarak yang diketahui pada penggaris atau benda datar di foto. Tekan dua ujungnya atau tarik garis, geser setiap titik untuk mengoreksi posisi, lalu masukkan jarak dalam cm. Usahakan acuan sepanjang mungkin, minimal 20 piksel. Skala manual seragam sehingga kamera perlu sejajar dengan bidang ukur. Nilai acuan yang diterima adalah 0,1 sampai 1.000 cm. Koma dan titik desimal didukung.
+- **Penggaris** tersedia setelah kalibrasi. Pilih dua titik lain untuk mengukur jarak. Pada foto samping, tentukan pangkal tepat di atas media tanam dan ujung pucuk untuk memperkirakan tinggi. Acuan harus terletak di bidang vertikal yang sama. Nilai penggaris adalah jarak lurus antara titik pilihan. Flora tidak menentukan pangkal dan pucuk secara otomatis.
+- Gunakan tombol reset di sebelah **Penggaris** untuk menghapus kedua titik alat aktif. Pada kanvas dengan fokus keyboard, gunakan panah untuk bergerak, Shift bersama panah untuk 10 piksel, dan Enter untuk menempatkan titik.
+
+**Membaca dan memeriksa hasil**
+
+Lebar mengikuti sumbu X dan panjang mengikuti sumbu Y pada bidang marker, atau sumbu foto jika memakai metode manual. Kotak putus-putus mencakup seluruh area hijau yang terpilih. Saat memakai ArUco, Flora membentuk homografi dari empat sudut marker dan memproyeksikan tiap rentang piksel hijau ke bidang tersebut. Luas adalah jumlah luas segiempat hasil proyeksi. Celah dan lubang tidak masuk hitungan. Pada mode dua titik, luas sama dengan jumlah piksel terpilih dikalikan kuadrat skala.
+
+Luas dalam cm² merupakan estimasi proyeksi pada bidang acuan. Daun bertumpuk dihitung sekali. Jarak acuan yang berbeda dari tajuk, distorsi lensa, daun di luar bidang, latar hijau dan tajuk terpotong dapat mengubah hasil. Kalibrasi ini belum mencakup koreksi distorsi intrinsik lensa.
+
+Buka **Bandingkan dengan penggaris asli**. Pilih lebar, panjang atau penggaris interaktif, lalu masukkan ukuran fisik independen pada arah yang sama. Selisih absolut adalah nilai mutlak perbedaan estimasi dan pengukuran aktual. Persentasenya dihitung terhadap nilai aktual. Hasil satu pengamatan tidak menunjukkan akurasi umum aplikasi.
+
+Gunakan **Gunakan hasil** lalu **Simpan analisis** untuk foto baru. Untuk hasil yang sudah ada, gunakan **Simpan ke riwayat**. Buka rincian **Estimasi luas** untuk melihat kalibrasi, ukuran, jarak dan selisih. Mengubah potongan foto membatalkan pengukuran sementara. Pada pratinjau foto pribadi, panjang acuan yang tersimpan bisa digunakan lagi, tetapi marker perlu dideteksi ulang atau titik ditandai kembali karena resolusinya berbeda. Pratinjau tidak menimpa hasil asli yang sudah tersimpan.
+
+### Visual 3D
+
+- Setiap sampel valid menjadi satu titik berwarna. X dan Y berasal dari posisi pada gambar. Z dihitung dari kecerahan dengan rumus `z = ((R + 2G + B) / 1020 − 0,5) × 0,35`.
+- Indikator **Three.js · WebGL** atau **Canvas 2D** mengikuti renderer yang sudah menggambar. Jika konteks WebGL hilang, Canvas mengambil alih. HTML mandiri memprioritaskan modul tertanam. Saat server menemukan `node_modules/three/build/three.module.js`, klien mengimpor `./three.js`. Jika berkas lokal tidak terdeteksi, klien mencoba jsDelivr untuk versi 0.170.0. Jika impor gagal, tampilan Canvas tetap dapat digunakan.
+- Implementasi Three.js memakai `Scene`, `OrthographicCamera`, `WebGLRenderer`, `BufferGeometry`, `PointsMaterial` dan `Points`. Canvas memproyeksikan titik yang sama dengan perhitungan rotasi.
+- Seret horizontal untuk memutar dan vertikal untuk memiringkan. Animasi otomatis menghormati `prefers-reduced-motion`. Saat keluar, fungsi pelepas menghentikan animasi, observer dan sumber daya WebGL.
+- Foto yang dibuka dari riwayat memakai pratinjau. Visualnya bisa berbeda dari foto resolusi penuh. **Sumbu Z tidak merekam jarak kamera.** Pengukuran nyata membutuhkan kalibrasi tersendiri.
+
+## 6. Kontrak API
+
+Basis lokal bawaan adalah [http://127.0.0.1:3000](http://127.0.0.1:3000). Semua contoh respons di bawah bersifat ilustratif. Tidak ada API untuk akun, daftar tanaman, riwayat server, atau pengukuran.
+
+### GET /api/status
+
+```json
+{
+  "ready": false,
+  "local": true
+}
+```
+
+| Atribut | Arti |
+|---|---|
+| `ready` | Server mendeteksi nilai `PLANTNET_API_KEY` setelah spasi awal dan akhir dibuang. |
+| `local` | Berkas modul Three.js ada saat server mulai. Keberhasilan WebGL perlu diperiksa di browser. |
+
+### POST /api/identify
+
+| Bagian | Nilai yang diharapkan |
+|---|---|
+| `Content-Type` | `image/jpeg` |
+| `X-Flora` | `scan` |
+| Body | Byte JPEG secara langsung, maksimum 6.000.000 byte |
+| Sukses | Array hingga tiga kandidat, mengikuti urutan Pl@ntNet |
+| Gagal | Status HTTP 4xx atau 5xx dengan objek JSON `{"error":"Pesan untuk pengguna","code":"KODE"}` |
+
+Contoh satu objek di dalam array respons, dengan skor fiktif dan tanpa ID GBIF.
+
+```json
+[
+  {
+    "score": 0.87,
+    "latin": "Lactuca sativa",
+    "name": "Selada",
+    "family": "Asteraceae",
+    "id": ""
+  }
+]
+```
+
+1. Server memeriksa header, ketersediaan kunci, ukuran, serta struktur JPEG termasuk penanda awal dan akhir, panjang segmen, dimensi positif dan data pemindaian. Server tidak mendekode seluruh piksel.
+2. Server membungkus gambar sebagai multipart dengan `images=photo.jpg` dan `organs=auto` untuk [Pl@ntNet single-species identification](https://my.plantnet.org/doc/api/identify). Endpoint upstream adalah `POST /v2/identify/all` pada `my-api.plantnet.org`, dengan batas waktu 25 detik. Versi aplikasi ini mengirim satu foto. API penyedia mendukung hingga lima foto dari individu yang sama.
+3. Nama umum pertama dipakai bila ada. Jika kosong, aplikasi menggunakan nama ilmiah tanpa nama penulis. Nama umum belum dijamin berbahasa Indonesia. Skor dari 0 hingga 1 ditampilkan dalam persen dengan satu angka desimal.
+4. Jika kandidat tertinggi belum memiliki ID GBIF, server mengirim nama ilmiah ke [GBIF Species API](https://techdocs.gbif.org/en/openapi/v1/species) melalui `GET /v1/species/match?name=...`, dengan batas waktu 3,5 detik. Hanya kecocokan `EXACT` yang diambil dari pencarian ini. Kegagalan GBIF tidak membatalkan hasil utama. ID untuk tautan harus berupa angka.
+5. Data identifikasi disimpan di browser setelah respons sukses dan masih relevan dengan sesi tinjau.
+
+### Perilaku kesalahan saat ini
+
+| HTTP | Kode | Arti |
+|---|---|---|
+| 400 | `INVALID_HEADERS`, `INVALID_JPEG` | Header atau struktur gambar tidak sesuai |
+| 405 | `METHOD_NOT_ALLOWED` | Gunakan POST |
+| 413 | `IMAGE_TOO_LARGE` | Ukuran melebihi 6.000.000 byte |
+| 422 | `NO_MATCH`, `IMAGE_REJECTED` | Tidak ada kandidat atau penyedia menolak foto |
+| 429 | `QUOTA_EXCEEDED` | Kuota habis |
+| 500 | `INTERNAL_ERROR` | Gangguan pemrosesan internal |
+| 502 | `BAD_RESPONSE`, `PROVIDER_ERROR` | Respons tidak valid atau penyedia tidak dapat dihubungi |
+| 503 | `KEY_MISSING`, `KEY_REJECTED` | Kunci belum terpasang atau ditolak |
+| 504 | `TIMEOUT` | Batas waktu identifikasi terlewati |
+
+Klien lama yang mengharapkan HTTP 200 saat layanan gagal perlu menangani status baru. Jika identifikasi gagal, pengguna masih bisa memotong foto dan menyimpan analisis warna. Label **Kunci Pl@ntNet terpasang** hanya melaporkan konfigurasi. **Pl@ntNet terhubung** muncul setelah permintaan berhasil pada sesi halaman itu. Hindari mencatat URL lengkap yang memuat kunci.
+
+## 7. Data dan privasi
+
+### Bentuk catatan saat ini
+
+`localStorage` memakai kunci `flora-v1` berisi array. Berikut contoh catatan bawaan. Angka waktu dan warna hanya ilustrasi.
+
+```json
+[
+  {
+    "id": 1760000000000,
+    "results": [
+      {"name": "Selada", "latin": "Lactuca sativa", "family": "Asteraceae"}
+    ],
+    "green": "42.0",
+    "type": "Contoh",
+    "index": 1,
+    "pic": "",
+    "saved": false
+  }
+]
+```
+
+- `id` adalah waktu pembuatan hasil dalam milidetik dari `Date.now()`. Satu ID mewakili satu pemindaian. ID permanen untuk tanaman individual masih perlu dirancang.
+- `type` bernilai `Contoh`, `Lokal` atau `Pl@ntNet`. Untuk `Lokal`, hasil menampilkan “Analisis warna” dan “Foto pribadi”. Bidang `family`, `score`, dan `id` kandidat tidak selalu ada.
+- `index` menunjuk aset contoh 0 hingga 2. Untuk foto pribadi, `index` biasanya tidak diserialisasi dan `pic` berisi data URL JPEG kecil.
+- `saved` menandai favorit. Menghapus hasil menghilangkan seluruh entri pada browser tersebut. Saat penyimpanan penuh atau diblokir, aplikasi memberi peringatan. Hasil yang masih tampil bisa belum tersimpan.
+
+Jika pengguna memilih menyimpan segmentasi, catatan dapat berisi `segment` dengan resolusi analisis (`width`, `height`), `sensitivity`, `area`, kotak `box`, jumlah piksel per kelompok dalam `colors`, serta `touchesEdge`. Masker dan potongan transparan tidak dimasukkan ke penyimpanan atau JSON. Unduh kedua PNG secara terpisah bila diperlukan. Catatan dan cadangan versi 1 terdahulu tetap dapat dibaca.
+
+Hasil terkalibrasi menyimpan `segment.measurement` opsional. Isinya metode, panjang acuan, titik kalibrasi pada gambar analisis, lebar, panjang dan luas proyeksi. Data penggaris dan nilai pembanding ikut disimpan jika tersedia. Cadangan versi 1 dan catatan tanpa pengukuran tetap didukung. File PDF disajikan melalui `/Marker-Flora.pdf` dan disertakan dalam build HTML.
+
+### Cadangan dan pemulihan
+
+1. Gunakan **Riwayat → Ekspor** untuk mengunduh seluruh hasil yang terbaca, termasuk favorit dan pratinjau, meskipun filter aktif. File JSON berisi `{"version":1,"records":[...]}`. Perlakukan file ini sebagai data pribadi.
+2. Gunakan **Impor** untuk memilih satu file maksimal 12 MiB. Flora menerima format versi 1 dan array mentah dari penyimpanan lama. Tinjau jumlah catatan sebelum mengonfirmasi. Jika ID sama, hasil yang sudah ada dipertahankan, termasuk penanda favorit.
+3. Entri dengan gambar eksternal, bidang tidak valid atau versi yang tidak didukung membatalkan seluruh impor. Pratinjau pribadi harus berupa JPEG tertanam dengan dimensi hingga 560 × 560 piksel. Batas penyimpanan browser tetap berlaku.
+4. Bila data lokal rusak, buka **Riwayat → Tinjau pemulihan → Unduh data asli**. Pemulihan hanya menulis ulang hasil yang terbaca setelah konfirmasi. Jika tidak ada hasil yang terbaca, pemulihan akan membuat daftar kosong. Simpan salinan asli sebelum melanjutkan.
+5. Jika penyimpanan gagal, gunakan **Unduh JSON** pada hasil yang sedang ditampilkan agar dapat diimpor kembali. Penyimpanan baru membaca ulang data terbaru, termasuk entri dari tab lain. Perubahan pada hasil lama ditolak jika isi penyimpanan sudah berubah.
+
+### Batas penyimpanan dan pengiriman data
+
+- Riwayat melekat pada browser, profil dan origin. `localhost`, `127.0.0.1`, porta berbeda, dan file HTML dapat memiliki penyimpanan terpisah. Menyalin kode ke Codex tidak memindahkan riwayat. Gunakan file cadangan untuk memindahkan salinan. Menghapus hasil di aplikasi tidak menghapus file cadangan.
+- Analisis warna, pemotongan, dan perhitungan titik dilakukan di browser. Pemuatan pustaka dari CDN dapat menghubungi jsDelivr. Foto pribadi dikirim untuk pengenalan spesies hanya saat pengguna memilih **Identifikasi tanaman**.
+- Server FLORA versi ini memproses foto di memori. Penyedia luar mempunyai ketentuan sendiri. Menghapus hasil dari browser hanya menghapus salinan lokal. Potong tangkapan layar yang memuat informasi pribadi sebelum identifikasi.
+- Pertahankan kunci di `.env` atau variabel lingkungan server. Jangan menempelkannya ke prompt Codex, frontend, berkas contoh, URL yang dibagikan, log, atau arsip.
+- Prototipe belum memiliki autentikasi pengguna, kontrol kuota per pengguna, atau perlindungan lengkap untuk server publik. Sebelum deployment bersama, rancang HTTPS, pembatasan akses dan permintaan, pemeriksaan isi gambar, serta kebijakan retensi data.
+
+## 8. Pengujian dan pemecahan masalah
+
+### Hasil verifikasi 0.4.0 di Windows
+
+- `npm test` menjalankan 46 tes Node.js, terdiri dari 9 tes API, 15 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco dan 6 tes geometri. Semuanya lulus dengan Node.js 22.15.0.
+- `npm run test:ui` menjalankan [skrip Playwright](scripts/ui.js) dengan profil terpisah. Pengujian di Chrome dan Edge mencakup server lokal 1.366 px, demo HTML luring 390 px dan pemeriksaan lebar halaman 320 px. Uji kamera memakai lebar 375 px. Ukuran tersebut merupakan emulasi tata letak.
+- Pengukuran diuji pada gambar sintetis dengan panjang dan luas diketahui, termasuk rotasi, transformasi perspektif, lubang, gambar tanpa marker dan skala tidak valid. Di browser, persegi panjang 300 × 200 piksel dengan marker 120 piksel bersisi 5 cm ditargetkan berukuran 12,5 × 8,33 cm. Toleransi 4% pada uji interaksi mencakup kompresi dan posisi kursor. Ini bukan batas galat lapangan.
+- Uji segmentasi mencakup dua daun sintetis dengan lubang, bintik pengganggu, latar tanpa hijau, sensitivitas, kategori warna, kontur dan pelepasan memori. Uji browser membandingkan jumlah piksel dalam kedua file PNG dengan luas di panel, menguji penutupan worker dan memeriksa ringkasan di riwayat. Akurasi lapangan belum diukur.
+- WebGL 2 berhasil menggambar pada server dan demo luring. Setelah konteks WebGL sengaja dilepas, Canvas 2D menggantikan tampilan. Pengujian ini tidak menentukan apakah akselerasi GPU fisik aktif.
+- Alur contoh, favorit, hapus, file rusak atau terlalu besar, crop, pembatalan crop, sorotan hijau, pencarian, ekspor, impor dan pemulihan diuji. Tes tambahan mencakup tab kedua dan simulasi penyimpanan penuh.
+- Pengujian memakai video dari Canvas, respons Pl@ntNet dan GBIF simulasi, serta foto bawaan. Kamera fisik, pemilih layar sistem, HP asli dan layanan identifikasi langsung masih memerlukan uji terpisah. Lihat [daftar manual](test/antarmuka.md).
+
+Tanpa opsi lain, pengujian UI mencari Chrome, Edge lalu Chromium yang sudah tersedia. Untuk memilih Edge secara khusus di PowerShell, jalankan perintah berikut.
+
+```powershell
+$env:FLORA_BROWSER = 'msedge'
+npm run test:ui
+Remove-Item Env:FLORA_BROWSER
+```
+
+### Bukti yang tersedia saat migrasi 0.1.0 (arsip)
+
+| Pemeriksaan | Hasil dan batas pengujian |
+|---|---|
+| `npm test` | 3 dari 3 tes lulus pada Node.js 24.24.0 di Linux. Tes tidak memerlukan kunci produksi. |
+| `node build.js` | HTML mandiri berhasil dibuat ulang dan isinya identik dengan demo sebelumnya. |
+| Browser | Pada pengujian awal, WebKit dengan lebar 1.280 dan 390 px berhasil menjalankan alur contoh, simpan, buka ulang, hapus, unggah, crop, pemulihan gambar, analisis lokal, dan tampilan titik. Server lokal dan HTML mandiri diuji. |
+| Kamera dan layar | Alur menggunakan stream video simulasi dari Canvas. Izin pengguna, perangkat kamera, pergantian lensa, dan dialog pemilihan layar asli masih perlu diuji. |
+| Three.js | Pengunduhan npm dan CDN terhalang di lingkungan awal. Canvas berhasil dirender. Impor paket dan WebGL pada PC pengguna masih perlu dibuktikan. |
+| Pl@ntNet dan GBIF | Respons penyedia disimulasikan. Belum ada verifikasi dengan kunci asli, kuota nyata, atau foto tanaman lapangan. |
+| Windows dan HP fisik | Peluncur Windows dan perilaku browser pada perangkat asli belum diverifikasi. Lebar viewport ponsel hanya menguji tata letak. |
+
+Tiga kelompok tes otomatis mencakup aset dan konfigurasi privat, validasi format serta ukuran unggahan, lalu respons simulasi Pl@ntNet dan GBIF termasuk batas tiga kandidat, kuota, dan gangguan koneksi. Skrip simulasi antarmuka sementara dari lingkungan awal tidak disertakan. Gunakan [daftar pengujian manual](test/antarmuka.md) saat memindahkan proyek.
+
+### Urutan verifikasi di mesin tujuan
+
+- [x] Periksa versi Node, pasang dependensi dan jalankan `npm test`. Catat bila jaringan menghalangi unduhan.
+- [x] Jalankan `npm start`. Periksa halaman utama serta `/api/status` dan uji tanpa kunci.
+- [x] Uji semua contoh, foto biasa, crop, simpan, muat ulang, batal simpan, dan hapus. Coba file rusak, format tidak didukung, dan file lebih besar dari batas.
+- [ ] Uji kamera dengan izin diterima lalu ditolak, ganti kamera jika tersedia, hentikan berbagi layar, dan cek bahwa indikator kamera mati setelah capture atau pembatalan.
+- [x] Aktifkan **Visual 3D**. Periksa pemuatan modul di Network dan kanvas yang aktif di konsol setelah modul selesai dimuat.
+- [ ] Dengan akses yang sesuai, uji satu foto tanaman nyata yang diizinkan melalui Pl@ntNet. Verifikasi skor, kandidat alternatif, tautan GBIF jika tersedia, penolakan gambar, dan pesan kesalahan. Simulasikan kuota habis tanpa menghabiskan kuota sungguhan.
+- [x] Bangun ulang HTML mandiri dan ulangi uji dasar. Pastikan file dapat menampilkan contoh saat internet tidak tersedia.
+
+Lihat label di atas foto setelah Visual 3D tampil. Pemeriksaan tambahan dapat dilakukan di konsol browser.
+
+```js
+const surface = document.querySelector('#cloud canvas')
+surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3D dahulu'
+```
+
+| Gejala | Langkah pemeriksaan |
+|---|---|
+| `node` tidak dikenali | Pasang Node.js yang memenuhi versi minimum, buka ulang terminal dan periksa `node --version`. |
+| npm melaporkan `package.json` tidak ditemukan | Masuk ke direktori yang berisi `server.js` dan `package.json`. |
+| `EADDRINUSE` | Periksa apakah server sudah berjalan. Jika perlu, atur `PORT=3001` di `.env`, mulai ulang lalu buka [porta 3001](http://127.0.0.1:3001/). |
+| Tombol identifikasi hilang | Pastikan halaman dibuka melalui server. Periksa nama file `.env`, nilai `ready`, dan apakah server sudah dimulai ulang. |
+| `ready` aktif tetapi pengenalan gagal | Periksa pesan kunci, jaringan, kuota dan foto. Coba satu daun atau bunga tajam dengan cahaya alami. Pl@ntNet memperingatkan bahwa kualitas identifikasi foto di bawah 800 × 800 px tidak terjamin. |
+| Kamera atau layar tidak muncul | Periksa izin situs dan sistem, konteks HTTPS atau loopback, dukungan browser, serta aplikasi lain yang sedang menggunakan kamera. |
+| `local` aktif tetapi tampilan masih Canvas | Pastikan `/three.js` berhasil dimuat, lihat pesan konsol dan dukungan WebGL 2. Mulai ulang server jika paket dipasang setelah server aktif. |
+| Riwayat terlihat kosong | Periksa origin, profil, mode privat dan izin penyimpanan. Jangan hapus data browser sebelum memeriksa alamat yang dipakai sebelumnya. |
+| Persentase hijau terlalu tinggi | Periksa warna latar, pot dan benda lain. Crop ulang sebelum membandingkan. Sesuaikan sensitivitas pada Segmentasi tanaman. |
+| Segmentasi tidak tersedia | Periksa pemasangan paket dengan `npm ls @techstark/opencv-js` dan jalankan ulang `npm run build` untuk demo. Periksa dukungan WebAssembly dan Web Worker. |
+
+## 9. Prioritas menuju versi 1.0
+
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 0.4.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+
+| Urutan | Pekerjaan | Status |
+|---|---|---|
+| 1 | Folder, dependensi, server dan build | Terverifikasi lokal, termasuk demo tanpa internet. |
+| 2 | Three.js dan perangkat media | WebGL dan Canvas terverifikasi. Kamera, izin dan layar masih memakai simulasi. |
+| 3 | Identifikasi foto nyata | Menunggu kunci dan foto yang diizinkan. Uji skor, kandidat, tautan GBIF serta respons tanpa kecocokan. |
+| 4 | Penanganan kegagalan | Kode galat HTTP, validasi JPEG, pembatalan, batas waktu, kuota dan respons penyedia diuji dengan simulasi. |
+| 5 | Perlindungan riwayat | Validasi data lama, kegagalan penyimpanan, deduplikasi, ekspor, impor dan pemulihan tersedia. |
+| 6 | Percobaan segmentasi | Segmentasi HSV dan ekspor masker tersedia. Perlu perbandingan dengan anotasi manual pada foto lapangan yang diizinkan. |
+| 7 | Pengukuran | Kalibrasi manual dan ArUco serta pembanding fisik tersedia. Uji pada berbagai tanaman dengan penggaris asli masih diperlukan. |
+
+Untuk percobaan selada, simpan foto asli dan mask manual pada resolusi yang sama. Tandai latar, pot dan bayangan secara konsisten. Bandingkan hasil ambang warna dengan anotasi per foto memakai IoU (luas irisan dibagi luas gabungan). Laporkan hasil per kondisi cahaya dan jenis latar. Pisahkan foto satu tanaman dari kelompok uji lain dan jangan menghitung gambar demo sebagai observasi lapangan.
+
+Hal yang masih terbuka mencakup kebutuhan akun dan penyimpanan lintas perangkat, jenis hosting, peran Laravel, ukuran marker, batas galat pengukuran, dan pilihan model. Gunakan hasil pengujian dan skala pemakaian sebagai dasar keputusan. Penambahan framework besar belum diperlukan untuk memverifikasi pemindai awal.
+
+## 10. Roadmap 12 fase
+
+Estimasi merupakan perkiraan awal pengerjaan prototipe oleh satu pengembang dengan bantuan AI. Angka ini mencakup pekerjaan yang sudah dimulai. Total **57–113 hari kerja** belum memperhitungkan siklus tumbuh tanaman, pengumpulan data aktual, pengadaan sensor, atau persiapan keamanan untuk produksi. Estimasi sisa pekerjaan perlu dihitung kembali setelah verifikasi lokal.
+
+| Fase | Modul | Rilis | Kesulitan | Hari | Status saat migrasi |
+|---|---|---|---|---|---|
+| 01 | Inisialisasi proyek | 1.0 | 2/10 | 1–2 | Fondasi web dan server tersedia |
+| 02 | Kamera dan akuisisi gambar | 1.0 | 3/10 | 2–3 | Implementasi tersedia, perlu uji perangkat |
+| 03 | Identifikasi tanaman | 1.0 | 4/10 | 2–3 | Integrasi tersedia, uji penyedia masih simulasi |
+| 04 | Pemrosesan dan segmentasi | 2.0 | 6/10 | 3–5 | Masker warna, kontur dan kotak batas tersedia di 0.3.0 |
+| 05 | Pengukuran fisik | 2.0 | 7/10 | 5–10 | Estimasi pada bidang acuan tersedia sejak 0.4.0, belum divalidasi di lapangan |
+| 06 | Pengelolaan tanaman | 3.0 | 4/10 | 2–4 | Rencana |
+| 07 | Pemantauan pertumbuhan | 3.0 | 5/10 | 3–5 | Rencana |
+| 08 | Persiapan dataset | 4.0 | 7/10 | 3–7 | Referensi ditemukan, dataset belum diolah |
+| 09 | Estimasi berat | 4.0 | 9/10 | 7–14 | Rencana |
+| 10 | Prediksi pertumbuhan dan panen | 4.0 | 8/10 | 5–10 | Rencana |
+| 11 | Analisis kesehatan visual | 5.0 | 9/10 | 10–20 | Rencana |
+| 12 | Smart garden dan IoT | 6.0 | 9/10 | 14–30 | Rencana |
+
+### Versi 1.0 · Pemindai
+
+- **01.** Struktur proyek, frontend responsif, server lokal, konfigurasi, pengujian dan tampilan pemindai. Dashboard pertumbuhan, Python, dan MySQL yang pernah diusulkan belum dibutuhkan untuk menjalankan prototipe.
+- **02.** Akses kamera depan atau belakang, pratinjau, ambil frame, layar, file, crop, resize, penanganan izin serta penyimpanan pratinjau.
+- **03.** Kandidat spesies dan skor dari Pl@ntNet, alternatif, pengayaan taksonomi GBIF dan riwayat. Database referensi tanaman tersendiri serta nama lokal yang konsisten masih perlu dirancang.
+
+### Versi 2.0 · Segmentasi dan ukuran
+
+- **04.** Validasi hasil OpenCV.js sebelum menambahkan layanan Python FastAPI dan PlantCV. Uji daun bertumpuk, daun pucat, pot hijau, tanah dan latar ramai. Simpan contoh kegagalan.
+- **05.** Deteksi marker ArUco, kalibrasi kamera, ubah piksel ke cm dan cm², ukur tinggi dari samping serta lebar dan luas proyeksi dari atas. Tampilkan garis ukur, titik acuan, dan kualitas pengukuran. Bandingkan dengan penggaris asli.
+
+### Versi 3.0 · Kebun digital
+
+- **06.** Buat ID tetap per tanaman, nama panggilan, spesies, tanggal tanam, lokasi, media tanam, galeri, log penyiraman dan pemupukan, serta pengingat. Dua tanaman selada di pot berbeda harus memiliki riwayat terpisah.
+- **07.** Hubungkan pengukuran berkala ke ID tanaman. Buat grafik tinggi, lebar, luas proyeksi dan laju pertumbuhan, perbandingan antartanggal, timelapse dan penanda perlambatan. Pengelolaan tanaman bisa dimulai setelah fase 03. Perbandingan ukuran memerlukan hasil fase 05 yang konsisten.
+
+### Versi 4.0 · Dataset dan prediksi
+
+- **08.** Periksa lisensi dataset publik, kumpulkan data kebun sendiri dengan izin, beri label, bersihkan data, lakukan analisis eksploratif, pisahkan data, lalu lakukan normalisasi dan augmentasi yang sesuai. Simpan asal, satuan, dan versi.
+- **09.** Latih regresi linear sebagai pembanding, kemudian Random Forest, jaringan saraf berbasis fitur dan CNN gambar. Bandingkan MAE, RMSE dan R² pada data yang sama. Ekspor model, skema fitur dan parameter preprocessing untuk inferensi web.
+- **10.** Gunakan histori untuk memprediksi tinggi, berat, laju pertumbuhan dan waktu panen. Uji regresi, kurva pertumbuhan logistik dan pendekatan deret waktu. Tampilkan grafik aktual versus prediksi, rentang ketidakpastian dan galat pada data masa depan.
+
+### Versi 5.0 · Kondisi visual tanaman
+
+- **11.** Deteksi dan hitung daun yang terlihat, bandingkan perubahan warna, cari bercak dan gejala visual yang mungkin terkait penyakit atau nutrisi. Simpan riwayat, contoh kondisi serupa, tingkat keyakinan, dan opsi hasil tidak pasti. Hindari diagnosis pasti dari warna saja. Model membutuhkan dataset kesehatan berlabel tersendiri.
+
+### Versi 6.0 · Smart garden
+
+- **12.** Pertimbangkan ESP32, kelembapan tanah, suhu dan kelembapan udara, intensitas cahaya, kamera terjadwal, MQTT dan WebSocket. Mulai dengan pemantauan sebelum mengaktifkan pompa. Untuk otomatisasi, rancang kalibrasi sensor, kendali manual, batas durasi dan frekuensi, serta kondisi pompa mati saat data kedaluwarsa atau sensor bermasalah. Hubungkan data lingkungan dengan perkembangan tanaman.
+
+## 11. Rancangan pengukuran dan AI
+
+Bagian ini menjelaskan rancangan eksperimen untuk fase berikutnya. Semua angka contoh di bagian ini bersifat ilustratif, kecuali hasil studi yang disebutkan secara eksplisit.
+
+### Objek percobaan dan protokol foto
+
+**Selada (*Lactuca sativa*)** diprioritaskan karena tersedia referensi dataset berpasangan dengan hasil ukur. Pakcoy, kangkung dan bayam merupakan kandidat berikutnya. Cabai, tomat dan Monstera memerlukan evaluasi tersendiri karena bentuk tajuk serta target pengukuran berbeda.
+
+| Sudut | Informasi yang ingin diambil | Hal yang dikendalikan |
+|---|---|---|
+| Samping atau depan | Tinggi di atas media tanam, lebar siluet | Dasar pengukuran terlihat, pot dikecualikan, kamera tegak lurus dan acuan berada dekat bidang ukur |
+| Atas | Diameter tajuk, luas proyeksi dan jumlah daun terlihat | Seluruh tajuk masuk frame, kamera sejajar bidang acuan, hindari bayangan tajam |
+| Samping kedua | Lebar pada sumbu lain dan bentuk | Tandai arah foto. Gunakan posisi dan waktu yang konsisten |
+| Kamera kedalaman, opsional | Jarak, bentuk permukaan dan perkiraan volume | Kalibrasi sensor dan penyelarasan warna dengan kedalaman |
+
+Untuk tiap sesi, catat ID tanaman, tanggal dan zona waktu, sudut, kondisi cahaya, jarak atau posisi kamera, ukuran marker serta hasil ukur manual. Bila pengukuran diperlukan, usahakan marker tetap terlihat setelah crop. Foto dua sudut dapat menambah informasi bentuk. Rekonstruksi 3D metrik memerlukan parameter kamera dan geometri yang memadai.
+
+### Skala, tinggi dan luas
+
+Untuk pendekatan awal pada bidang yang sama dengan perspektif kecil atau sudah dikoreksi, gunakan hubungan berikut.
+
+```text
+s = panjang_marker_cm / panjang_marker_px
+tinggi_cm = tinggi_tanaman_px × s
+lebar_cm = lebar_tanaman_px × s
+luas_proyeksi_cm² = jumlah_piksel_mask × s²
+```
+
+Contoh marker 5 cm yang terlihat 120 piksel memberi skala 5/120 cm per piksel. Tinggi siluet 480 piksel menghasilkan estimasi **20 cm**. Ukuran marker 5 cm hanya contoh. Jika referensi tidak terlihat, skala tidak valid atau bidang berbeda terlalu jauh, tampilkan hasil piksel atau minta pengambilan ulang.
+
+Bedakan tinggi tanaman dari tinggi pot. Bedakan luas proyeksi tajuk dari total luas permukaan semua daun. Daun yang bertumpuk saling menutupi. Untuk menguji algoritme, bandingkan mask dengan anotasi manual memakai IoU atau Dice, lalu bandingkan cm dengan pengukuran fisik pada berbagai jarak, sudut dan kondisi cahaya.
+
+### Pertumbuhan dan estimasi berat
+
+```text
+laju_tinggi_cm_per_hari = (H2 − H1) / (t2 − t1)
+berat_segar_g = β0 + β1 × H + β2 × D + β3 × A + β4 × N
+```
+
+- `H` adalah tinggi (cm), `D` diameter tajuk (cm), `A` luas proyeksi (cm²), dan `N` jumlah daun yang terlihat. Koefisien β perlu dipelajari dari pengukuran yang memiliki pasangan data berat segar aktual.
+- Gunakan dua waktu berbeda dengan `t2 > t1` dalam hari pada tanaman, metode dan satuan yang sama. Tinggi 10 cm menjadi 13 cm selama enam hari berarti kenaikan rata-rata 0,5 cm/hari.
+- Definisikan bagian yang ditimbang, misalnya bagian atas tanaman tanpa akar, pot, media dan air bebas. Catat waktu timbang dan hubungan dengan foto. Jika penimbangan merusak tanaman, gunakan tanaman sampel atau label panen terakhir. Jangan menyalin berat panen ke foto hari sebelumnya.
+- Umur dapat dihitung dari tanggal tanam. Prediksi panen memerlukan definisi siap panen, misalnya target berat segar untuk varietas tertentu. Tampilkan data yang belum tersedia sebagai kosong atau belum cukup data.
+
+### Dataset dan evaluasi
+
+[Dataset Wageningen University & Research](https://research.wur.nl/en/datasets/3rd-autonomous-greenhouse-challenge-online-challenge-lettuce-imag/) dari *3rd Autonomous Greenhouse Challenge* mendeskripsikan 388 citra RGB, 388 citra kedalaman, dan data acuan dalam JSON. [DOI dataset](https://doi.org/10.4121/15023088) dapat dipakai untuk menemukan rilisnya. Inventarisasi label, satuan, lisensi, pasangan ID dan kondisi kamera sebelum menggabungkannya dengan data lokal.
+
+Sebagai pembanding, [studi pada empat kultivar selada di Scientific Reports](https://www.nature.com/articles/s41598-026-74684-0) melaporkan RMSE berat segar 30,65 g dengan R² 0,935 dan RMSE diameter 2,17 cm dengan R² 0,892 pada konfigurasi terbaiknya. Studi tersebut juga mencatat akurasi klasifikasi kultivar 96,55–98,28%. **FLORA AI belum memiliki angka performa model sendiri.** Klasifikasi kultivar selada dan pengenalan spesies umum adalah tugas yang berbeda.
+
+Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
+
+| plant_id | age_days | height_cm | diameter_cm | projected_area_cm2 | visible_leaves | fresh_weight_g |
+|---|---|---|---|---|---|---|
+| PL001 | 28 | 18,4 | 24,6 | 342 | 16 | 186 |
+
+1. Pisahkan data pelatihan, validasi dan pengujian berdasarkan individu atau kelompok tanam agar foto yang sangat mirip tidak bocor antarset. Untuk prediksi waktu, evaluasi juga periode yang lebih baru.
+2. Hitung parameter normalisasi dari data latih. Terapkan augmentasi hanya pada data latih. Jika mengubah skala gambar, sesuaikan kalibrasi dan label geometrinya.
+3. Bandingkan model sederhana dan CNN dengan protokol yang sama. Laporkan MAE dan RMSE dalam satuan target, R², jumlah sampel, rentang target, kultivar, serta hasil uji pada foto HP dari kebun lokal. Untuk waktu panen, laporkan galat dalam hari.
+4. Simpan versi model, versi dataset, prosedur pengolahan awal, fitur yang dibutuhkan, serta kondisi penggunaan. Jika spesies atau kondisi foto berada di luar cakupan data, tampilkan keterbatasannya.
+
+## 12. Pengembangan arsitektur dan data
+
+Pilihan di bawah berasal dari rencana produk. Implementasi 0.4.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+
+| Lapisan | Arah pengembangan | Kapan dievaluasi |
+|---|---|---|
+| Antarmuka | JavaScript, Three.js, Canvas. React dan Tailwind CSS pernah diusulkan. | Saat formulir, dashboard dan state antarlayar makin rumit |
+| Backend aplikasi | Node.js saat ini. Laravel pernah diusulkan untuk akun, API, jadwal dan notifikasi. | Saat data harus bertahan lintas perangkat atau pekerjaan terjadwal dibutuhkan |
+| Data | MySQL untuk relasi, penyimpanan berkas untuk gambar, migrasi terkontrol dari browser | Sebelum membuat registrasi dan histori tanaman permanen |
+| Computer vision | Python, FastAPI, OpenCV, PlantCV, NumPy | Eksperimen segmentasi dan kalibrasi |
+| Analisis dan visualisasi | Pandas, SciPy, Jupyter, Chart.js | Kurva pertumbuhan, eksplorasi dataset dan laporan |
+| Machine learning | Scikit-learn untuk pembanding, TensorFlow dan Keras untuk eksperimen jaringan saraf | Setelah data observasi berlabel siap diuji |
+| Perangkat | ESP32, MQTT, WebSocket, sensor dan aktuator | Setelah data lingkungan dan aturan kendali terdefinisi |
+
+### Contoh keluaran yang dituju
+
+Untuk satu selada terdaftar, layar hasil kelak dapat menggabungkan beberapa sumber data. Pisahkan asal dan waktu setiap nilai agar pengguna bisa menilai hasilnya. Contoh ini fiktif.
+
+| Bagian layar | Contoh keluaran | Sumber yang dibutuhkan |
+|---|---|---|
+| Identitas | Selada, *Lactuca sativa*, Asteraceae | Kandidat Pl@ntNet, pengayaan GBIF dan konfirmasi pengguna |
+| Dimensi | Tinggi 18,4 cm, diameter 24,6 cm, luas proyeksi 342 cm² | Foto samping dan atas, mask valid dan kalibrasi |
+| Morfologi | 16 daun terlihat | Deteksi atau anotasi daun |
+| Umur dan tren | Hari ke-28, tinggi bertambah 0,7 cm/hari | Tanggal tanam dan pengukuran berkala |
+| Perkiraan berat | 186 g disertai rentang ketidakpastian bila terkalibrasi | Model selada dan fitur dalam rentang pelatihan |
+| Perkiraan panen | Sekitar 10 hari lagi | Kriteria panen serta model pertumbuhan yang tervalidasi |
+| Perawatan | Catatan gejala, pengingat atau rekomendasi penyiraman | Riwayat perawatan, kondisi media, model visual atau sensor sesuai kebutuhan |
+
+### Rancangan relasi untuk fase mendatang
+
+Jangan menggabungkan **spesies**, **individu**, dan **hasil pindai** dalam satu identitas. Contoh dua pot selada akan menggunakan satu nama spesies, dua ID tanaman dan banyak catatan foto.
+
+| Entitas usulan | Isi dan relasi utama |
+|---|---|
+| `species` | Nama ilmiah, nama umum, famili, sumber dan ID eksternal seperti GBIF |
+| `plants` | ID individu, pemilik jika ada akun, nama panggilan, spesies terkonfirmasi jika diketahui, tanggal tanam, lokasi dan media |
+| `scans` | Waktu, sumber, gambar, sudut, resolusi dan ID tanaman opsional. Pemindaian boleh dilakukan sebelum registrasi. |
+| `identifications` | Kandidat per pemindaian, peringkat, skor, penyedia dan pilihan terkonfirmasi pengguna |
+| `measurements` | Tinggi, diameter, luas proyeksi, jumlah daun, metode, skala, kualitas dan satuan untuk tiap sesi |
+| `care_events` | Penyiraman, pupuk, catatan dan jadwal berikutnya per individu |
+| `ground_truth` dan `predictions` | Pisahkan hasil ukur atau timbang aktual dari prediksi. Catat versi model, waktu estimasi dan ketidakpastian. |
+| `devices` dan `sensor_readings` | Perangkat, lokasi, waktu pembacaan, nilai, satuan dan status kalibrasi |
+
+Kebutuhan lanjutan mencakup konfirmasi spesies, histori beberapa foto pada satu waktu, ekspor data, pencatatan perlakuan, dan pemisahan gambar pelatihan yang diizinkan dari foto pribadi. Belum ada tabel atau migrasi SQL di paket ini.
+
+## 13. Referensi dan lisensi
+
+| Referensi | Kegunaan |
+|---|---|
+| [Pl@ntNet API](https://my.plantnet.org/doc/api/identify) dan [ketentuan akses](https://my.plantnet.org/terms_of_use) | Format identifikasi, kualitas foto, atribusi, batas penggunaan. Saat peninjauan, batas gratis yang tercantum adalah 500 permintaan identifikasi per hari. Periksa ulang sebelum peluncuran. |
+| [GBIF Species API](https://techdocs.gbif.org/en/openapi/v1/species) | Pencocokan nama dan tautan taksonomi. Nama lokal serta persebaran lebih lengkap adalah opsi lanjutan. |
+| [Three.js](https://threejs.org/) dan [versi paket 0.170.0](https://www.npmjs.com/package/three/v/0.170.0) | Pustaka visualisasi interaktif yang digunakan aplikasi. |
+| [OpenCV.js untuk JavaScript](https://github.com/TechStark/opencv-js) | Paket `@techstark/opencv-js` untuk segmentasi lokal. Teks Apache-2.0 disertakan dalam build yang memuatnya. |
+| [OpenCV ArUco](https://docs.opencv.org/4.13.0/d5/dae/tutorial_aruco_detection.html) | Deteksi penanda dan rancangan kalibrasi fisik. |
+| [PlantCV untuk ukuran dan bentuk](https://docs.plantcv.org/en/stable/analyze_size/) serta [marker skala](https://docs.plantcv.org/en/stable/report_size_marker/) | Referensi analisis morfologi dan normalisasi pengukuran. |
+| [Dataset WUR](https://doi.org/10.4121/15023088) dan [penelitian selada berbasis RGB](https://www.nature.com/articles/s41598-026-74684-0) | Titik awal perancangan eksperimen berat dan diameter. |
+
+### Atribusi Pl@ntNet
+
+The image-based plant species identification service used, is based on the Pl@ntNet recognition API, regularly updated and accessible through the site [my.plantnet.org](https://my.plantnet.org/).
+
+Font DM Sans dan ikon Lucide mempunyai teks lisensi tersendiri di [LICENSE-font.txt](LICENSE-font.txt) dan [LICENSE-lucide.txt](LICENSE-lucide.txt). Paket npm bertanda `private: true`. Lisensi distribusi kode aplikasi sendiri belum ditetapkan. Periksa ketentuan pihak ketiga dan dataset sebelum publikasi.
+
+---
+
+**Langkah berikutnya**
+
+Cetak marker dan bandingkan beberapa pengukuran terhadap penggaris asli. Ulangi pada jarak, sudut dan pencahayaan berbeda. Uji kamera fisik dan pemilihan layar di komputer tujuan. Untuk memeriksa identifikasi langsung, siapkan kunci Pl@ntNet dan pilih foto tanaman yang diizinkan untuk dikirim. Catat hasil tanpa menyimpan kunci atau foto pribadi di repositori.
