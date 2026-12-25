@@ -10,6 +10,7 @@ import {testMedia} from './media.js';
 import {testSegmentation} from './segmentation.js';
 import {testMeasurement} from './measurement.js';
 import {testValidation} from './validation.js';
+import {testGarden} from './garden.js';
 
 // Separate profiles, sample files and simulated providers only.
 const errors=[],servers=[];
@@ -248,6 +249,9 @@ try{
   const trials=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
   await testValidation(trials,offline);
   await trials.context().close();
+  const garden=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
+  await testGarden(garden,offline);
+  await garden.context().close();
  }
  const storage=await open(local);
  await storageFailures(storage);

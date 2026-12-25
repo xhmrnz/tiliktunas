@@ -15,7 +15,7 @@ function measurementDifference(measurement){
 }
 
 // A synthetic overhead rosette. The square actually goes through marker detection.
-function measurementExample(){
+function measurementExample(factor=1){
  const c=document.createElement('canvas');
  c.width=1120;c.height=840;
  const g=c.getContext('2d');
@@ -30,7 +30,7 @@ function measurementExample(){
   g.save();
   g.translate(650,420);
   g.rotate(i*2.4+.37);
-  const r=(390-15*i)*(1+.045*Math.cos(i*3));
+  const r=factor*(390-15*i)*(1+.045*Math.cos(i*3));
   g.scale(r/360,r/360);
   g.beginPath();g.moveTo(0,0);
   g.bezierCurveTo(85,-35,142,-147,258,-113);

@@ -1,12 +1,14 @@
 # FLORA AI
 
-**Pemindai tanaman berbasis web · Prototipe 0.5.0 · 24 Desember 2026**
+**Pemindai tanaman berbasis web · Prototipe 0.6.0 · 25 Desember 2026**
 
 FLORA AI membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
 
 **Mulai di Windows** dengan [Jalankan-Flora.cmd](Jalankan-Flora.cmd) dan buka [Flora lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `Flora-AI.html` setelah [membuat demo](#membuat-demo-satu-file).
 
-**Baru di 0.5.0** — Buka [Validasi](http://127.0.0.1:3000/#validation) untuk membandingkan ukuran dari foto dengan penggaris asli. Catat ID tanaman dan kondisi foto, tinjau selisih per metode, lalu unduh CSV. Jika belum ada pengukuran, coba **Lihat contoh laporan**. [Panduan uji lapangan](#validasi-pengukuran) menjelaskan cara membaca hasil.
+**Baru di 0.6.0** — Buka [Kebun saya](http://127.0.0.1:3000/#garden) untuk membuat profil tanaman, mencatat perawatan dan melihat pertumbuhan. Jika kebun masih kosong, pilih **Lihat contoh kebun** untuk menjelajahi enam pengamatan simulasi. [Panduan Kebun Digital](#kebun-digital) menjelaskan cara menautkan foto dan mencadangkan data.
+
+**Validasi ukuran** — Buka [Validasi](http://127.0.0.1:3000/#validation) untuk membandingkan ukuran dari foto dengan penggaris asli. Catat ID tanaman dan kondisi foto, tinjau selisih per metode, lalu unduh CSV. Jika belum ada pengukuran, coba **Lihat contoh laporan**. [Panduan uji lapangan](#validasi-pengukuran) menjelaskan cara membaca hasil.
 
 **Mengukur dari foto** — Coba **Simulasi pengukuran** dari halaman Pemindai. Untuk foto sendiri, pilih **Ukur tanaman**. Gunakan [marker Flora siap cetak](output/pdf/Marker-Flora.pdf) atau tandai dua titik pada penggaris di foto. Flora mengestimasi lebar, panjang dan luas proyeksi area hijau. [Cara mengukur](#pengukuran-dalam-sentimeter) menjelaskan kalibrasi, penyimpanan dan keterbatasan. Seluruh proses ini berjalan di browser tanpa kunci API.
 
@@ -68,7 +70,7 @@ Paket berisi sumber aplikasi, aset, pengujian, contoh konfigurasi, serta dokumen
 
 ### Server lokal untuk pengembangan
 
-Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 0.5.0.
+Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 0.6.0.
 
 Di terminal dalam folder `flora`, jalankan perintah berikut.
 
@@ -142,6 +144,7 @@ Build menanam PDF marker sehingga bisa diunduh saat luring. Saat dependensi ters
 
 8. Dari Pemindai, buka **Simulasi pengukuran**. Periksa bahwa keempat sudut marker ditandai, lalu ubah panjang sisi dari 5 menjadi 2,5 cm. Lebar dan panjang menjadi separuh, sedangkan luas menjadi seperempat. Simulasi tidak menambah riwayat.
 9. Buka **Validasi → Lihat contoh laporan** bila belum ada foto pribadi yang terukur. Enam pengukuran simulasi menghasilkan MAE 0,57 cm setelah pembulatan. Pilih satu metode dan periksa perubahan jumlah foto, lalu tutup contoh.
+10. Masuk ke **Kebun**. Saat belum ada tanaman, buka **Lihat contoh kebun**. Pilih luas proyeksi dan pindahkan penanda di grafik. Tutup contoh dan periksa bahwa Kebun serta Riwayat tetap seperti semula.
 
 ### Peta antarmuka
 
@@ -157,10 +160,21 @@ Build menanam PDF marker sehingga bisa diunduh saat luring. Saat dependensi ters
 | Hasil | Nama, nama ilmiah, famili jika tersedia, persentase hijau, skor jika tersedia, kandidat alternatif serta tautan GBIF bila ada ID. |
 | Riwayat · `#history` | Pencarian nama atau famili, filter sumber, cadangan JSON dan pemulihan catatan. Entri terbaru muncul lebih dahulu. |
 | Tersimpan · `#saved` | Tampilan tersaring dari riwayat yang sama. Belum ada akun atau sinkronisasi. |
+| Kebun · `#garden` | Profil individual, tanggal tanam, jadwal perawatan, galeri foto dan grafik ukuran. |
 | Validasi · `#validation` | Isi pengukuran pembanding dan kondisi foto. Saring hasil menurut ID, metode, ukuran atau sudut. Tinjau ringkasan dan unduh CSV. |
 | Panduan | Cara mengambil foto, arti visualisasi, alur pengiriman gambar, dan penyimpanan data. |
 
 Kamera dan layar menyediakan **pratinjau langsung**. Aplikasi memproses gambar diam pilihan pengguna. Belum ada pengenalan berulang per frame, unggah video rekaman, atau pelacakan banyak tanaman sekaligus.
+
+### Kebun Digital
+
+1. Buka **Kebun → Tambah tanaman**. Beri nama yang mudah dikenali dan isi tanggal tanam. Nama spesies, lokasi, media dan jeda perawatan bersifat opsional. Profil memiliki ID tetap walaupun namanya berubah. Dua pot dengan spesies dan nama yang sama tetap memiliki riwayat terpisah.
+2. Buka profil lalu pilih **Pindai tanaman ini**. Ambil atau unggah foto, pilih **Ukur tanaman**, kalibrasi dengan marker atau penggaris, lalu pilih **Gunakan hasil** dan **Simpan analisis**. Tekan **Tautkan ke tanaman** dan periksa tanggal serta sudut foto. Pemindaian tetap masuk Riwayat jika penautan dibatalkan.
+3. Untuk foto yang sudah ada, gunakan **Tautkan foto** di profil atau **Buka di Kebun** pada hasil pribadi. Satu pemindaian hanya dapat terhubung ke satu tanaman pada satu waktu. Pilih foto di galeri untuk mengoreksi tanggal atau sudut, membuka hasil, atau melepas tautan. Untuk memindahkan foto ke tanaman lain, lepas dulu tautan lama. Foto tanpa ukuran tetap bisa disimpan di galeri.
+4. Gunakan foto **Atas** untuk lebar, panjang dan luas proyeksi. Pertahankan arah marker dan metode kalibrasi saat mengulang foto. Untuk tinggi, gunakan foto **Samping** yang memiliki jarak penggaris terkalibrasi. Centang konfirmasi hanya bila kedua titik menandai pangkal dan pucuk. **Lainnya** menyimpan foto di galeri tanpa menyertakan ukurannya di grafik.
+5. Pilih ukuran pada panel **Pertumbuhan**. Geser atau pilih titik, gunakan tombol tanggal, atau gunakan tombol panah pada keyboard. Titik memakai tanggal pengamatan yang kamu masukkan. Beberapa ukuran sejenis pada hari yang sama dirata-ratakan. Perubahan adalah selisih nilai terakhir dan pertama. Laju harian membagi selisih itu dengan jumlah hari kalender di antara keduanya. Kedua angka baru muncul setelah ada dua tanggal yang berbeda. Grafik memakai hasil pengukuran Flora. Angka penggaris fisik dari Validasi tetap menjadi data pembanding.
+6. Tekan **Catat** di panel Perawatan untuk menambah penyiraman atau pemupukan. Pilih catatan untuk mengubah atau menghapusnya. Interval 1–365 hari dihitung dari tanggal perawatan terakhir pada jenis yang sama atau dari tanggal tanam jika belum pernah dicatat. Kosongkan atau isi 0 untuk menonaktifkan pengingat. Gunakan filter **Perlu perawatan** untuk jadwal hari ini dan yang sudah lewat. Jadwal tampil saat aplikasi dibuka, tanpa pemberitahuan sistem.
+7. Menghapus profil akan menghapus catatan perawatan dan melepas tautan galeri. Foto dan hasil pengukuran di Riwayat tetap ada. Menghapus hasil dari Riwayat membuat fotonya tidak tersedia di Kebun. Pulihkan dari cadangan Riwayat atau lepas tautan yang sudah tidak dipakai.
 
 ### Contoh bawaan
 
@@ -202,7 +216,7 @@ flowchart TD
 
 | Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
 |---|---|
-| [package.json](package.json) | `flora-ai` versi 0.5.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [package.json](package.json) | `flora-ai` versi 0.6.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
 | [server.js](server.js) | Membaca konfigurasi, menyediakan aset dan API, memanggil Pl@ntNet melalui `identify()` dan mencari ID GBIF. Mengekspor `server` agar tes bisa memilih porta sementara. |
 | [build.js](build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
 | [Jalankan-Flora.cmd](Jalankan-Flora.cmd) | Peluncur Windows untuk instalasi dependensi dan server. |
@@ -222,6 +236,10 @@ flowchart TD
 | [public/segment-core.js](public/segment-core.js) | Segmentasi HSV, morfologi, komponen terhubung dan statistik area. |
 | [public/cloud.js](public/cloud.js) | `pixels` mengambil sampel warna. `mountCloud` menangani Canvas, pemuatan Three.js, rotasi, perubahan ukuran dan pembersihan sumber daya. |
 | [public/validation-core.js](public/validation-core.js) dan [public/validation.js](public/validation.js) | Seleksi data, ringkasan selisih, laporan per metode, formulir dan ekspor CSV. |
+| [public/garden.js](public/garden.js) dan [public/garden.css](public/garden.css) | Profil, daftar tanaman, galeri, formulir perawatan, contoh kebun dan transfer data. |
+| [public/garden-store.js](public/garden-store.js) dan [public/garden-days.js](public/garden-days.js) | Validasi cadangan, penyimpanan, tanggal kalender dan pengingat per tanaman. |
+| [public/growth.js](public/growth.js) dan [public/growth.css](public/growth.css) | Pengelompokan pengamatan harian dan grafik SVG interaktif. |
+| [scripts/garden.js](scripts/garden.js) | Tes integrasi Kebun, perawatan, pertumbuhan dan penautan foto. |
 | [public/icons.js](public/icons.js) | Ikon Lucide yang dipakai saat elemen dibuat. |
 | `public/dm400.woff`, `public/dm700.woff` | Font lokal DM Sans reguler dan tebal. |
 | `public/plant.webp`, `public/sample0.webp` sampai `sample2.webp` | Ilustrasi utama dan tiga contoh. |
@@ -442,6 +460,17 @@ Hasil terkalibrasi menyimpan `segment.measurement` opsional. Isinya metode, panj
 
 `measurement.validation` memuat `axis` dan `actualCm`. Informasi lapangan disimpan dalam `measurement.field` dengan atribut opsional `plantId`, `view` (`top` atau `side`), `light` (`natural`, `artificial` atau `mixed`) dan `distanceCm`. ID berisi hingga 40 karakter dan diawali huruf atau angka. Isian lainnya dapat berupa huruf, angka, spasi, titik, garis bawah dan tanda hubung. Gunakan kode tanaman tanpa nama orang. Jarak kamera diterima dari 0,1 sampai 10.000 cm. Mengubah pembanding atau atribut lapangan tidak menghitung ulang segmentasi atau ukuran foto asli.
 
+### Cadangan Kebun
+
+Kebun memakai kunci `flora-garden-v1` tersendiri di `localStorage`. Cadangan JSON versi 1 berisi `plants` untuk profil, `care` untuk catatan perawatan dan `links` untuk tanggal, sudut dan hubungan dengan ID pemindaian. ID tanaman di Validasi merupakan label lapangan dan tidak otomatis menyatukan beberapa pot. Penautan ke profil kebun perlu dipilih secara eksplisit.
+
+Untuk pindah perangkat atau profil browser, simpan **dua berkas**.
+
+- **Riwayat → Ekspor** menyertakan hasil pengukuran dan pratinjau foto.
+- **Kebun → Ekspor kebun** menyertakan profil, lokasi, catatan perawatan dan tautan foto. Simpan kedua berkas secara pribadi.
+
+Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Tautan yang fotonya belum ditemukan akan ditandai sampai hasil dengan ID pemindaian yang sama tersedia. Impor Kebun hingga 4 MiB menambahkan data baru, mempertahankan data lokal pada ID yang sama dan mencegah foto ditautkan dua kali. Jika tanggal tanam bertentangan dengan tanggal catatan, data ditolak tanpa menimpa kebun. Batas ruang total tetap mengikuti browser. Mode server dan HTML luring dapat menggunakan penyimpanan berbeda.
+
 ### Cadangan dan pemulihan
 
 1. Gunakan **Riwayat → Ekspor** untuk mengunduh seluruh hasil yang terbaca, termasuk favorit dan pratinjau, meskipun filter aktif. File JSON berisi `{"version":1,"records":[...]}`. Perlakukan file ini sebagai data pribadi.
@@ -460,10 +489,11 @@ Hasil terkalibrasi menyimpan `segment.measurement` opsional. Isinya metode, panj
 
 ## 8. Pengujian dan pemecahan masalah
 
-### Hasil verifikasi 0.5.0 di Windows
+### Hasil verifikasi 0.6.0 di Windows
 
-- `npm test` menjalankan 55 tes Node.js, terdiri dari 9 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri dan 6 tes validasi ukuran. Semuanya lulus dengan Node.js 22.15.0.
+- `npm test` menjalankan 68 tes Node.js, terdiri dari 9 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 6 tes penyimpanan kebun, 3 tes jadwal dan 4 tes grafik pertumbuhan. Semuanya lulus dengan Node.js 22.15.0.
 - `npm run test:ui` menjalankan [skrip Playwright](scripts/ui.js) dengan profil terpisah. Pengujian di Chrome dan Edge mencakup server lokal 1.366 px, demo HTML luring 390 px dan pemeriksaan lebar halaman 320 px. Uji kamera memakai lebar 375 px. Ukuran tersebut merupakan emulasi tata letak.
+- Uji Kebun mencakup dua tanaman sejenis, pengingat, catatan perawatan, pemindaian dari profil, tautan foto, grafik lintas tanggal, perubahan dari tab lain, ekspor dan impor data.
 - Pengujian laporan mencakup pembanding kosong, selisih nol, pengubahan data lapangan, penyaringan, CSV tanpa gambar dan pencocokan statistik dengan hasil perhitungan pada data sintetis.
 - Pengukuran diuji pada gambar sintetis dengan panjang dan luas diketahui, termasuk rotasi, transformasi perspektif, lubang, gambar tanpa marker dan skala tidak valid. Di browser, persegi panjang 300 × 200 piksel dengan marker 120 piksel bersisi 5 cm ditargetkan berukuran 12,5 × 8,33 cm. Toleransi 4% pada uji interaksi mencakup kompresi dan posisi kursor. Ini bukan batas galat lapangan.
 - Uji segmentasi mencakup dua daun sintetis dengan lubang, bintik pengganggu, latar tanpa hijau, sensitivitas, kategori warna, kontur dan pelepasan memori. Uji browser membandingkan jumlah piksel dalam kedua file PNG dengan luas di panel, menguji penutupan worker dan memeriksa ringkasan di riwayat. Akurasi lapangan belum diukur.
@@ -525,7 +555,7 @@ surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3
 
 ## 9. Prioritas menuju versi 1.0
 
-Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 0.5.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 0.6.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
 
 | Urutan | Pekerjaan | Status |
 |---|---|---|
@@ -552,8 +582,8 @@ Estimasi merupakan perkiraan awal pengerjaan prototipe oleh satu pengembang deng
 | 03 | Identifikasi tanaman | 1.0 | 4/10 | 2–3 | Integrasi tersedia, uji penyedia masih simulasi |
 | 04 | Pemrosesan dan segmentasi | 2.0 | 6/10 | 3–5 | Masker warna, kontur dan kotak batas tersedia di 0.3.0 |
 | 05 | Pengukuran fisik | 2.0 | 7/10 | 5–10 | Estimasi tersedia sejak 0.4.0 dan laporan validasi sejak 0.5.0. Uji lapangan masih diperlukan |
-| 06 | Pengelolaan tanaman | 3.0 | 4/10 | 2–4 | Rencana |
-| 07 | Pemantauan pertumbuhan | 3.0 | 5/10 | 3–5 | Rencana |
+| 06 | Pengelolaan tanaman | 3.0 | 4/10 | 2–4 | Profil, foto, perawatan dan jadwal lokal tersedia sejak 0.6.0 |
+| 07 | Pemantauan pertumbuhan | 3.0 | 5/10 | 3–5 | Grafik dan laju perubahan tersedia sejak 0.6.0. Timelapse dan penanda perlambatan masih direncanakan |
 | 08 | Persiapan dataset | 4.0 | 7/10 | 3–7 | Referensi ditemukan, dataset belum diolah |
 | 09 | Estimasi berat | 4.0 | 9/10 | 7–14 | Rencana |
 | 10 | Prediksi pertumbuhan dan panen | 4.0 | 8/10 | 5–10 | Rencana |
@@ -653,7 +683,7 @@ Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
 ## 12. Pengembangan arsitektur dan data
 
-Pilihan di bawah berasal dari rencana produk. Implementasi 0.5.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+Pilihan di bawah berasal dari rencana produk. Implementasi 0.6.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
 
 | Lapisan | Arah pengembangan | Kapan dievaluasi |
 |---|---|---|

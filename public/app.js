@@ -18,6 +18,7 @@ document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbe
 let generation=0,stream,release,request,timer,thumbnail=false,facing='environment';
 const library=createLibrary();
 const trials=createTrials(library);
+const garden=createGarden(library);
 const segmentation=createSegmentation();
 const api={ready:false,local:false};
 const statusReady=checkServer();
@@ -71,6 +72,7 @@ on('guide',()=>modal('<h2>Panduan pemindai</h2>'+
  '<a id="guideMarker" href="'+asset('Marker-Flora.pdf')+'" download="Marker-Flora.pdf">Unduh marker Flora 5 cm (PDF)</a>'+
  '<h3>4. Identifikasi</h3><p>'+modeText()+'</p><p>Saat kamu memilih identifikasi, foto dikirim ke Pl@ntNet. Nama ilmiah bisa diteruskan ke GBIF. Periksa kembali kandidat yang muncul.</p>'+
  '<h3>5. Validasi ukuran</h3><p>Simpan analisis dalam cm. Di Validasi, buka foto dan masukkan hasil penggaris asli pada arah yang sama. Beri ID tanaman yang sama saat mengulang foto. Gunakan filter untuk membandingkan sudut dan ukuran yang sejenis. Unduh angka dalam CSV atau cadangkan seluruh riwayat lewat menu Riwayat.</p>'+
+ '<h3>6. Kebun digital</h3><p>Tambah tanaman di Kebun, lalu tautkan foto dari Riwayat dengan tanggal pengamatan. Gunakan foto atas untuk lebar, panjang dan luas. Untuk tinggi, pilih foto samping dan tandai jarak pangkal ke pucuk. Jadwal penyiraman dan pemupukan akan ditampilkan di Kebun sesuai interval yang kamu isi.</p>'+
  '<h3>Riwayat pribadi</h3><p>Hasil dan pratinjau kecil disimpan di browser ini. Buka Riwayat untuk mencari hasil, mengekspor cadangan atau mengimpor kembali file JSON. Simpan cadangan di tempat pribadi.</p>'+
  '<a href="https://my.plantnet.org/" rel="noopener" target="_blank">Pl@ntNet · layanan identifikasi</a>'));
 
@@ -377,6 +379,7 @@ function show(entry,written=true,keepPhoto=false){
   (others.length?'<p>Kandidat lain</p>'+others.map(o=>row(o.latin,percent(o.score*100))).join(''):'')+
   segmentInfo(entry.segment)+analysisButtons(thumbnail)+
   (written&&entry.type!=='Contoh'&&entry.segment?.measurement?button('validateEntry','Validasi ukuran','Grid2X2'):'')+
+  (written&&entry.type!=='Contoh'?button('gardenEntry',garden.targetLabel(),'Sprout'):'')+
   (entry.type==='Contoh'?'<p class="note">Contoh berlabel untuk mencoba alur. Identifikasi AI tidak dijalankan.</p>':
    entry.type==='Lokal'?'<p class="note">Warna dihitung dari seluruh gambar, termasuk latar. Hasil disimpan sebagai analisis lokal.</p>':
    '<p class="note">Kandidat dari Pl@ntNet. Periksa lagi ciri tanaman untuk memastikan spesiesnya.</p>')+
@@ -407,6 +410,7 @@ function show(entry,written=true,keepPhoto=false){
   route();
   trials.edit(entry.id);
  });
+ if($('#gardenEntry'))on('gardenEntry',()=>garden.fromScan(entry.id));
  on('again',home);
  on('save',()=>{
   const updated={...entry,saved:!written||!entry.saved};
@@ -414,7 +418,8 @@ function show(entry,written=true,keepPhoto=false){
  });
  if(!written)on('exportEntry',()=>library.exportEntry(entry));
  if(written)on('delete',()=>{
-  modal('<h2>Hapus hasil ini?</h2><p>Foto dan data ini akan dihapus dari browser.</p>'+button('remove','Hapus hasil','Trash2','primary'));
+  modal('<h2>Hapus hasil ini?</h2><p>Foto dan data ini akan dihapus dari browser.'+
+   (garden.linked(entry.id)?' Foto ini juga tidak akan tersedia di galeri dan grafik Kebun.':'')+'</p>'+button('remove','Hapus hasil','Trash2','primary'));
   on('remove',()=>{dialog.close();if(library.remove(entry.id))home()});
  });
 }
@@ -430,13 +435,16 @@ $('#choices').querySelectorAll('button').forEach((b,index)=>b.onclick=async()=>{
  stage.scrollIntoView({block:'nearest'});
 });
 function route(){
+ garden.clearTarget();
  stop();
+ $('.heading').hidden=false;
  dialog.close();
  enlarge(false);
  const saved=location.hash==='#saved',validate=location.hash==='#validation';
- const scan=!saved&&!validate&&location.hash!=='#history';
+ const isGarden=location.hash==='#garden'||location.hash.startsWith('#garden/');
+ const scan=!saved&&!validate&&!isGarden&&location.hash!=='#history';
  document.querySelectorAll('nav a').forEach(a=>{
-  const active=a.hash===(scan?'#scan':location.hash);
+  const active=a.hash===(scan?'#scan':isGarden?'#garden':location.hash);
   a.classList.toggle('on',active);
   if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  });
@@ -444,10 +452,16 @@ function route(){
  $('#intro').textContent=validate?'Bandingkan estimasi Flora dengan hasil penggaris asli.':scan?'Kenali tanaman lewat kamera, gambar, atau tangkapan layar.':
   saved?'Hasil pemindaian yang kamu tandai di browser ini.':'Foto dan hasil pemindaian di browser ini.';
  $('#scanner').hidden=!scan;
- $('#library').hidden=scan||validate;
+ $('#library').hidden=scan||validate||isGarden;
+ $('#gardenView').hidden=!isGarden;
+ $('#gardenAdd').hidden=true;
  $('#validation').hidden=!validate;
  updateMode();
  if(scan)return home();
+ if(isGarden){
+  window.scrollTo(0,0);
+  return garden.open(location.hash.slice(8));
+ }
  if(validate){
   window.scrollTo(0,0);
   return trials.open();
