@@ -175,6 +175,7 @@ function createMeasurement(canvas,redraw,refreshButtons){
      const size=FloraMeasure.analyze(mask,summary.width,summary.height,input);
      frame=size.frame;
      summary.measurement={...input,widthCm:size.widthCm,lengthCm:size.lengthCm,areaCm2:size.areaCm2};
+     if(config.previous?.field)summary.measurement.field={...config.previous.field};
      wide.textContent=physicalValue(size.widthCm);
      long.textContent=physicalValue(size.lengthCm);
      area.textContent=physicalValue(size.areaCm2,'cm²');

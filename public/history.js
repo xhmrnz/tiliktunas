@@ -71,6 +71,31 @@ globalThis.FloraHistory=(()=>{
   return true;
  }
  const positive=value=>Number.isFinite(value)&&value>0;
+ function fieldSummary(input){
+  if(!input||typeof input!=='object'||Array.isArray(input))return null;
+  const {plantId,view,light,distanceCm}=input;
+  const field={};
+  if(plantId!==undefined){
+   if(typeof plantId!=='string')return null;
+   const id=plantId.trim();
+   if(!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,39}$/u.test(id))return null;
+   field.plantId=id;
+  }
+  if(view!==undefined){
+   if(!['top','side'].includes(view))return null;
+   field.view=view;
+  }
+  if(light!==undefined){
+   if(!['natural','artificial','mixed'].includes(light))return null;
+   field.light=light;
+  }
+  if(distanceCm!==undefined){
+   if(!Number.isFinite(distanceCm)||distanceCm<0.1||distanceCm>10000)return null;
+   field.distanceCm=distanceCm;
+  }
+  return field;
+ }
+
  function measurementSummary(value,width,height){
   if(!value||!['manual','aruco'].includes(value.method))return null;
   const {method,cm,widthCm,lengthCm,areaCm2,ruler,validation}=value;
@@ -83,6 +108,11 @@ globalThis.FloraHistory=(()=>{
    const ends=imagePoints(ruler?.points,2,width,height);
    if(!ends||!distance(...ends)||!positive(ruler.distanceCm))return null;
    result.ruler={points:ends,distanceCm:ruler.distanceCm};
+  }
+  if(value.field!==undefined){
+   const field=fieldSummary(value.field);
+   if(!field)return null;
+   if(Object.keys(field).length)result.field=field;
   }
   if(validation!==undefined){
    if(!['width','length','ruler'].includes(validation?.axis))return null;

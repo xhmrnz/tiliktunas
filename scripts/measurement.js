@@ -45,17 +45,17 @@ async function dimensions(page,cmPerPixel){
  await reading(page,'#measureLength',200*cmPerPixel);
  await reading(page,'#measureArea',60000*cmPerPixel**2);
 }
-async function mark(page,x,y){
+async function mark(page,x,y,useTouch){
  const canvas=page.locator('#segCanvas');
  await canvas.scrollIntoViewIfNeeded();
  const box=await canvas.boundingBox();
  const cx=box.x+x/800*box.width,cy=box.y+y/600*box.height;
- if(await page.evaluate(()=>navigator.maxTouchPoints>0))await page.touchscreen.tap(cx,cy);
+ if(useTouch)await page.touchscreen.tap(cx,cy);
  else await page.mouse.click(cx,cy);
 }
 const stored=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('flora-v1')||'[]')[0]?.segment?.measurement);
 
-export async function testMeasurement(page,offline){
+export async function testMeasurement(page,offline,useTouch){
  await page.click('#demoMeasure');
  await page.waitForSelector('#segLoading',{state:'hidden',timeout:25000});
  assert.match(await page.textContent('#calStatus'),/ArUco ID 0/);
@@ -85,13 +85,13 @@ export async function testMeasurement(page,offline){
  await dimensions(page,5/120);
  await page.click('#calManual');
  assert.equal(Number((await page.inputValue('#refCm')).replace(',','.')),10);
- await mark(page,240,450);
- await mark(page,440,450);
+ await mark(page,240,450,useTouch);
+ await mark(page,440,450,useTouch);
  await dimensions(page,10/200);
  await page.click('#rulerTool');
  // The 240 × 180 diagonal has length 300 px, i.e. 15 cm.
- await mark(page,300,150);
- await mark(page,540,330);
+ await mark(page,300,150,useTouch);
+ await mark(page,540,330,useTouch);
  await reading(page,'#measureDistance',15);
  await page.click('#physicalCheck summary');
  await page.fill('#actualCm','10');

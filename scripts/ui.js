@@ -9,6 +9,7 @@ import {chromium} from 'playwright-core';
 import {testMedia} from './media.js';
 import {testSegmentation} from './segmentation.js';
 import {testMeasurement} from './measurement.js';
+import {testValidation} from './validation.js';
 
 // Separate profiles, sample files and simulated providers only.
 const errors=[],servers=[];
@@ -31,8 +32,9 @@ async function start(key){
  await once(server,'listening');
  return 'http://127.0.0.1:'+server.address().port+'/';
 }
+const useTouch=width=>width<760;
 async function open(url,width=1366){
- const context=await browser.newContext({viewport:{width,height:810},hasTouch:width<760,reducedMotion:'reduce'});
+ const context=await browser.newContext({viewport:{width,height:810},hasTouch:useTouch(width),reducedMotion:'reduce'});
  const page=await context.newPage();
  page.setDefaultTimeout(8500);
  page.on('pageerror',error=>errors.push(error.message));
@@ -241,8 +243,11 @@ try{
   await testSegmentation(segment,offline);
   await segment.context().close();
   const measure=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
-  await testMeasurement(measure,offline);
+  await testMeasurement(measure,offline,useTouch(measure.viewportSize().width));
   await measure.context().close();
+  const trials=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
+  await testValidation(trials,offline);
+  await trials.context().close();
  }
  const storage=await open(local);
  await storageFailures(storage);

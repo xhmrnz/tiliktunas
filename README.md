@@ -1,12 +1,14 @@
 # FLORA AI
 
-**Pemindai tanaman berbasis web · Prototipe 0.4.0 · 24 Desember 2026**
+**Pemindai tanaman berbasis web · Prototipe 0.5.0 · 24 Desember 2026**
 
 FLORA AI membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
 
 **Mulai di Windows** dengan [Jalankan-Flora.cmd](Jalankan-Flora.cmd) dan buka [Flora lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `Flora-AI.html` setelah [membuat demo](#membuat-demo-satu-file).
 
-**Baru di 0.4.0** — Coba **Simulasi pengukuran** dari halaman Pemindai. Untuk foto sendiri, pilih **Ukur tanaman**. Gunakan [marker Flora siap cetak](output/pdf/Marker-Flora.pdf) atau tandai dua titik pada penggaris di foto. Flora mengestimasi lebar, panjang dan luas proyeksi area hijau. [Cara mengukur](#pengukuran-dalam-sentimeter) menjelaskan kalibrasi, penyimpanan dan keterbatasan. Seluruh proses ini berjalan di browser tanpa kunci API.
+**Baru di 0.5.0** — Buka [Validasi](http://127.0.0.1:3000/#validation) untuk membandingkan ukuran dari foto dengan penggaris asli. Catat ID tanaman dan kondisi foto, tinjau selisih per metode, lalu unduh CSV. Jika belum ada pengukuran, coba **Lihat contoh laporan**. [Panduan uji lapangan](#validasi-pengukuran) menjelaskan cara membaca hasil.
+
+**Mengukur dari foto** — Coba **Simulasi pengukuran** dari halaman Pemindai. Untuk foto sendiri, pilih **Ukur tanaman**. Gunakan [marker Flora siap cetak](output/pdf/Marker-Flora.pdf) atau tandai dua titik pada penggaris di foto. Flora mengestimasi lebar, panjang dan luas proyeksi area hijau. [Cara mengukur](#pengukuran-dalam-sentimeter) menjelaskan kalibrasi, penyimpanan dan keterbatasan. Seluruh proses ini berjalan di browser tanpa kunci API.
 
 Kamera fisik dan layanan identifikasi dengan kunci asli masih perlu diuji. Akurasi pengukuran fisik belum divalidasi di lapangan. Model prediksi dan IoT masih dalam [rencana pengembangan](#10-roadmap-12-fase).
 
@@ -66,7 +68,7 @@ Paket berisi sumber aplikasi, aset, pengujian, contoh konfigurasi, serta dokumen
 
 ### Server lokal untuk pengembangan
 
-Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 0.4.0.
+Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 0.5.0.
 
 Di terminal dalam folder `flora`, jalankan perintah berikut.
 
@@ -139,6 +141,7 @@ Build menanam PDF marker sehingga bisa diunduh saat luring. Saat dependensi ters
 7. Pada contoh Selada, pilih **Segmentasi** dan **Simpan ke riwayat**. Buka kembali catatan untuk melihat rincian di **Area terpilih**.
 
 8. Dari Pemindai, buka **Simulasi pengukuran**. Periksa bahwa keempat sudut marker ditandai, lalu ubah panjang sisi dari 5 menjadi 2,5 cm. Lebar dan panjang menjadi separuh, sedangkan luas menjadi seperempat. Simulasi tidak menambah riwayat.
+9. Buka **Validasi → Lihat contoh laporan** bila belum ada foto pribadi yang terukur. Enam pengukuran simulasi menghasilkan MAE 0,57 cm setelah pembulatan. Pilih satu metode dan periksa perubahan jumlah foto, lalu tutup contoh.
 
 ### Peta antarmuka
 
@@ -154,6 +157,7 @@ Build menanam PDF marker sehingga bisa diunduh saat luring. Saat dependensi ters
 | Hasil | Nama, nama ilmiah, famili jika tersedia, persentase hijau, skor jika tersedia, kandidat alternatif serta tautan GBIF bila ada ID. |
 | Riwayat · `#history` | Pencarian nama atau famili, filter sumber, cadangan JSON dan pemulihan catatan. Entri terbaru muncul lebih dahulu. |
 | Tersimpan · `#saved` | Tampilan tersaring dari riwayat yang sama. Belum ada akun atau sinkronisasi. |
+| Validasi · `#validation` | Isi pengukuran pembanding dan kondisi foto. Saring hasil menurut ID, metode, ukuran atau sudut. Tinjau ringkasan dan unduh CSV. |
 | Panduan | Cara mengambil foto, arti visualisasi, alur pengiriman gambar, dan penyimpanan data. |
 
 Kamera dan layar menyediakan **pratinjau langsung**. Aplikasi memproses gambar diam pilihan pengguna. Belum ada pengenalan berulang per frame, unggah video rekaman, atau pelacakan banyak tanaman sekaligus.
@@ -198,7 +202,7 @@ flowchart TD
 
 | Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
 |---|---|
-| [package.json](package.json) | `flora-ai` versi 0.4.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [package.json](package.json) | `flora-ai` versi 0.5.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
 | [server.js](server.js) | Membaca konfigurasi, menyediakan aset dan API, memanggil Pl@ntNet melalui `identify()` dan mencari ID GBIF. Mengekspor `server` agar tes bisa memilih porta sementara. |
 | [build.js](build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
 | [Jalankan-Flora.cmd](Jalankan-Flora.cmd) | Peluncur Windows untuk instalasi dependensi dan server. |
@@ -217,6 +221,7 @@ flowchart TD
 | [public/segment-worker.js](public/segment-worker.js) | Pemuatan OpenCV dan pengolahan gambar di Web Worker. |
 | [public/segment-core.js](public/segment-core.js) | Segmentasi HSV, morfologi, komponen terhubung dan statistik area. |
 | [public/cloud.js](public/cloud.js) | `pixels` mengambil sampel warna. `mountCloud` menangani Canvas, pemuatan Three.js, rotasi, perubahan ukuran dan pembersihan sumber daya. |
+| [public/validation-core.js](public/validation-core.js) dan [public/validation.js](public/validation.js) | Seleksi data, ringkasan selisih, laporan per metode, formulir dan ekspor CSV. |
 | [public/icons.js](public/icons.js) | Ikon Lucide yang dipakai saat elemen dibuat. |
 | `public/dm400.woff`, `public/dm700.woff` | Font lokal DM Sans reguler dan tebal. |
 | `public/plant.webp`, `public/sample0.webp` sampai `sample2.webp` | Ilustrasi utama dan tiga contoh. |
@@ -225,6 +230,7 @@ flowchart TD
 | [test/api.test.js](test/api.test.js) | Tes otomatis dengan `node:test` dan respons eksternal simulasi. |
 | [test/history.test.js](test/history.test.js) dan [test/cloud.test.js](test/cloud.test.js) | Validasi riwayat, piksel dan pergantian renderer. |
 | [scripts/ui.js](scripts/ui.js) dan [scripts/media.js](scripts/media.js) | Uji browser otomatis memakai profil sementara, gambar contoh dan video simulasi. |
+| [test/validation.test.js](test/validation.test.js) dan [scripts/validation.js](scripts/validation.js) | Statistik, penyaringan, formulir pembanding, data simulasi dan isi unduhan. |
 | [test/antarmuka.md](test/antarmuka.md) | Langkah uji manual antarmuka. |
 
 Urutan skrip di HTML adalah `icons.js`, `cloud.js`, `crop.js`, `history.js`, `library.js`, `measure-core.js`, `measure.js`, `segment.js`, lalu `app.js`. Fungsi dan variabel digunakan lintas skrip di halaman yang sama. `window.inlineAssets` menandai mode HTML mandiri. Pertahankan urutan ini ketika mengubah pemuatan aset.
@@ -307,6 +313,29 @@ Luas dalam cm² merupakan estimasi proyeksi pada bidang acuan. Daun bertumpuk di
 Buka **Bandingkan dengan penggaris asli**. Pilih lebar, panjang atau penggaris interaktif, lalu masukkan ukuran fisik independen pada arah yang sama. Selisih absolut adalah nilai mutlak perbedaan estimasi dan pengukuran aktual. Persentasenya dihitung terhadap nilai aktual. Hasil satu pengamatan tidak menunjukkan akurasi umum aplikasi.
 
 Gunakan **Gunakan hasil** lalu **Simpan analisis** untuk foto baru. Untuk hasil yang sudah ada, gunakan **Simpan ke riwayat**. Buka rincian **Estimasi luas** untuk melihat kalibrasi, ukuran, jarak dan selisih. Mengubah potongan foto membatalkan pengukuran sementara. Pada pratinjau foto pribadi, panjang acuan yang tersimpan bisa digunakan lagi, tetapi marker perlu dideteksi ulang atau titik ditandai kembali karena resolusinya berbeda. Pratinjau tidak menimpa hasil asli yang sudah tersimpan.
+
+### Validasi pengukuran
+
+1. Pasang penggaris atau marker pada bidang yang sama dengan bagian tanaman yang diukur. Foto tegak lurus. Pertahankan arah sumbu pengukuran di setiap pengulangan. Periksa batas area hijau sebelum menyimpan pengukuran.
+2. Ukur tanaman secara terpisah dengan penggaris pada arah yang sama. Misalnya, bila Flora mengestimasi lebar tajuk 19,8 cm dan penggaris menunjukkan 20 cm, masukkan **20** sebagai lebar aktual. Panjang sisi marker hanya untuk kalibrasi.
+3. Pada hasil tersimpan pilih **Validasi ukuran**. Cara lain adalah membuka **Validasi** dan memilih foto. Setiap foto memuat satu pembanding aktif untuk lebar, panjang atau jarak antartitik penggaris. Jarak memerlukan dua titik yang sudah diukur pada foto. Mengganti ukuran akan mengganti pembanding lama saat menyimpan. Kosongkan nilai aktual untuk menghapus pembanding saja.
+4. Beri ID yang sama untuk individu yang sama, misalnya `Selada-01`. Catat sudut, sumber cahaya dan jarak kamera dalam cm. Keempatnya opsional. ID tanaman adalah label untuk mengelompokkan foto. Waktu yang dicatat adalah waktu pemindaian di Flora, yang dapat berbeda dari waktu pengambilan foto.
+5. Ambil beberapa foto berulang. Pertahankan objek dan arah pengukuran, lalu ubah satu kondisi dalam satu waktu, misalnya jarak kamera. Masukkan ukuran asli pada setiap foto. Gunakan filter tanaman, metode, ukuran dan sudut untuk membandingkan kelompok yang sepadan. Foto dengan area hijau menyentuh tepi diberi peringatan dan tetap dihitung jika ada pembanding.
+
+**Cara membaca laporan**
+
+Selisih bertanda dihitung dari estimasi Flora dikurangi ukuran aktual. Selisih pada contoh di atas adalah −0,2 cm, atau 1% secara absolut. Garis tengah menandai nol. Panjang batang mengikuti selisih absolut terbesar yang sedang ditampilkan.
+
+| Ukuran | Cara menghitung |
+|---|---|
+| MAE (cm) | Rata-rata nilai absolut selisih. |
+| MAPE (%) | Rata-rata persentase selisih absolut terhadap angka aktual pada setiap foto. |
+| Bias (cm) | Rata-rata selisih bertanda. Nilai positif berarti Flora rata-rata mengestimasi lebih besar. |
+| RMSE (cm) | Akar kuadrat rata-rata kuadrat selisih. Tersedia di **Bandingkan metode kalibrasi**. |
+
+Statistik memakai satu pasangan per foto yang memiliki pembanding dan sesuai filter, termasuk data versi 0.4.0. Tanpa pasangan, nilai ditampilkan sebagai tanda pisah. Hasil dari menu **Contoh** dan simulasi bawaan dikecualikan. Jangan mengunggah gambar demo sebagai foto pribadi untuk uji lapangan. Ringkasan hanya menggambarkan foto yang dipilih. Akurasi fisik dan ambang kelayakan masih memerlukan pengujian.
+
+**Unduh CSV** mengekspor satu baris per foto sesuai filter. Foto tanpa ukuran aktual memiliki kolom pembanding kosong. Formatnya UTF-8 dengan BOM, pemisah koma, angka desimal bertitik dan waktu UTC. Kolom berisi ID pemindaian, ID tanaman, kondisi foto, kalibrasi, status tepi, dimensi dan selisih. Berkas ini tidak memuat gambar. Pilih tipe teks untuk kolom ID di aplikasi spreadsheet agar nol di awal tetap utuh. Gunakan ekspor JSON dari Riwayat untuk pemulihan. Contoh laporan tidak mengaktifkan unduhan atau penyimpanan.
 
 ### Visual 3D
 
@@ -411,6 +440,8 @@ Jika pengguna memilih menyimpan segmentasi, catatan dapat berisi `segment` denga
 
 Hasil terkalibrasi menyimpan `segment.measurement` opsional. Isinya metode, panjang acuan, titik kalibrasi pada gambar analisis, lebar, panjang dan luas proyeksi. Data penggaris dan nilai pembanding ikut disimpan jika tersedia. Cadangan versi 1 dan catatan tanpa pengukuran tetap didukung. File PDF disajikan melalui `/Marker-Flora.pdf` dan disertakan dalam build HTML.
 
+`measurement.validation` memuat `axis` dan `actualCm`. Informasi lapangan disimpan dalam `measurement.field` dengan atribut opsional `plantId`, `view` (`top` atau `side`), `light` (`natural`, `artificial` atau `mixed`) dan `distanceCm`. ID berisi hingga 40 karakter dan diawali huruf atau angka. Isian lainnya dapat berupa huruf, angka, spasi, titik, garis bawah dan tanda hubung. Gunakan kode tanaman tanpa nama orang. Jarak kamera diterima dari 0,1 sampai 10.000 cm. Mengubah pembanding atau atribut lapangan tidak menghitung ulang segmentasi atau ukuran foto asli.
+
 ### Cadangan dan pemulihan
 
 1. Gunakan **Riwayat → Ekspor** untuk mengunduh seluruh hasil yang terbaca, termasuk favorit dan pratinjau, meskipun filter aktif. File JSON berisi `{"version":1,"records":[...]}`. Perlakukan file ini sebagai data pribadi.
@@ -429,10 +460,11 @@ Hasil terkalibrasi menyimpan `segment.measurement` opsional. Isinya metode, panj
 
 ## 8. Pengujian dan pemecahan masalah
 
-### Hasil verifikasi 0.4.0 di Windows
+### Hasil verifikasi 0.5.0 di Windows
 
-- `npm test` menjalankan 46 tes Node.js, terdiri dari 9 tes API, 15 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco dan 6 tes geometri. Semuanya lulus dengan Node.js 22.15.0.
+- `npm test` menjalankan 55 tes Node.js, terdiri dari 9 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri dan 6 tes validasi ukuran. Semuanya lulus dengan Node.js 22.15.0.
 - `npm run test:ui` menjalankan [skrip Playwright](scripts/ui.js) dengan profil terpisah. Pengujian di Chrome dan Edge mencakup server lokal 1.366 px, demo HTML luring 390 px dan pemeriksaan lebar halaman 320 px. Uji kamera memakai lebar 375 px. Ukuran tersebut merupakan emulasi tata letak.
+- Pengujian laporan mencakup pembanding kosong, selisih nol, pengubahan data lapangan, penyaringan, CSV tanpa gambar dan pencocokan statistik dengan hasil perhitungan pada data sintetis.
 - Pengukuran diuji pada gambar sintetis dengan panjang dan luas diketahui, termasuk rotasi, transformasi perspektif, lubang, gambar tanpa marker dan skala tidak valid. Di browser, persegi panjang 300 × 200 piksel dengan marker 120 piksel bersisi 5 cm ditargetkan berukuran 12,5 × 8,33 cm. Toleransi 4% pada uji interaksi mencakup kompresi dan posisi kursor. Ini bukan batas galat lapangan.
 - Uji segmentasi mencakup dua daun sintetis dengan lubang, bintik pengganggu, latar tanpa hijau, sensitivitas, kategori warna, kontur dan pelepasan memori. Uji browser membandingkan jumlah piksel dalam kedua file PNG dengan luas di panel, menguji penutupan worker dan memeriksa ringkasan di riwayat. Akurasi lapangan belum diukur.
 - WebGL 2 berhasil menggambar pada server dan demo luring. Setelah konteks WebGL sengaja dilepas, Canvas 2D menggantikan tampilan. Pengujian ini tidak menentukan apakah akselerasi GPU fisik aktif.
@@ -493,7 +525,7 @@ surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3
 
 ## 9. Prioritas menuju versi 1.0
 
-Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 0.4.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 0.5.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
 
 | Urutan | Pekerjaan | Status |
 |---|---|---|
@@ -503,7 +535,7 @@ Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web,
 | 4 | Penanganan kegagalan | Kode galat HTTP, validasi JPEG, pembatalan, batas waktu, kuota dan respons penyedia diuji dengan simulasi. |
 | 5 | Perlindungan riwayat | Validasi data lama, kegagalan penyimpanan, deduplikasi, ekspor, impor dan pemulihan tersedia. |
 | 6 | Percobaan segmentasi | Segmentasi HSV dan ekspor masker tersedia. Perlu perbandingan dengan anotasi manual pada foto lapangan yang diizinkan. |
-| 7 | Pengukuran | Kalibrasi manual dan ArUco serta pembanding fisik tersedia. Uji pada berbagai tanaman dengan penggaris asli masih diperlukan. |
+| 7 | Pengukuran | Kalibrasi manual dan ArUco, laporan pembanding dan ekspor CSV tersedia. Uji pada berbagai tanaman dengan penggaris asli masih diperlukan. |
 
 Untuk percobaan selada, simpan foto asli dan mask manual pada resolusi yang sama. Tandai latar, pot dan bayangan secara konsisten. Bandingkan hasil ambang warna dengan anotasi per foto memakai IoU (luas irisan dibagi luas gabungan). Laporkan hasil per kondisi cahaya dan jenis latar. Pisahkan foto satu tanaman dari kelompok uji lain dan jangan menghitung gambar demo sebagai observasi lapangan.
 
@@ -519,7 +551,7 @@ Estimasi merupakan perkiraan awal pengerjaan prototipe oleh satu pengembang deng
 | 02 | Kamera dan akuisisi gambar | 1.0 | 3/10 | 2–3 | Implementasi tersedia, perlu uji perangkat |
 | 03 | Identifikasi tanaman | 1.0 | 4/10 | 2–3 | Integrasi tersedia, uji penyedia masih simulasi |
 | 04 | Pemrosesan dan segmentasi | 2.0 | 6/10 | 3–5 | Masker warna, kontur dan kotak batas tersedia di 0.3.0 |
-| 05 | Pengukuran fisik | 2.0 | 7/10 | 5–10 | Estimasi pada bidang acuan tersedia sejak 0.4.0, belum divalidasi di lapangan |
+| 05 | Pengukuran fisik | 2.0 | 7/10 | 5–10 | Estimasi tersedia sejak 0.4.0 dan laporan validasi sejak 0.5.0. Uji lapangan masih diperlukan |
 | 06 | Pengelolaan tanaman | 3.0 | 4/10 | 2–4 | Rencana |
 | 07 | Pemantauan pertumbuhan | 3.0 | 5/10 | 3–5 | Rencana |
 | 08 | Persiapan dataset | 4.0 | 7/10 | 3–7 | Referensi ditemukan, dataset belum diolah |
@@ -621,7 +653,7 @@ Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
 ## 12. Pengembangan arsitektur dan data
 
-Pilihan di bawah berasal dari rencana produk. Implementasi 0.4.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+Pilihan di bawah berasal dari rencana produk. Implementasi 0.5.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
 
 | Lapisan | Arah pengembangan | Kapan dievaluasi |
 |---|---|---|

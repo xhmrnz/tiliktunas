@@ -334,3 +334,147 @@ dialog{max-height:94vh}#applyCrop{width:100%;margin-top:14px}
 #actualCm{padding:9px 3px;text-align:right;width:68px;color:var(--ink);border:0;outline:none;background:none;font:700 16px DM,Arial,sans-serif}
 #checkResult{font-size:13px}
 
+/* Validation uses the same photos and measurements as the history. */
+#validateEntry{margin-top:10px;color:var(--green)}
+#validation{margin-top:26px;font-variant-numeric:tabular-nums}
+#validation a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+#trialWarning a{display:inline}
+.trialStart{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;overflow:hidden;border-radius:24px;border:1px solid var(--line);background:white}
+.trialStart>div{padding:clamp(24px,4vw,58px)}
+.trialStart h2{font-size:clamp(24px,2.3vw,32px);letter-spacing:-1.1px}
+.trialStart p{max-width:50ch;margin-top:14px}
+.trialStart figure{margin:0;position:relative;height:100%;min-height:300px;background:#e9f0e2}
+.trialStart img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.trialStart figcaption{position:absolute;bottom:16px;right:18px;font-size:12px;color:#294934;border-radius:22px;padding:7px 12px;background:#ffffffed}
+.trialActions,#trialPreview,.trialListHeading,.trialTools,.trialIdentity,.trialBrief{display:flex;align-items:center;gap:12px}
+.trialActions{margin:25px 0 18px;flex-wrap:wrap}
+.trialActions button{min-height:48px;font-size:15px}
+#trialMarker{width:fit-content;font-size:14px}
+#trialMarker svg,#trialCsv svg{transform:rotate(180deg);width:18px}
+#trialPreview{justify-content:space-between;padding:10px 15px 10px 20px;border-radius:15px;margin-bottom:18px;background:#e3efdf}
+#trialPreview p{margin:0;color:#28482e;font-size:14px}
+#trialPreview button{padding:7px 10px;border-radius:10px;font-size:13px;white-space:nowrap}
+.trialTools{flex-wrap:wrap;margin-bottom:18px}
+.trialTools select,.trialFields input,.trialFields select{min-width:0;min-height:44px;border-radius:12px;border:1px solid #cfdfd3;background:white;color:var(--ink);font:400 15px DM,Arial,sans-serif;padding:10px 12px}
+.trialTools select{max-width:21%;cursor:pointer;text-overflow:ellipsis}
+#trialCsv{margin-left:auto;color:white;background:var(--green);border-color:transparent;min-height:44px;padding:10px 16px}
+#trialCsv:hover{background:#0c492d}
+.trialStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#123f30;border-radius:21px;padding:25px 0;color:#fff}
+.trialStats>div{padding:0 clamp(14px,2.2vw,29px);display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}
+.trialStats>div+div{border-left:1px solid #ffffff29}
+.trialStats strong{font-size:clamp(25px,2.6vw,36px);letter-spacing:-1.4px;line-height:1.2;margin:7px 0;display:block}
+.trialStats span{font-size:14px;color:#e5f3e6}
+.trialStats small{color:#c2ddc8;font-size:13px}
+.trialStats>div:first-child strong{color:#c4f18b}
+#trialSummary{background:#edf3eb;border-radius:14px;margin-top:10px;font-size:14px;padding:0 18px}
+#trialSummary[open]{padding-bottom:18px}
+#trialSummary summary{padding:14px 0;cursor:pointer;font-weight:700;color:#215736}
+#trialSummary p{max-width:95ch;color:#445d4d}
+#trialMethods table{width:100%;border-collapse:collapse;text-align:right;margin:0 0 14px}
+#trialMethods th,#trialMethods td{border-top:1px solid #cfdfd3;padding:12px 0;overflow-wrap:anywhere}
+#trialMethods th:first-child{text-align:left}
+.trialListHeading{justify-content:space-between;margin-top:30px}
+.trialListHeading span,#trialHint,#trialPrivacy{color:var(--muted);font-size:14px}
+#trialPrivacy{font-size:13px;margin-top:15px}
+#trialHint{margin:6px 0 16px}
+#trialLabels,#trialRows>button{display:grid;grid-template-columns:minmax(190px,2.35fr) 1.1fr 1fr 1fr 1.45fr 20px;gap:16px;align-items:center;padding:14px 19px;text-align:left}
+#trialLabels{font-size:13px;color:#536b5e;padding-top:3px;padding-bottom:9px}
+#trialRows>button{width:100%;margin-top:7px;border-radius:16px;font-size:15px}
+#trialRows>button:disabled{opacity:1;cursor:default}
+#trialRows>button:disabled:hover{color:inherit;background:white;border-color:var(--line)}
+#trialRows>button:first-child{margin-top:0}
+#trialRows>button>span,.trialIdentity span{min-width:0;overflow-wrap:anywhere}
+#trialRows>button>svg{color:var(--green);width:18px}
+#trialRows small,.trialBrief small{display:block;margin-top:3px}
+.trialIdentity img,.trialBrief img{width:57px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0}
+.trialPending{font-size:13px;color:#83540c}
+.trialEdge{color:#975000}
+.trialDeviation{display:grid;grid-template-columns:1fr auto;gap:6px}
+.deviation{grid-column:1/-1;display:block;position:relative;background:#edf0ea;height:6px;border-radius:6px}
+.deviation:after{content:"";background:#728c7a;position:absolute;width:1px;height:12px;left:50%;top:-3px}
+.deviation i{position:absolute;height:100%;background:#33825a;border-radius:5px}
+#trialRows .trialActual small{display:none}
+dialog:has(#trialForm){width:min(92vw,490px);max-width:none}
+.trialBrief{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.trialBrief img{width:82px;height:62px;object-fit:contain;background:#e8efe6}
+.trialFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.trialFields label{font-size:14px;font-weight:700;line-height:1.45;display:flex;flex-direction:column;justify-content:space-between}
+.trialFields input,.trialFields select{width:100%;margin-top:5px;font-size:16px;padding:9px}
+#trialDelta{background:#eff6ee;border-radius:10px;padding:10px 12px;color:#275039;font-size:14px;overflow-wrap:anywhere}
+#trialSubmit{width:100%;margin-top:20px;min-height:48px}
+@media(max-width:1060px){
+ nav{gap:2px}nav a{padding:10px 12px;font-size:14px;gap:6px}
+ .trialStart{grid-template-columns:1.3fr 1fr}
+ .trialStart>div{padding:30px}
+ .trialTools{gap:8px}
+ .trialTools select{flex:1;max-width:none;width:0}
+ .trialActions{gap:8px}
+ .trialActions button{font-size:14px;padding:10px}
+}
+@media(max-width:940px){
+ nav a{font-size:13px;padding:10px 8px}
+ .top .brand{font-size:24px}.brand svg{width:36px;margin-right:7px}
+ #trialLabels,#trialRows>button{gap:10px;font-size:13px;padding:12px}
+ .trialIdentity{gap:9px}
+ #trialRows small{font-size:12px}
+ .trialStart img{object-fit:contain}
+}
+@media(min-width:761px) and (max-width:870px){
+ nav svg{display:none}
+ .trialTools select{padding:9px 6px;font-size:13px}
+ .trialStats span{font-size:13px}
+}
+@media(max-width:760px){
+ #validation{margin-top:19px}
+ .trialStart{grid-template-columns:1fr}
+ .trialStart figure{grid-row:1;min-height:0;height:clamp(170px,52vw,290px)}
+ .trialStart img{object-fit:cover}
+ .trialStart>div{padding:22px}
+ .trialStart p{font-size:15px}
+ .trialStart figcaption{bottom:10px;right:12px}
+ .trialTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .trialTools select{width:100%;padding:10px;font-size:14px}
+ #trialCsv{grid-column:1/-1;width:100%}
+ .trialStats{grid-template-columns:1fr 1fr;row-gap:18px;padding:18px 0;border-radius:16px}
+ .trialStats span,.trialStats small{font-size:12px}
+ .trialStats>div:nth-child(3){border-left:none}
+ .trialStats strong{margin:4px 0}
+ .trialListHeading h2{font-size:20px}
+ .trialListHeading span{font-size:12px;flex:none}
+ #trialLabels{display:none}
+ #trialRows>button{grid-template-columns:1fr 1fr 1.45fr;gap:12px;padding:14px;font-size:14px;position:relative}
+ #trialRows>button>svg{position:absolute;right:12px;top:25px}
+ #trialRows .trialActual small{display:block}
+ .trialIdentity{grid-column:1/3}
+ .trialIdentity img{width:42px;height:44px}
+ .trialSource{padding-right:16px}
+ .trialEstimate,.trialActual,.trialDeviation,.trialPending{align-self:center}
+ .trialDeviation{display:flex;flex-direction:column;gap:0}
+ .trialDeviation small:before{content:"Selisih "}
+ .deviation{margin-top:6px}
+ #trialSummary{padding-inline:13px}
+}
+@media(max-width:540px){
+ nav a{font-size:13px;gap:4px;flex-direction:column;padding:7px 10px;border-radius:13px}
+ nav a svg{width:19px;height:19px}
+ .trialActions button{width:100%}
+ #trialMethods table,#trialMethods tbody,#trialMethods tr{display:block}
+ #trialMethods thead{display:none}
+ #trialMethods th,#trialMethods td{display:flex;justify-content:space-between;padding:6px 0}
+ #trialMethods td:before{content:attr(data-label);font-weight:400;color:var(--muted)}
+ #trialMethods th{padding-top:14px}
+ #trialPreview{padding:10px;gap:8px}
+ #trialPreview button{padding:7px}
+ #trialPreview button svg{display:none}
+ #trialPreview p{font-size:13px}
+ dialog:has(#trialForm){padding:20px}
+}
+@media(max-width:380px){
+ nav a{font-size:12px;padding:6px 5px}
+ .trialListHeading{flex-wrap:wrap;gap:3px 10px}
+ .trialFields label{font-size:13px}
+ .trialFields{gap:10px}
+ .trialStats>div{padding:0 11px}
+ .trialStats strong{font-size:22px}
+ #trialRows>button{padding:11px;gap:8px;font-size:13px}
+}

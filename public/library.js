@@ -79,9 +79,13 @@ function createLibrary(){
    }catch(e){toast(e.message)}
   });
  }
+ function refresh(){
+  state=FloraHistory.read();
+  return state;
+ }
  function open(saved){
   savedOnly=saved;
-  state=FloraHistory.read();
+  refresh();
   transfer.hidden=saved;
   warning.hidden=!state.issue;
   $('#exportHistory').disabled=!state.records.length;
@@ -133,6 +137,12 @@ function createLibrary(){
  };
  addEventListener('storage',e=>{
   if(e.key!==null&&e.key!=='flora-v1')return;
+  if(!$('#validation').hidden){
+   if(dialog.open)dialog.close();
+   trials.refresh();
+   toast('Riwayat diperbarui dari tab lain.');
+   return;
+  }
   if($('#library').hidden)return;
   if(dialog.open)dialog.close();
   open(savedOnly);
@@ -141,5 +151,5 @@ function createLibrary(){
  function exportEntry(entry){
   try{download(FloraHistory.exportJSON([entry]),'hasil')}catch(e){toast(e.message)}
  }
- return {nextId,store,remove,open,exportEntry};
+ return {nextId,store,remove,open,exportEntry,refresh};
 }

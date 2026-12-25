@@ -274,3 +274,56 @@ test('invalid actual reference values and comparisons without a ruler preserve s
   assert.equal(state.raw,raw);
  }
 });
+
+test('optional field conditions survive edits and backups without changing other measurements',t=>{
+ const previous=measured(local,{...manual,validation:{axis:'ruler',actualCm:80}});
+ const state=setup(t,JSON.stringify([previous]));
+ const [original]=history.read().records;
+ const field={plantId:'Selada 2-A.3_β',view:'side',light:'mixed',distanceCm:59.75};
+ const edited=structuredClone(original);
+ edited.segment.measurement.field={...field,plantId:' '+field.plantId+' ',unused:'discard'};
+ const expected=measured(local,{...previous.segment.measurement,field});
+ const other=measured(identified,aruco);
+ const rows=history.write([edited,other]);
+ assert.deepEqual(rows,[other,expected]);
+ assert.deepEqual(original,previous);
+ edited.segment.measurement.field.light='artificial';
+ assert.deepEqual(rows,[other,expected]);
+ assert.deepEqual(JSON.parse(state.raw),rows);
+ assert.deepEqual(history.read().records,rows);
+ const backup=history.exportJSON(rows);
+ assert.deepEqual(history.merge([],backup).records,rows);
+ assert.deepEqual(history.merge([previous],backup).records,[other,previous]);
+ const cleared=measured(local,{...previous.segment.measurement,field:{}});
+ assert.deepEqual(history.write([other,cleared]),[other,previous]);
+});
+
+test('individual field properties are optional with inclusive limits and Unicode identifiers',()=>{
+ for(const field of [
+  {plantId:'1'},{plantId:'𐐀'.repeat(40)},{view:'top'},{view:'side'},
+  {light:'natural'},{light:'artificial'},{light:'mixed'},{distanceCm:0.1},{distanceCm:10000}
+ ]){
+  const row=measured(local,{...aruco,field});
+  assert.deepEqual(history.merge([],history.exportJSON([row])).records,[row]);
+ }
+ for(const field of [{},{comment:'ignore'},{constructor:{view:'side'}}]){
+  const input=measured(local,{...aruco,field});
+  assert.deepEqual(history.merge([],JSON.stringify([input])).records,[measured(local,aruco)]);
+ }
+});
+
+test('invalid field conditions reject the whole write or import and retain original records',t=>{
+ const raw=JSON.stringify([measured(local,manual)]);
+ const state=setup(t,raw);
+ const {records}=history.read();
+ for(const field of [
+  null,[],false,'top',42,{view:'bottom'},{view:null},{light:'warm'},{light:1},
+  ...[0,.09,10000.1,-1,null,'1',Infinity,NaN].map(distanceCm=>({distanceCm})),
+  ...['','   ',false,1,null,'-1','+1','@name','=1','A\nB','A/B','<img>','A'.repeat(41)].map(plantId=>({plantId}))
+ ]){
+  const bad=measured(identified,{...aruco,field});
+  assert.throws(()=>history.write([...records,bad]),/tidak valid/);
+  assert.throws(()=>history.merge(records,JSON.stringify([sample,bad])),/tidak valid/);
+  assert.equal(state.raw,raw);
+ }
+});
