@@ -267,6 +267,7 @@ function createGarden(library){
   detail.hidden=false;
   $('.heading').hidden=true;
   const cover=visible[0]?.entry;
+  const frames=FloraSequence.order(visible,p.id);
   const scheduleHtml=plan.map(d=>'<div class="gardenSchedule'+(d.days<=0?' due':'')+'">'+
    icons[d.type==='water'?'Droplets':'Leaf']+'<span>'+kinds[d.type]+'<small>Tiap '+d.every+' hari</small></span>'+
    '<strong>'+reminder(d)+'</strong></div>').join('');
@@ -282,7 +283,7 @@ function createGarden(library){
    icons[c.type==='water'?'Droplets':'Leaf']+'<span><b>'+kinds[c.type]+'</b><small>'+date(c.date)+'</small>'+
    (c.note?'<span>'+esc(c.note)+'</span>':'')+'</span>'+(preview?'':icons.ChevronRight)+'</button>').join('');
   detail.innerHTML='<div class="gardenBar"><button id="gardenBack">'+icons.ArrowRight+(preview?'Tutup contoh':'Semua tanaman')+
-   '</button>'+actions+'</div>'+
+   '</button>'+FloraTimeline.actions(frames)+actions+'</div>'+
    (preview?'<p class="gardenDemoFlag">Contoh kebun · Foto dan angka simulasi ini tidak disimpan.</p>':'')+
    '<div class="gardenGrid"><section class="gardenPanel gardenProfile">'+avatar(cover,'profilePhoto')+
     '<h1>'+esc(p.name)+'</h1><p>'+esc(p.species||'Spesies belum diisi')+'</p>'+
@@ -293,12 +294,15 @@ function createGarden(library){
    '<section class="gardenPanel gardenGallery"><div class="gardenSubhead"><h2>Galeri foto</h2>'+
     (preview?'':button('gardenLink','Tautkan foto','Image'))+'</div>'+
     (!gallery?'<p>Hubungkan foto dari Riwayat ke tanaman ini. Catat tanggal foto dan sudut pengambilan.</p>':'')+
+    (frames.length===1?'<p class="gardenTimeNote">Tautkan satu lagi foto dari sudut yang sama pada tanggal berbeda untuk membuka timelapse dan perbandingan.</p>':'')+
     (photos.length!==visible.length?'<p class="warning">Sebagian foto tidak ditemukan. Impor cadangan Riwayat atau pilih foto untuk melepas tautannya.</p>':'')+
     '<div id="gardenPhotos">'+gallery+'</div></section>'+
    '<section class="gardenPanel gardenCare"><div class="gardenSubhead"><h2>Perawatan</h2>'+
     (preview?'':button('careAdd','Catat','Droplets'))+'</div>'+
     '<div id="careRows">'+(events||'<p>Belum ada catatan penyiraman atau pemupukan.</p>')+'</div></section></div>';
   FloraGrowth.render($('#growth'),visible);
+  if($('#openTimeline'))on('openTimeline',()=>FloraTimeline.open(frames,p.name,preview));
+  if($('#openComparison'))on('openComparison',()=>FloraTimeline.open(frames,p.name,preview,true));
   on('gardenBack',()=>go());
   if(preview)return;
   if(!$('#growthMetric')){
@@ -367,7 +371,7 @@ function createGarden(library){
    {plantId:'contoh',type:'feed',date:ago(4),note:'Pupuk cair'}
   ]};
   scans=new Map();
-  [7.2,9.1,12.8,14.3,17.5,19.8].forEach((widthCm,i)=>{
+  [7.2,9.1,12.8,16.4,18.6,19.8].forEach((widthCm,i)=>{
    const factor=widthCm/19.8;
    const pic=measurementExample(factor).toDataURL('image/jpeg',.78);
    const measurement={method:'aruco',widthCm,lengthCm:18.2*factor,areaCm2:224.9*factor**2};

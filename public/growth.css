@@ -35,3 +35,11 @@
  #growth .growthStats span,#growthPoint{font-size:13px}
  #growth .growthChart{column-gap:10px;font-size:11px}
 }
+#growthPace{margin-top:14px;padding:0 14px;border-radius:12px;background:#f3f6f2;color:#345340;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#growthPace summary{cursor:pointer;padding:12px 0;font-weight:700}
+#growthPace summary:focus-visible{outline:2px solid var(--green);outline-offset:1px;border-radius:4px}
+#growthPace[open]{padding-bottom:14px}
+#growthPace[data-state=slow],#growthPace[data-state=decline]{background:#fff3db;color:#78410b}
+#growthPace dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin:0 0 10px}
+#growthPace dt,#growthPace p{font-size:13px;color:inherit}
+#growthPace dd{font-size:16px;font-weight:700;margin:2px 0 0}

@@ -11,6 +11,7 @@ import {testSegmentation} from './segmentation.js';
 import {testMeasurement} from './measurement.js';
 import {testValidation} from './validation.js';
 import {testGarden} from './garden.js';
+import {testTimeline} from './timeline.js';
 
 // Separate profiles, sample files and simulated providers only.
 const errors=[],servers=[];
@@ -252,6 +253,9 @@ try{
   const garden=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
   await testGarden(garden,offline);
   await garden.context().close();
+  const timeline=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
+  await testTimeline(timeline,offline);
+  await timeline.context().close();
  }
  const storage=await open(local);
  await storageFailures(storage);

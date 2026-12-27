@@ -73,6 +73,7 @@ on('guide',()=>modal('<h2>Panduan pemindai</h2>'+
  '<h3>4. Identifikasi</h3><p>'+modeText()+'</p><p>Saat kamu memilih identifikasi, foto dikirim ke Pl@ntNet. Nama ilmiah bisa diteruskan ke GBIF. Periksa kembali kandidat yang muncul.</p>'+
  '<h3>5. Validasi ukuran</h3><p>Simpan analisis dalam cm. Di Validasi, buka foto dan masukkan hasil penggaris asli pada arah yang sama. Beri ID tanaman yang sama saat mengulang foto. Gunakan filter untuk membandingkan sudut dan ukuran yang sejenis. Unduh angka dalam CSV atau cadangkan seluruh riwayat lewat menu Riwayat.</p>'+
  '<h3>6. Kebun digital</h3><p>Tambah tanaman di Kebun, lalu tautkan foto dari Riwayat dengan tanggal pengamatan. Gunakan foto atas untuk lebar, panjang dan luas. Untuk tinggi, pilih foto samping dan tandai jarak pangkal ke pucuk. Jadwal penyiraman dan pemupukan akan ditampilkan di Kebun sesuai interval yang kamu isi.</p>'+
+ '<h3>7. Perubahan dari foto</h3><p>Di profil tanaman, buka Timelapse untuk memutar dua foto atau lebih, atau pilih Bandingkan foto untuk meninjau dua tanggal dengan sudut yang sama. Pertahankan posisi kamera dan arah acuan. Grafik memberi tanda jika laju pertumbuhan terukur melambat. Periksa kembali foto dan kalibrasi sebelum mengambil kesimpulan.</p>'+
  '<h3>Riwayat pribadi</h3><p>Hasil dan pratinjau kecil disimpan di browser ini. Buka Riwayat untuk mencari hasil, mengekspor cadangan atau mengimpor kembali file JSON. Simpan cadangan di tempat pribadi.</p>'+
  '<a href="https://my.plantnet.org/" rel="noopener" target="_blank">Pl@ntNet · layanan identifikasi</a>'));
 

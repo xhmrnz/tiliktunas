@@ -1,12 +1,14 @@
 # FLORA AI
 
-**Pemindai tanaman berbasis web · Prototipe 0.6.0 · 25 Desember 2026**
+**Pemindai tanaman berbasis web · Prototipe 0.7.0 · 27 Desember 2026**
 
 FLORA AI membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
 
 **Mulai di Windows** dengan [Jalankan-Flora.cmd](Jalankan-Flora.cmd) dan buka [Flora lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `Flora-AI.html` setelah [membuat demo](#membuat-demo-satu-file).
 
-**Baru di 0.6.0** — Buka [Kebun saya](http://127.0.0.1:3000/#garden) untuk membuat profil tanaman, mencatat perawatan dan melihat pertumbuhan. Jika kebun masih kosong, pilih **Lihat contoh kebun** untuk menjelajahi enam pengamatan simulasi. [Panduan Kebun Digital](#kebun-digital) menjelaskan cara menautkan foto dan mencadangkan data.
+**Baru di 0.7.0** — Buka [Kebun](http://127.0.0.1:3000/#garden), pilih tanaman dengan beberapa foto, lalu tekan **Timelapse** atau **Bandingkan foto**. Di bawah grafik pertumbuhan, buka ringkasan laju untuk melihat apakah pertumbuhan terukur melambat. [Panduan timelapse dan perbandingan](#timelapse-dan-perbandingan) menjelaskan cara membaca hasil dan mengunduh video lokal.
+
+**Kebun Digital** — Buka [Kebun saya](http://127.0.0.1:3000/#garden) untuk membuat profil tanaman, mencatat perawatan dan melihat pertumbuhan. Jika kebun masih kosong, pilih **Lihat contoh kebun** untuk menjelajahi enam pengamatan simulasi. [Panduan Kebun Digital](#kebun-digital) menjelaskan cara menautkan foto dan mencadangkan data.
 
 **Validasi ukuran** — Buka [Validasi](http://127.0.0.1:3000/#validation) untuk membandingkan ukuran dari foto dengan penggaris asli. Catat ID tanaman dan kondisi foto, tinjau selisih per metode, lalu unduh CSV. Jika belum ada pengukuran, coba **Lihat contoh laporan**. [Panduan uji lapangan](#validasi-pengukuran) menjelaskan cara membaca hasil.
 
@@ -70,7 +72,7 @@ Paket berisi sumber aplikasi, aset, pengujian, contoh konfigurasi, serta dokumen
 
 ### Server lokal untuk pengembangan
 
-Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 0.6.0.
+Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 0.7.0.
 
 Di terminal dalam folder `flora`, jalankan perintah berikut.
 
@@ -145,6 +147,7 @@ Build menanam PDF marker sehingga bisa diunduh saat luring. Saat dependensi ters
 8. Dari Pemindai, buka **Simulasi pengukuran**. Periksa bahwa keempat sudut marker ditandai, lalu ubah panjang sisi dari 5 menjadi 2,5 cm. Lebar dan panjang menjadi separuh, sedangkan luas menjadi seperempat. Simulasi tidak menambah riwayat.
 9. Buka **Validasi → Lihat contoh laporan** bila belum ada foto pribadi yang terukur. Enam pengukuran simulasi menghasilkan MAE 0,57 cm setelah pembulatan. Pilih satu metode dan periksa perubahan jumlah foto, lalu tutup contoh.
 10. Masuk ke **Kebun**. Saat belum ada tanaman, buka **Lihat contoh kebun**. Pilih luas proyeksi dan pindahkan penanda di grafik. Tutup contoh dan periksa bahwa Kebun serta Riwayat tetap seperti semula.
+11. Pada contoh kebun, pilih **Timelapse**. Putar, jeda dan pilih foto dengan tombol panah. Coba **Bandingkan → Geser batas**. Kembali ke grafik, pilih lebar dan buka keterangan laju. Enam pengamatan ini adalah simulasi.
 
 ### Peta antarmuka
 
@@ -175,6 +178,24 @@ Kamera dan layar menyediakan **pratinjau langsung**. Aplikasi memproses gambar d
 5. Pilih ukuran pada panel **Pertumbuhan**. Geser atau pilih titik, gunakan tombol tanggal, atau gunakan tombol panah pada keyboard. Titik memakai tanggal pengamatan yang kamu masukkan. Beberapa ukuran sejenis pada hari yang sama dirata-ratakan. Perubahan adalah selisih nilai terakhir dan pertama. Laju harian membagi selisih itu dengan jumlah hari kalender di antara keduanya. Kedua angka baru muncul setelah ada dua tanggal yang berbeda. Grafik memakai hasil pengukuran Flora. Angka penggaris fisik dari Validasi tetap menjadi data pembanding.
 6. Tekan **Catat** di panel Perawatan untuk menambah penyiraman atau pemupukan. Pilih catatan untuk mengubah atau menghapusnya. Interval 1–365 hari dihitung dari tanggal perawatan terakhir pada jenis yang sama atau dari tanggal tanam jika belum pernah dicatat. Kosongkan atau isi 0 untuk menonaktifkan pengingat. Gunakan filter **Perlu perawatan** untuk jadwal hari ini dan yang sudah lewat. Jadwal tampil saat aplikasi dibuka, tanpa pemberitahuan sistem.
 7. Menghapus profil akan menghapus catatan perawatan dan melepas tautan galeri. Foto dan hasil pengukuran di Riwayat tetap ada. Menghapus hasil dari Riwayat membuat fotonya tidak tersedia di Kebun. Pulihkan dari cadangan Riwayat atau lepas tautan yang sudah tidak dipakai.
+
+### Timelapse dan perbandingan
+
+**Pemutaran.** Tautkan setidaknya dua foto pribadi ke satu profil. Flora mengurutkan foto yang tersedia berdasarkan tanggal pengamatan. Untuk tanggal sama, pemindaian yang lebih awal tampil lebih dulu. Tombol **Timelapse** membuka penampil dengan kontrol putar, jeda, foto sebelumnya, foto berikutnya, penggeser waktu dan opsi ulang. Pilih satu sudut untuk menjaga konsistensi tampilan atau **Semua sudut** untuk meninjau seluruh galeri. Setiap foto ditampilkan selama 0,25 sampai 2 detik sesuai pengaturan. Jarak hari sebenarnya tetap terlihat di panel pengamatan. Foto yang hilang dari Riwayat dilewati hingga dipulihkan.
+
+**Bandingkan foto.** Pilih dua pengamatan pada tanggal berbeda dengan sudut yang sama. Jika ada beberapa foto pada satu tanggal, nomor tambahan membedakannya. Pilih **Geser batas** untuk menumpuk dua foto. Tarik garis pemisah atau gunakan tombol panah untuk mengatur bagian foto yang terlihat. Pilih **Berdampingan** untuk mengembalikan tampilan. Foto ditampilkan sesuai rasio aslinya tanpa penyelarasan otomatis. Pertahankan posisi kamera, orientasi marker dan jarak pemotretan saat mengulang pengukuran.
+
+Perbandingan memakai dua foto yang dipilih. Grafik pertumbuhan memakai rata-rata harian. Lebar, panjang dan luas proyeksi memerlukan foto dari atas. Tinggi memerlukan dua foto samping dengan garis tinggi yang telah dikonfirmasi. Foto tanpa ukuran dan sudut lainnya dapat ditinjau secara visual. Jika metode kalibrasi berbeda atau area hijau menyentuh tepi, Flora menahan perhitungan perubahan dan menampilkan alasannya. Perubahan relatif memakai nilai foto awal sebagai penyebut. Rata-rata per hari membagi selisih dengan jarak tanggal kalender.
+
+**Video lokal.** Pilih **Unduh WebM** di penampil timelapse. Ekspor memakai pratinjau foto tersimpan dari filter aktif, tanggal, sudut dan nomor urut. Video 960 × 720 tanpa suara memuat satu putaran dengan kecepatan yang dipilih. Browser memerlukan dukungan perekaman kanvas dan WebM. Selama ekspor, pertahankan tab aktif. Menutup penampil, beralih tab atau memilih **Batalkan ekspor** menghentikan perekaman. Waktu pembuatan mencakup persiapan perekam dan pemutaran foto. Video contoh diberi tanda simulasi. Periksa privasi foto dan tanggal sebelum membagikan video.
+
+### Menilai perubahan laju
+
+Di panel **Pertumbuhan**, pilih jenis ukuran dan buka ringkasan di bawah grafik. Flora memakai lima tanggal pengukuran terbaru untuk ukuran itu. Jika ada beberapa ukuran yang memenuhi syarat pada tanggal yang sama, Flora menghitung satu rata-rata harian. Laju pertama adalah kemiringan garis regresi linear untuk tanggal pertama sampai ketiga. Laju kedua memakai tanggal ketiga sampai kelima. Keduanya memakai jarak hari kalender, termasuk saat jeda antarobservasi berbeda.
+
+Penanda perlambatan muncul saat laju pertama positif dan laju kedua turun sedikitnya 25%. Jika laju kedua negatif, Flora menandai ukuran yang menurun. Perbandingan ditunda jika tanggal belum cukup, metode kalibrasi bercampur atau tidak dikenal, area menyentuh tepi foto, atau data tidak valid. Jika laju awal nol atau negatif, Flora menampilkan kondisi tersebut tanpa menghitung persentase perlambatan.
+
+Ambang 25% merupakan aturan awal produk. Keandalannya pada tanaman asli belum divalidasi. Periksa kembali kondisi foto, metode ukur dan perubahan bentuk tajuk. Penanda ini tidak menentukan penyebab perubahan atau kesehatan tanaman.
 
 ### Contoh bawaan
 
@@ -216,7 +237,7 @@ flowchart TD
 
 | Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
 |---|---|
-| [package.json](package.json) | `flora-ai` versi 0.6.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [package.json](package.json) | `flora-ai` versi 0.7.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
 | [server.js](server.js) | Membaca konfigurasi, menyediakan aset dan API, memanggil Pl@ntNet melalui `identify()` dan mencari ID GBIF. Mengekspor `server` agar tes bisa memilih porta sementara. |
 | [build.js](build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
 | [Jalankan-Flora.cmd](Jalankan-Flora.cmd) | Peluncur Windows untuk instalasi dependensi dan server. |
@@ -239,6 +260,10 @@ flowchart TD
 | [public/garden.js](public/garden.js) dan [public/garden.css](public/garden.css) | Profil, daftar tanaman, galeri, formulir perawatan, contoh kebun dan transfer data. |
 | [public/garden-store.js](public/garden-store.js) dan [public/garden-days.js](public/garden-days.js) | Validasi cadangan, penyimpanan, tanggal kalender dan pengingat per tanaman. |
 | [public/growth.js](public/growth.js) dan [public/growth.css](public/growth.css) | Pengelompokan pengamatan harian dan grafik SVG interaktif. |
+| [public/sequence.js](public/sequence.js) | Urutan pengamatan, kelompok sudut foto dan perubahan dua pengukuran. |
+| [public/timeline.js](public/timeline.js) dan [public/timeline.css](public/timeline.css) | Timelapse, pemilihan tanggal, perbandingan dan kontrol aksesibel. |
+| [public/timeline-video.js](public/timeline-video.js) | Pembuatan WebM di browser dengan Canvas dan MediaRecorder. |
+| [test/sequence.test.js](test/sequence.test.js), [test/growth.test.js](test/growth.test.js) dan [scripts/timeline.js](scripts/timeline.js) | Uji angka, laju terbaru, pemutaran, perbandingan dan ekspor video. |
 | [scripts/garden.js](scripts/garden.js) | Tes integrasi Kebun, perawatan, pertumbuhan dan penautan foto. |
 | [public/icons.js](public/icons.js) | Ikon Lucide yang dipakai saat elemen dibuat. |
 | `public/dm400.woff`, `public/dm700.woff` | Font lokal DM Sans reguler dan tebal. |
@@ -489,10 +514,11 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 
 ## 8. Pengujian dan pemecahan masalah
 
-### Hasil verifikasi 0.6.0 di Windows
+### Hasil verifikasi 0.7.0 di Windows
 
-- `npm test` menjalankan 68 tes Node.js, terdiri dari 9 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 6 tes penyimpanan kebun, 3 tes jadwal dan 4 tes grafik pertumbuhan. Semuanya lulus dengan Node.js 22.15.0.
+- `npm test` menjalankan 77 tes Node.js, terdiri dari 9 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 6 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan dan 4 tes urutan dan perbandingan foto. Semuanya lulus dengan Node.js 22.15.0.
 - `npm run test:ui` menjalankan [skrip Playwright](scripts/ui.js) dengan profil terpisah. Pengujian di Chrome dan Edge mencakup server lokal 1.366 px, demo HTML luring 390 px dan pemeriksaan lebar halaman 320 px. Uji kamera memakai lebar 375 px. Ukuran tersebut merupakan emulasi tata letak.
+- Tes timelapse mencakup foto dengan tanggal sama, pemindaian yang terlambat ditambahkan, foto hilang, pemisahan sudut, putar dan jeda, navigasi keyboard serta pembatalan dan pengunduhan WebM pada browser yang mendukung. Dimensi video diverifikasi setelah dekode.
 - Uji Kebun mencakup dua tanaman sejenis, pengingat, catatan perawatan, pemindaian dari profil, tautan foto, grafik lintas tanggal, perubahan dari tab lain, ekspor dan impor data.
 - Pengujian laporan mencakup pembanding kosong, selisih nol, pengubahan data lapangan, penyaringan, CSV tanpa gambar dan pencocokan statistik dengan hasil perhitungan pada data sintetis.
 - Pengukuran diuji pada gambar sintetis dengan panjang dan luas diketahui, termasuk rotasi, transformasi perspektif, lubang, gambar tanpa marker dan skala tidak valid. Di browser, persegi panjang 300 × 200 piksel dengan marker 120 piksel bersisi 5 cm ditargetkan berukuran 12,5 × 8,33 cm. Toleransi 4% pada uji interaksi mencakup kompresi dan posisi kursor. Ini bukan batas galat lapangan.
@@ -555,7 +581,7 @@ surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3
 
 ## 9. Prioritas menuju versi 1.0
 
-Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 0.6.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 0.7.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
 
 | Urutan | Pekerjaan | Status |
 |---|---|---|
@@ -583,7 +609,7 @@ Estimasi merupakan perkiraan awal pengerjaan prototipe oleh satu pengembang deng
 | 04 | Pemrosesan dan segmentasi | 2.0 | 6/10 | 3–5 | Masker warna, kontur dan kotak batas tersedia di 0.3.0 |
 | 05 | Pengukuran fisik | 2.0 | 7/10 | 5–10 | Estimasi tersedia sejak 0.4.0 dan laporan validasi sejak 0.5.0. Uji lapangan masih diperlukan |
 | 06 | Pengelolaan tanaman | 3.0 | 4/10 | 2–4 | Profil, foto, perawatan dan jadwal lokal tersedia sejak 0.6.0 |
-| 07 | Pemantauan pertumbuhan | 3.0 | 5/10 | 3–5 | Grafik dan laju perubahan tersedia sejak 0.6.0. Timelapse dan penanda perlambatan masih direncanakan |
+| 07 | Pemantauan pertumbuhan | 3.0 | 5/10 | 3–5 | Grafik sejak 0.6.0. Timelapse, perbandingan foto dan penanda perlambatan sejak 0.7.0. Uji lapangan masih diperlukan |
 | 08 | Persiapan dataset | 4.0 | 7/10 | 3–7 | Referensi ditemukan, dataset belum diolah |
 | 09 | Estimasi berat | 4.0 | 9/10 | 7–14 | Rencana |
 | 10 | Prediksi pertumbuhan dan panen | 4.0 | 8/10 | 5–10 | Rencana |
@@ -683,7 +709,7 @@ Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
 ## 12. Pengembangan arsitektur dan data
 
-Pilihan di bawah berasal dari rencana produk. Implementasi 0.6.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+Pilihan di bawah berasal dari rencana produk. Implementasi 0.7.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
 
 | Lapisan | Arah pengembangan | Kapan dievaluasi |
 |---|---|---|

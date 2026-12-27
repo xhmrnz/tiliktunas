@@ -31,6 +31,65 @@ globalThis.FloraGrowth=(()=>{
   return [...groups.values()].sort((a,b)=>a.date.localeCompare(b.date));
  }
 
+ // Least-squares slope for three dates, expressed as pairwise differences.
+ // Calendar days keep irregularly spaced observations on the same time scale.
+ function slope(a,b,c){
+  const ab=days(b.date)-days(a.date),ac=days(c.date)-days(a.date),bc=ac-ab;
+  return ((ab-bc)*(b.value-a.value)+(ac+bc)*(c.value-a.value))/(ab*ab+ac*ac+bc*bc);
+ }
+ const threshold=25;
+ function pace(points){
+  if(points.length<5)return {state:'insufficient',missing:5-points.length};
+  const recent=points.slice(-5);
+  let method;
+  for(const [i,d] of recent.entries()){
+   if(typeof d?.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||!Number.isFinite(days(d.date))||
+      new Date(days(d.date)*86400000).toISOString().slice(0,10)!==d.date||
+      (i>0&&d.date<=recent[i-1].date)||!Number.isFinite(d.value)||d.value<=0)return {state:'quality',reason:'invalid'};
+   if(d.edge)return {state:'quality',reason:'edge'};
+   if(!Array.isArray(d.methods)||d.methods.length!==1||!['manual','aruco'].includes(d.methods[0])||
+      (method&&d.methods[0]!==method))return {state:'quality',reason:'method'};
+   method=d.methods[0];
+  }
+  const [a,b,c,d,e]=recent;
+  const previous=slope(a,b,c),current=slope(c,d,e);
+  if(!Number.isFinite(previous)||!Number.isFinite(current))return {state:'quality',reason:'invalid'};
+  let state='steady';
+  if(previous<=0)state='baseline';
+  else if(current<0)state='decline';
+  else if(current<=previous*(1-threshold/100))state='slow';
+  return {state,previous,current};
+ }
+
+ function pacePanel(points,metric,unit){
+  const {state,previous,current,missing,reason}=pace(points);
+  const titles={
+   insufficient:'Perlu '+missing+' tanggal lagi untuk menilai laju',
+   quality:'Data belum sebanding',
+   baseline:'Laju awal nol atau negatif',
+   steady:'Belum terlihat perlambatan',
+   slow:'Ada indikasi pertumbuhan melambat',
+   decline:names[metric]+' terukur menurun'
+  };
+  const reasons={
+   invalid:'Periksa nilai dan urutan tanggal pengukuran.',
+   method:'Gunakan satu metode kalibrasi yang sama pada kelima tanggal.',
+   edge:'Area hijau menyentuh tepi foto. Pastikan seluruh tanaman terlihat.'
+  };
+  const rate=(from,to,n)=>'<div><dt>'+label(from.date)+' – '+label(to.date)+'</dt><dd>'+
+   (n>0?'+':'')+number(n)+' '+unit+'/hari</dd></div>';
+  let info='';
+  if(state==='insufficient')info='<p>Ukur '+names[metric].toLowerCase()+' pada sedikitnya lima tanggal berbeda dengan metode kalibrasi yang sama.</p>';
+  else if(state==='quality')info='<p>'+reasons[reason]+'</p>';
+  else{
+   const recent=points.slice(-5);
+   info='<dl>'+rate(recent[0],recent[2],previous)+rate(recent[2],recent[4],current)+'</dl>'+
+    '<p>Flora memakai lima tanggal terakhir. Setiap laju dihitung dari garis regresi tiga titik berdasarkan jarak hari. Tanggal tengah masuk kedua periode.</p>';
+  }
+  return '<details id="growthPace" data-state="'+state+'"><summary>'+titles[state]+'</summary>'+info+
+   '<p>Flora menandai penurunan laju minimal '+threshold+'% dari laju awal yang positif. Periksa sudut foto dan skala pengukuran sebelum menarik kesimpulan.</p></details>';
+ }
+
  // Keep zero visible. Round grid steps upwards, without changing recorded values.
  function ceiling(points){
   const high=points.reduce((max,d)=>Math.max(max,d.value),0);
@@ -94,7 +153,7 @@ globalThis.FloraGrowth=(()=>{
    '<div class="growthDates">'+dates+'</div></div>'+
    '<div class="growthInspector">'+(end?arrow('M12 4l-6 6 6 6','sebelumnya'):'')+
    '<output id="growthPoint" aria-live="polite"></output>'+(end?arrow('M8 4l6 6-6 6','berikutnya'):'')+'</div>'+
-   '<p class="growthNote">'+notes.join(' ')+'</p>';
+   '<p class="growthNote">'+notes.join(' ')+'</p>'+pacePanel(points,metric,unit);
   const chart=body.querySelector('.growthPlot'),point=body.querySelector('#growthPoint');
   const cursor=chart.querySelector('.growthCursor'),dot=chart.querySelector('.growthSelected');
   const [prev,next]=body.querySelectorAll('.growthInspector button');
@@ -137,5 +196,5 @@ globalThis.FloraGrowth=(()=>{
   chart.onpointerdown=inspect;
   chart.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)inspect(e)};
  }
- return Object.freeze({render,series});
+ return Object.freeze({render,series,pace});
 })();

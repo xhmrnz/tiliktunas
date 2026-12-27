@@ -46,3 +46,65 @@ test('empty and invalid observations never become plotted zeros or borrowed dime
  assert.deepEqual(series([],'height'),[]);
  assert.deepEqual(series([photo('2026-01-01',14)],'diameter'),[]);
 });
+
+const {pace}=globalThis.FloraGrowth;
+function observed(values,days=values.map((_,i)=>i+1)){
+ return series(values.map((n,i)=>photo(new Date(Date.UTC(2024,1,27+days[i])).toISOString().slice(0,10),n)),'width');
+}
+
+test('pace compares overlapping regressions over actual calendar days, including leap day',()=>{
+ const data=observed([10,18,14,16,16],[0,1,4,6,11]);
+ const original=structuredClone(data);
+ const result=pace(data);
+ assert.equal(result.state,'slow');
+ assert.ok(Math.abs(result.previous-6/13)<1e-12);
+ assert.ok(Math.abs(result.current-3/13)<1e-12);
+ assert.deepEqual(data,original);
+ assert.deepEqual(pace(observed([10,11,14,16,21],[0,1,4,6,11])),{state:'steady',previous:1,current:1});
+});
+
+test('a slowdown includes the exact 25% boundary and a flat rate, while decline is distinct',()=>{
+ const result=last=>pace(observed([10,14,18,21,last]));
+ assert.deepEqual(result(24),{state:'slow',previous:4,current:3});
+ assert.equal(result(24.001).state,'steady');
+ assert.equal(result(28).state,'steady');
+ assert.equal(result(18).state,'slow');
+ assert.deepEqual(result(16),{state:'decline',previous:4,current:-1});
+ assert.equal(pace(observed([18,18,18,17,16])).state,'baseline');
+ assert.equal(pace(observed([21,20,18,17,16])).state,'baseline');
+});
+
+test('daily means count once, and only the newest five distinct dates influence pace',()=>{
+ assert.deepEqual(pace([]),{state:'insufficient',missing:5});
+ const data=observed([2,10,14,16,20,21,24],[0,1,2,3,3,4,5]);
+ data[0].methods=['manual'];
+ data[0].edge=true;
+ assert.equal(data[3].count,2);
+ assert.deepEqual(pace(data),{state:'slow',previous:4,current:3});
+ assert.deepEqual(pace(data.slice(2)),{state:'insufficient',missing:1});
+});
+
+test('incompatible calibration, missing methods and crop edges withhold the comparison',()=>{
+ const data=observed([10,14,18,21,24]);
+ for(const methods of [undefined,[],['manual'],['manual','aruco'],['unknown']]){
+  const changed=structuredClone(data);
+  changed[3].methods=methods;
+  assert.deepEqual(pace(changed),{state:'quality',reason:'method'});
+ }
+ data.forEach(day=>day.methods=['manual']);
+ assert.equal(pace(data).state,'slow');
+ data[0].edge=true;
+ assert.deepEqual(pace(data),{state:'quality',reason:'edge'});
+});
+
+test('invalid dates, repeated dates and nonfinite inputs or rates never produce slowdown warnings',()=>{
+ const data=observed([10,14,18,21,24]);
+ for(const change of [{value:NaN},{value:Infinity},{value:0},{value:-1},{date:'2024-02-30'},
+  {date:data[0].date},{date:data[2].date},{date:'invalid'}]){
+  const edited=structuredClone(data);
+  Object.assign(edited[1],change);
+  assert.deepEqual(pace(edited),{state:'quality',reason:'invalid'});
+ }
+ data[2].value=Number.MAX_VALUE;
+ assert.deepEqual(pace(data),{state:'quality',reason:'invalid'});
+});
