@@ -12,6 +12,7 @@ import {testMeasurement} from './measurement.js';
 import {testValidation} from './validation.js';
 import {testGarden} from './garden.js';
 import {testTimeline} from './timeline.js';
+import {testWeights} from './weights.js';
 
 // Separate profiles, sample files and simulated providers only.
 const errors=[],servers=[];
@@ -256,6 +257,9 @@ try{
   const timeline=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
   await testTimeline(timeline,offline);
   await timeline.context().close();
+  const weights=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
+  await testWeights(weights,offline);
+  await weights.context().close();
  }
  const storage=await open(local);
  await storageFailures(storage);

@@ -128,3 +128,86 @@ test('garden checks the 4 MiB limit in UTF-8 bytes before parsing and after merg
  assert.throws(()=>garden.merge(left,garden.exportJSON(right)),/4 MiB/);
  assert.throws(()=>garden.exportJSON({...left,care:[...left.care,...right.care]}),/4 MiB/);
 });
+
+const overhead={...side,view:'top',height:false,scanId:73};
+const weighed={id:'w1',plantId:a.id,date:side.date,time:'09:17',grams:35.25,part:'shoot',harvest:false,
+ note:'Setelah ditiriskan',topId:overhead.scanId,sideId:side.scanId};
+const final={...weighed,id:'w2',date:'2024-03-08',time:'',grams:52,part:'whole',harvest:true,topId:null,sideId:null};
+const labeled={...sample,links:[...sample.links,overhead],weights:[weighed,final]};
+
+test('garden weights retain gram precision and scan ID zero across legacy edits, backup and intentional removal',t=>{
+ const state=setup(t,json);
+ assert.deepEqual(garden.read().data,sample);
+ const result=garden.write({...labeled,weights:[{...weighed,note:' Setelah ditiriskan ',pic:'private',mass:55},final]});
+ assert.deepEqual(result,labeled);
+ assert.deepEqual(JSON.parse(garden.exportJSON(result)),labeled);
+ assert.deepEqual(garden.read().data,labeled);
+ result.weights[0].grams=99;
+ const {weights,...legacy}=labeled;
+ assert.deepEqual(garden.write(legacy),labeled);
+ assert.deepEqual(garden.write({...legacy,care:[]}).weights,weights);
+ assert.throws(()=>garden.write(sample),/foto atas/);
+ assert.deepEqual(JSON.parse(state.raw).weights,weights);
+ assert.deepEqual(garden.write({...legacy,weights:[]}),legacy);
+ assert.deepEqual(JSON.parse(state.raw),legacy);
+ const zero={...overhead,scanId:0};
+ const reading={...weighed,topId:0,sideId:null,part:'other',grams:1000000,time:'23:59',note:'🌱'.repeat(180)};
+ assert.deepEqual(garden.write({...sample,links:[zero],weights:[reading]}).weights,[reading]);
+});
+
+test('weights reject malformed fields, markup and invalid photo pairs without partial writes',t=>{
+ const state=setup(t,json);
+ garden.read();
+ const weight=patch=>({...labeled,weights:[{...weighed,...patch}]});
+ const links=patch=>({...labeled,links:[{...side,...patch},overhead]});
+ for(const bad of [
+  {...sample,weights:null},{...sample,weights:{}},{...sample,weights:[null]},
+  weight({id:''}),weight({plantId:'missing'}),weight({date:'2023-12-31',topId:null,sideId:null}),
+  weight({date:'2024-02-30'}),weight({time:'24:00'}),weight({time:'9:30'}),weight({time:'12:60'}),weight({time:null}),
+  weight({grams:'54.9'}),weight({grams:NaN}),weight({grams:Infinity}),weight({grams:0}),weight({grams:-1}),weight({grams:1000001}),
+  weight({part:'head'}),weight({harvest:1}),weight({note:null}),weight({note:'<script>'}),weight({note:'a\nb'}),weight({note:'a'.repeat(181)}),
+  weight({topId:undefined,sideId:null}),weight({topId:'73'}),weight({sideId:undefined}),weight({sideId:'0'}),
+  weight({topId:null}),weight({topId:side.scanId}),weight({topId:top.scanId}),weight({sideId:overhead.scanId}),
+  links({height:false}),links({plantId:b.id}),links({date:'2024-03-02'}),
+  {...labeled,links:[side,{...overhead,plantId:b.id}]},{...labeled,links:[side,{...overhead,date:'2024-03-02'}]}
+ ]){
+  assert.throws(()=>garden.write(bad));
+  assert.throws(()=>garden.merge(empty,JSON.stringify(bad)));
+  assert.equal(state.raw,json);
+ }
+ state.raw=JSON.stringify(weight({grams:0}));
+ assert.equal(garden.read().issue,'damaged');
+ assert.throws(()=>garden.write(sample));
+});
+
+test('one weight per plant-day and one final harvest regardless of record order',()=>{
+ const later={...final,id:'w3',date:'2024-03-09',harvest:false};
+ const data=weights=>({...labeled,weights});
+ for(const input of [
+  [weighed,{...final,id:weighed.id}],[weighed,{...weighed,id:'repeat',time:'18:00'}],
+  [final,later],[later,final],[{...later,harvest:true},final],[{...weighed,harvest:true},final]
+ ])assert.throws(()=>garden.exportJSON(data(input)));
+ const otherPlant={...final,id:'w4',plantId:b.id};
+ const after={...water,date:'2024-04-20'};
+ const ok={...data([final,otherPlant,weighed]),care:[after],links:[...labeled.links,{...overhead,scanId:74,date:after.date}]};
+ assert.deepEqual(JSON.parse(garden.exportJSON(ok)),ok);
+});
+
+test('weight merges respect local IDs and reject new target collisions, changed links and harvest conflicts',t=>{
+ const local={...labeled,weights:[{...weighed,grams:35}]};
+ const before=JSON.stringify(local),state=setup(t,before);
+ garden.read();
+ const result=garden.merge(local,garden.exportJSON(labeled));
+ assert.equal(result.added.weights,1);
+ assert.equal(result.data.weights[0].grams,35);
+ assert.deepEqual(result.data.weights[1],final);
+ assert.equal(garden.merge(result.data,garden.exportJSON(labeled)).added.weights,0);
+ assert.equal(garden.merge(result.data,json).added.weights,0);
+ assert.deepEqual(garden.merge(empty,garden.exportJSON(labeled)).data,labeled);
+ assert.throws(()=>garden.merge(local,garden.exportJSON({...labeled,weights:[{...weighed,id:'new'}]})),/sudah ditimbang/);
+ const collision={...sample,links:[...sample.links,{...overhead,date:'2024-03-04'}]};
+ assert.throws(()=>garden.merge(collision,garden.exportJSON(labeled)),/foto atas/);
+ const earlier={...final,id:'w5',date:'2024-02-29'};
+ assert.throws(()=>garden.merge(local,garden.exportJSON({...sample,weights:[earlier]})),/panen akhir/);
+ assert.equal(state.raw,before);
+});

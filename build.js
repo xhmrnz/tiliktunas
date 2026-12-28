@@ -9,7 +9,7 @@ const assets = {};
 for (const name of ['plant.webp', 'sample0.webp', 'sample1.webp', 'sample2.webp']) {
   assets[name] = data('public/' + name, 'image/webp');
 }
-const css = ['style.css','garden.css','growth.css','timeline.css'].map(read).join('\n').replace(/dm\d+\.woff/g, f => data('public/' + f, 'font/woff'));
+const css = ['style.css','garden.css','growth.css','timeline.css','weights.css'].map(read).join('\n').replace(/dm\d+\.woff/g, f => data('public/' + f, 'font/woff'));
 const licenses = [text('LICENSE-font.txt'), text('LICENSE-lucide.txt')];
 
 const three = 'node_modules/three/build/three.module.min.js';
@@ -35,7 +35,7 @@ for (const file of ['segment-core.js', 'aruco.js', 'segment-worker.js']) {
 // Insert this script last, with a callback to preserve literal "$" sequences.
 const inline = JSON.stringify(assets).replaceAll('<', '\\u003c');
 const html = read('index.html')
-  .replace(/<link rel="stylesheet" href="(?:garden|growth|timeline)\.css">/g, '')
+  .replace(/<link rel="stylesheet" href="(?:garden|growth|timeline|weights)\.css">/g, '')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css + '</style>')
   .replace('src="plant.webp"', () => 'src="' + assets['plant.webp'] + '"')
   .replace(/<script src="([\w-]+\.js)"><\/script>/g, (_, f) => '<script>' + read(f) + '</script>')

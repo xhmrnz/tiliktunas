@@ -74,6 +74,7 @@ on('guide',()=>modal('<h2>Panduan pemindai</h2>'+
  '<h3>5. Validasi ukuran</h3><p>Simpan analisis dalam cm. Di Validasi, buka foto dan masukkan hasil penggaris asli pada arah yang sama. Beri ID tanaman yang sama saat mengulang foto. Gunakan filter untuk membandingkan sudut dan ukuran yang sejenis. Unduh angka dalam CSV atau cadangkan seluruh riwayat lewat menu Riwayat.</p>'+
  '<h3>6. Kebun digital</h3><p>Tambah tanaman di Kebun, lalu tautkan foto dari Riwayat dengan tanggal pengamatan. Gunakan foto atas untuk lebar, panjang dan luas. Untuk tinggi, pilih foto samping dan tandai jarak pangkal ke pucuk. Jadwal penyiraman dan pemupukan akan ditampilkan di Kebun sesuai interval yang kamu isi.</p>'+
  '<h3>7. Perubahan dari foto</h3><p>Di profil tanaman, buka Timelapse untuk memutar dua foto atau lebih, atau pilih Bandingkan foto untuk meninjau dua tanggal dengan sudut yang sama. Pertahankan posisi kamera dan arah acuan. Grafik memberi tanda jika laju pertumbuhan terukur melambat. Periksa kembali foto dan kalibrasi sebelum mengambil kesimpulan.</p>'+
+ '<h3>8. Berat dan panen</h3><p>Di profil tanaman, pilih Catat berat. Masukkan hasil timbangan dalam gram dan pilih foto atas dari tanggal yang sama. Gunakan Panen akhir setelah panen terakhir untuk menghentikan pengingat. Tinjau data atau ekspor CSV lewat Kebun → Dataset berat.</p>'+
  '<h3>Riwayat pribadi</h3><p>Hasil dan pratinjau kecil disimpan di browser ini. Buka Riwayat untuk mencari hasil, mengekspor cadangan atau mengimpor kembali file JSON. Simpan cadangan di tempat pribadi.</p>'+
  '<a href="https://my.plantnet.org/" rel="noopener" target="_blank">Pl@ntNet · layanan identifikasi</a>'));
 
@@ -420,7 +421,7 @@ function show(entry,written=true,keepPhoto=false){
  if(!written)on('exportEntry',()=>library.exportEntry(entry));
  if(written)on('delete',()=>{
   modal('<h2>Hapus hasil ini?</h2><p>Foto dan data ini akan dihapus dari browser.'+
-   (garden.linked(entry.id)?' Foto ini juga tidak akan tersedia di galeri dan grafik Kebun.':'')+'</p>'+button('remove','Hapus hasil','Trash2','primary'));
+   (garden.linked(entry.id)?' Foto ini juga tidak akan tersedia di galeri dan grafik Kebun. Jika ditautkan ke penimbangan, catatannya tetap tersimpan dan dikeluarkan dari ekspor dataset.':'')+'</p>'+button('remove','Hapus hasil','Trash2','primary'));
   on('remove',()=>{dialog.close();if(library.remove(entry.id))home()});
  });
 }
@@ -442,7 +443,7 @@ function route(){
  dialog.close();
  enlarge(false);
  const saved=location.hash==='#saved',validate=location.hash==='#validation';
- const isGarden=location.hash==='#garden'||location.hash.startsWith('#garden/');
+ const isGarden=['#garden','#dataset','#dataset/demo'].includes(location.hash)||location.hash.startsWith('#garden/');
  const scan=!saved&&!validate&&!isGarden&&location.hash!=='#history';
  document.querySelectorAll('nav a').forEach(a=>{
   const active=a.hash===(scan?'#scan':isGarden?'#garden':location.hash);

@@ -20,6 +20,7 @@ function createGarden(library){
  const select=(id,label,choices,active)=>'<label>'+label+'<select id="'+id+'">'+options(choices,active)+'</select></label>';
  const dayField=(id,label,value,from='1900-01-01')=>field(id,label,value,'type="date" min="'+from+'" max="'+local()+'" required');
  const errorArea='<p class="warning" id="gardenError" role="alert" hidden></p>';
+ const weighing=createWeights({state:()=>({data,scans}),save,form,field,select,dayField,confirmAction,date,renderPlant,go});
  const shortId=p=>p.id.slice(0,8);
  const avatar=(entry,cls='')=>'<span class="gardenAvatar '+cls+'">'+(entry?
   '<img loading="lazy" alt="" src="'+esc(entry.pic)+'">':icons.Sprout)+'</span>';
@@ -62,16 +63,17 @@ function createGarden(library){
  }
  function summary(p){
   const logs=data.care.filter(c=>c.plantId===p.id).sort(newest);
-  const plan=schedule(p,logs,seenDay);
+  const harvest=data.weights?.find(w=>w.plantId===p.id&&w.harvest);
+  const plan=harvest?[]:schedule(p,logs,seenDay);
   const photos=data.links.filter(l=>l.plantId===p.id).sort(newest)
    .map(link=>({link,entry:scans.get(link.scanId)}));
   const visible=photos.filter(photo=>photo.entry);
-  return {p,logs,plan,photos,visible,age:between(p.planted,seenDay),due:plan.some(d=>d.days<=0)};
+  return {p,logs,plan,photos,visible,harvest,age:between(p.planted,harvest?.date||seenDay),due:plan.some(d=>d.days<=0)};
  }
  function renderList(){
   const term=query.value.trim().toLowerCase();
   const all=data.plants.map(summary);
-  const shown=all.filter(({p,due})=>(!filter.value||due)&&
+  const shown=all.filter(({p,due,harvest})=>(!filter.value||(filter.value==='due'?due:harvest))&&
    [p.name,p.species,p.location,p.medium,p.id].some(v=>v.toLowerCase().includes(term)));
   const due=all.filter(p=>p.due).length;
   $('#title').textContent='Kebun saya';
@@ -94,13 +96,13 @@ function createGarden(library){
    on('gardenReset',()=>{query.value=filter.value='';renderList()});
    return;
   }
-  cards.innerHTML=shown.map(({p,age,plan,visible,due})=>{
+  cards.innerHTML=shown.map(({p,age,plan,visible,due,harvest})=>{
    const next=plan[0];
    return '<button data-plant="'+p.id+'">'+avatar(visible[0]?.entry,'cardPhoto')+
     '<span class="gardenCardBody"><span class="gardenCardTitle"><b>'+esc(p.name)+'</b>'+icons.ChevronRight+'</span>'+
     '<small>'+esc([p.species,p.location].filter(Boolean).join(' · ')||'ID '+shortId(p))+'</small>'+
     '<span class="gardenMeta">'+age+' hari · '+visible.length+' foto · #'+shortId(p)+'</span>'+
-    '<span class="gardenNext'+(due?' due':'')+'">'+(next?icons[next.type==='water'?'Droplets':'Leaf']+
+    '<span class="gardenNext'+(due?' due':'')+'">'+(harvest?icons.Check+'Panen · '+weighing.grams(harvest.grams):next?icons[next.type==='water'?'Droplets':'Leaf']+
      kinds[next.type]+' · '+reminder(next):'Belum ada jadwal')+'</span></span></button>';
   }).join('');
  }
@@ -128,10 +130,10 @@ function createGarden(library){
  }
  function deletePlant(p){
   confirmAction('Hapus tanaman?',esc(p.name)+' beserta '+data.care.filter(c=>c.plantId===p.id).length+
-   ' catatan perawatannya akan dihapus dari Kebun. Semua foto tetap ada di Riwayat.',
+   ' catatan perawatan dan '+(data.weights||[]).filter(w=>w.plantId===p.id).length+' catatan berat akan dihapus dari Kebun. Semua foto tetap ada di Riwayat.',
    'confirmPlantDelete','Hapus tanaman',()=>{
     save({...data,plants:data.plants.filter(item=>item.id!==p.id),care:data.care.filter(c=>c.plantId!==p.id),
-     links:data.links.filter(l=>l.plantId!==p.id)});
+     links:data.links.filter(l=>l.plantId!==p.id),weights:(data.weights||[]).filter(w=>w.plantId!==p.id)});
     go('',true);
     toast('Tanaman dihapus. Foto asli tetap di Riwayat.');
    });
@@ -162,9 +164,11 @@ function createGarden(library){
   return [...scans.values()].filter(s=>!used.has(s.id));
  }
  function unlink(link){
-  confirmAction('Lepas foto?', 'Foto akan dikeluarkan dari galeri dan grafik tanaman. Hasil pemindaian tetap di Riwayat.',
+  const detached=weighing.detach(link.scanId);
+  confirmAction('Lepas foto?', 'Foto akan dikeluarkan dari galeri dan grafik tanaman. Hasil pemindaian tetap di Riwayat.'+
+   (detached?' Tautan ke penimbangan juga akan dilepas. Berat aktual tetap tersimpan.':''),
    'confirmUnlink','Lepas foto',()=>{
-    save({...data,links:data.links.filter(l=>l.scanId!==link.scanId)});
+    save({...data,links:data.links.filter(l=>l.scanId!==link.scanId),weights:detached||data.weights});
     renderPlant();
     toast('Tautan foto dilepas.');
    });
@@ -191,9 +195,14 @@ function createGarden(library){
    '<p id="linkHint"></p>','linkSubmit',link?'Simpan perubahan':'Tautkan foto',()=>{
     const next={plantId:p.id,scanId:entry.id,date:input('linkDate'),view:view.value,
      height:view.value==='side'&&!!entry.segment?.measurement?.ruler&&height.checked};
-    save({...data,links:replace(data.links,next,'scanId')});
-    renderPlant();
-    toast(link?'Foto pengamatan diperbarui.':'Foto ditautkan ke '+p.name+'.');
+    const detached=link&&(link.view!==next.view||link.height!==next.height||link.date!==next.date)&&weighing.detach(link.scanId);
+    function commit(){
+     save({...data,links:replace(data.links,next,'scanId'),weights:detached||data.weights});
+     renderPlant();
+     toast(link?'Foto pengamatan diperbarui.':'Foto ditautkan ke '+p.name+'.');
+    }
+    if(detached)return confirmAction('Lepas dari penimbangan?', 'Perubahan ini akan melepas foto dari catatan berat. Berat aktual tetap tersimpan. Periksa kembali pasangan foto sebelum ekspor.','confirmWeightDetach','Ubah foto dan lepas tautan',commit);
+    commit();
    });
   const view=$('#linkView'),height=$('#linkHeight');
   let entry;
@@ -262,7 +271,7 @@ function createGarden(library){
  }
  function renderPlant(){
   const p=selected;
-  const {logs,photos,visible,plan,age}=summary(p);
+  const {logs,photos,visible,plan,age,harvest}=summary(p);
   list.hidden=add.hidden=true;
   detail.hidden=false;
   $('.heading').hidden=true;
@@ -287,10 +296,12 @@ function createGarden(library){
    (preview?'<p class="gardenDemoFlag">Contoh kebun · Foto dan angka simulasi ini tidak disimpan.</p>':'')+
    '<div class="gardenGrid"><section class="gardenPanel gardenProfile">'+avatar(cover,'profilePhoto')+
     '<h1>'+esc(p.name)+'</h1><p>'+esc(p.species||'Spesies belum diisi')+'</p>'+
-    '<div class="gardenMeta">#'+shortId(p)+' · '+age+' hari sejak tanam</div>'+
+    '<div class="gardenMeta">#'+shortId(p)+' · '+age+(harvest?' hari saat panen':' hari sejak tanam')+'</div>'+
     row('Tanggal tanam',date(p.planted))+info+
-    (scheduleHtml||'<p class="gardenMuted">Atur pengingat siram dan pupuk di Ubah profil.</p>')+'</section>'+
+    (harvest?'<p class="weightHarvestFlag">'+icons.Check+'Panen akhir · '+date(harvest.date)+' · '+weighing.grams(harvest.grams)+'</p>':
+     scheduleHtml||'<p class="gardenMuted">Atur pengingat siram dan pupuk di Ubah profil.</p>')+'</section>'+
    '<div class="gardenPanel" id="growth"></div>'+
+   '<section class="gardenPanel" id="weightPanel" aria-label="Berat dan panen"></section>'+
    '<section class="gardenPanel gardenGallery"><div class="gardenSubhead"><h2>Galeri foto</h2>'+
     (preview?'':button('gardenLink','Tautkan foto','Image'))+'</div>'+
     (!gallery?'<p>Hubungkan foto dari Riwayat ke tanaman ini. Catat tanggal foto dan sudut pengambilan.</p>':'')+
@@ -301,6 +312,7 @@ function createGarden(library){
     (preview?'':button('careAdd','Catat','Droplets'))+'</div>'+
     '<div id="careRows">'+(events||'<p>Belum ada catatan penyiraman atau pemupukan.</p>')+'</div></section></div>';
   FloraGrowth.render($('#growth'),visible);
+  weighing.profile(p,preview);
   if($('#openTimeline'))on('openTimeline',()=>FloraTimeline.open(frames,p.name,preview));
   if($('#openComparison'))on('openComparison',()=>FloraTimeline.open(frames,p.name,preview,true));
   on('gardenBack',()=>go());
@@ -341,6 +353,8 @@ function createGarden(library){
   scans=new Map(historyState.records.filter(r=>r.type!=='Contoh').map(r=>[r.id,r]));
   detail.hidden=true;
   detail.replaceChildren();
+  $('#datasetView').hidden=true;
+  $('#datasetView').replaceChildren();
   list.hidden=!!saved.issue;
   notice.hidden=!saved.issue&&!historyState.issue;
   notice.className='warning';
@@ -355,6 +369,10 @@ function createGarden(library){
    return;
   }
   if(historyState.issue)notice.innerHTML='Sebagian foto mungkin tidak muncul. <a href="#history">Periksa Riwayat</a>';
+  if(location.hash==='#dataset'||location.hash==='#dataset/demo'){
+   list.hidden=add.hidden=$('.heading').hidden=true;
+   return weighing.report(location.hash==='#dataset/demo');
+  }
   if(selected)return renderPlant();
   if(id)history.replaceState(null,'','#garden');
   if(!retainFilter)query.value=filter.value='';
@@ -399,13 +417,13 @@ function createGarden(library){
    if(initial!==data||$('#gardenView').hidden||dialog.open)return;
    const {data:merged,added,skipped}=store.merge(data,raw);
    const today=local();
-   if(merged.plants.some(p=>p.planted>today)||merged.links.some(l=>l.date>today)||merged.care.some(c=>c.date>today)){
+   if(merged.weights?.some(w=>w.date>today)||merged.plants.some(p=>p.planted>today)||merged.links.some(l=>l.date>today)||merged.care.some(c=>c.date>today)){
     throw Error('Periksa tanggal di cadangan. Ada catatan setelah hari ini.');
    }
-   if(!(added.plants+added.care+added.links))return toast('Semua catatan kebun sudah ada.');
+   if(!(added.plants+added.care+added.links+(added.weights||0)))return toast('Semua catatan kebun sudah ada.');
    const missing=merged.links.filter(l=>!scans.has(l.scanId)).length;
    confirmAction('Impor kebun?',added.plants+' tanaman, '+added.care+' catatan perawatan dan '+added.links+
-    ' tautan foto akan ditambahkan. '+skipped+' duplikat dilewati. Data yang ada tetap dipertahankan.'+
+    ' tautan foto serta '+(added.weights||0)+' penimbangan akan ditambahkan. '+skipped+' duplikat dilewati. Data yang ada tetap dipertahankan.'+
     (missing?' Ada '+missing+' tautan yang memerlukan cadangan Riwayat.':''),'acceptGarden','Tambahkan data',()=>{
      save(merged);
      open();
@@ -422,6 +440,7 @@ function createGarden(library){
  on('gardenDemo',example);
  on('gardenAdd',()=>plantForm());
  on('gardenImport',()=>file.click());
+ on('gardenDataset',()=>location.hash='#dataset');
  on('gardenExport',()=>{
   try{if(!preview)download(store.exportJSON(data))}catch(e){toast(e.message)}
  });

@@ -1,12 +1,14 @@
 # FLORA AI
 
-**Pemindai tanaman berbasis web · Prototipe 0.7.0 · 27 Desember 2026**
+**Pemindai tanaman berbasis web · Prototipe 0.8.0 · 28 Desember 2026**
 
 FLORA AI membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
 
 **Mulai di Windows** dengan [Jalankan-Flora.cmd](Jalankan-Flora.cmd) dan buka [Flora lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `Flora-AI.html` setelah [membuat demo](#membuat-demo-satu-file).
 
-**Baru di 0.7.0** — Buka [Kebun](http://127.0.0.1:3000/#garden), pilih tanaman dengan beberapa foto, lalu tekan **Timelapse** atau **Bandingkan foto**. Di bawah grafik pertumbuhan, buka ringkasan laju untuk melihat apakah pertumbuhan terukur melambat. [Panduan timelapse dan perbandingan](#timelapse-dan-perbandingan) menjelaskan cara membaca hasil dan mengunduh video lokal.
+**Baru di 0.8.0** — Pilih **Catat berat** di profil tanaman untuk menyimpan berat segar dan panen akhir. Buka [Dataset berat](http://127.0.0.1:3000/#dataset) untuk meninjau pasangan foto dan berat serta mengunduh CSV. Coba [simulasi](http://127.0.0.1:3000/#dataset/demo) atau baca [panduan berat dan panen](#berat-dan-panen).
+
+**Timelapse dan perbandingan** — Buka [Kebun](http://127.0.0.1:3000/#garden), pilih tanaman dengan beberapa foto, lalu tekan **Timelapse** atau **Bandingkan foto**. Di bawah grafik pertumbuhan, buka ringkasan laju untuk melihat apakah pertumbuhan terukur melambat. [Panduan timelapse dan perbandingan](#timelapse-dan-perbandingan) menjelaskan cara membaca hasil dan mengunduh video lokal.
 
 **Kebun Digital** — Buka [Kebun saya](http://127.0.0.1:3000/#garden) untuk membuat profil tanaman, mencatat perawatan dan melihat pertumbuhan. Jika kebun masih kosong, pilih **Lihat contoh kebun** untuk menjelajahi enam pengamatan simulasi. [Panduan Kebun Digital](#kebun-digital) menjelaskan cara menautkan foto dan mencadangkan data.
 
@@ -72,7 +74,7 @@ Paket berisi sumber aplikasi, aset, pengujian, contoh konfigurasi, serta dokumen
 
 ### Server lokal untuk pengembangan
 
-Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 0.7.0.
+Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 0.8.0.
 
 Di terminal dalam folder `flora`, jalankan perintah berikut.
 
@@ -197,6 +199,35 @@ Penanda perlambatan muncul saat laju pertama positif dan laju kedua turun sediki
 
 Ambang 25% merupakan aturan awal produk. Keandalannya pada tanaman asli belum divalidasi. Periksa kembali kondisi foto, metode ukur dan perubahan bentuk tajuk. Penanda ini tidak menentukan penyebab perubahan atau kesehatan tanaman.
 
+### Berat dan panen
+
+1. Foto tanaman **sebelum** panen. Kalibrasi ukuran dan tautkan hasil ke profil yang benar. Periksa tanggal pengamatan dan pilih sudut **Atas**. Untuk tinggi, tambahkan foto **Samping** pada hari yang sama dengan garis pangkal ke pucuk yang sudah dikonfirmasi.
+2. Timbang bagian tanaman yang dipilih tanpa pot, media dan air bebas. Di profil, pilih **Catat berat**. Isi tanggal, jam lokal bila tersedia, berat segar dalam gram dan bagian yang ditimbang. Gunakan koma atau titik sebagai tanda desimal tanpa pemisah ribuan. Flora menerima lebih dari 0 hingga 1.000.000 g.
+3. Pilih sendiri foto atas dan, jika ada, foto samping dari tanaman serta tanggal yang sama. Periksa pratinjau. Berat boleh disimpan tanpa foto. Pilih catatan dari profil atau laporan untuk memperbaiki pasangan, mengubah angka, atau menghapus catatan.
+4. Setiap tanaman memiliki paling banyak satu catatan per hari. Gunakan **Panen akhir** hanya untuk panen terakhir. Umur pada profil berhenti pada hari panen, pengingat perawatan berhenti dan penimbangan setelah tanggal itu ditolak. Catatan hari sebelumnya masih dapat ditambahkan. Menghapus atau membatalkan tanda panen akhir mengaktifkan kembali jadwal yang telah diatur.
+5. Buka [Dataset berat](http://127.0.0.1:3000/#dataset) dari Kebun. Saring spesies, bagian tanaman, tahap dan status. Jumlah tanaman unik dan grafik hanya memakai baris siap ekspor. Total berat panen menjumlahkan semua panen akhir yang sesuai filter, termasuk yang belum memiliki foto. Ganti sumbu mendatar untuk membandingkan berat dengan luas, lebar, tinggi atau umur. Arahkan penunjuk, pilih titik atau gunakan Tab untuk membaca nilainya.
+
+[Contoh simulasi](http://127.0.0.1:3000/#dataset/demo) memuat 10 contoh, termasuk dua yang belum siap. Contoh tidak disimpan atau disertakan dalam ekspor. Grafik menunjukkan hasil pengamatan. Versi ini belum melatih model atau memprediksi berat.
+
+#### CSV berat segar
+
+**Unduh CSV** menyertakan satu baris per penimbangan berstatus **Siap ekspor** sesuai filter. Foto atas harus tersedia, terkalibrasi dan mempunyai lebar, panjang serta luas positif. Bila foto samping dipilih, foto tersebut juga harus terkalibrasi dan memiliki tinggi yang dikonfirmasi. Hasil yang menyentuh tepi bingkai, foto hilang, foto contoh atau pasangan yang tidak cocok tidak disertakan. Foto yang dilepas dari galeri tidak menghapus angka timbangan. Pulihkan foto yang hilang dari cadangan Riwayat atau pasangkan ulang melalui catatan berat.
+
+Berkas `flora-dataset-berat-YYYY-MM-DD.csv` memakai UTF-8 dengan BOM, pemisah koma dan desimal titik. Kolom kosong berarti nilai tidak tersedia. Foto, nama panggilan tanaman, lokasi, catatan pribadi dan angka acuan validasi tidak ikut diekspor. Periksa ID, tanggal, spesies dan media sebelum berbagi berkas.
+
+| Kolom versi 1 | Arti |
+|---|---|
+| `dataset_version`, `plant_id`, `weight_id` | Versi skema serta ID tetap tanaman dan penimbangan |
+| `date`, `time_local`, `species`, `medium`, `age_days` | Hari timbang, jam lokal opsional, spesies, media dan umur sejak tanggal tanam dalam hari kalender |
+| `top_scan_id`, `top_source`, `top_method`, `top_reference_cm` | ID, sumber analisis, metode kalibrasi dan panjang acuan foto atas |
+| `side_scan_id`, `side_source`, `side_method`, `side_reference_cm` | Data yang sama untuk foto samping bila dipilih |
+| `width_cm`, `length_cm`, `area_cm2`, `height_cm` | Lebar, panjang dan luas proyeksi dari atas serta tinggi opsional dari samping |
+| `yellow_green_pct`, `green_pct`, `blue_green_pct` | Persentase piksel per kelompok warna terhadap area hasil segmentasi foto atas |
+| `light`, `camera_distance_cm` | Keterangan cahaya dan jarak kamera foto atas bila dicatat |
+| `part`, `harvest`, `weight_g` | Tajuk tanpa akar (`shoot`), tanaman beserta akar (`whole`) atau bagian lain (`other`), penanda panen akhir (1 atau 0), dan berat segar aktual dalam gram |
+
+Untuk eksperimen, pilih satu bagian tanaman dengan prosedur timbang yang konsisten. Gunakan `weight_g` sebagai target, pisahkan data latih dan uji menurut `plant_id` dan keluarkan ID dari masukan model. Jangan menyalin berat panen ke foto hari sebelumnya. Periksa kualitas foto dan timbangan di lapangan sebelum menilai akurasi. Status siap ekspor hanya menunjukkan bahwa pasangan lolos pemeriksaan aplikasi.
+
 ### Contoh bawaan
 
 | Aset | Nama | Nama ilmiah | Famili |
@@ -237,7 +268,7 @@ flowchart TD
 
 | Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
 |---|---|
-| [package.json](package.json) | `flora-ai` versi 0.7.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [package.json](package.json) | `flora-ai` versi 0.8.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
 | [server.js](server.js) | Membaca konfigurasi, menyediakan aset dan API, memanggil Pl@ntNet melalui `identify()` dan mencari ID GBIF. Mengekspor `server` agar tes bisa memilih porta sementara. |
 | [build.js](build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
 | [Jalankan-Flora.cmd](Jalankan-Flora.cmd) | Peluncur Windows untuk instalasi dependensi dan server. |
@@ -258,6 +289,9 @@ flowchart TD
 | [public/cloud.js](public/cloud.js) | `pixels` mengambil sampel warna. `mountCloud` menangani Canvas, pemuatan Three.js, rotasi, perubahan ukuran dan pembersihan sumber daya. |
 | [public/validation-core.js](public/validation-core.js) dan [public/validation.js](public/validation.js) | Seleksi data, ringkasan selisih, laporan per metode, formulir dan ekspor CSV. |
 | [public/garden.js](public/garden.js) dan [public/garden.css](public/garden.css) | Profil, daftar tanaman, galeri, formulir perawatan, contoh kebun dan transfer data. |
+| [public/weights.js](public/weights.js) dan [public/weights.css](public/weights.css) | Pencatatan berat, panen akhir, pemilihan pasangan foto dan tampilan laporan. |
+| [public/dataset-core.js](public/dataset-core.js) dan [public/dataset-view.js](public/dataset-view.js) | Pemeriksaan foto, pembentukan fitur, filter, grafik berat, simulasi dan ekspor CSV. |
+| [test/dataset.test.js](test/dataset.test.js) dan [scripts/weights.js](scripts/weights.js) | Uji pasangan penimbangan, CSV, penyaringan dan pemulihan data. |
 | [public/garden-store.js](public/garden-store.js) dan [public/garden-days.js](public/garden-days.js) | Validasi cadangan, penyimpanan, tanggal kalender dan pengingat per tanaman. |
 | [public/growth.js](public/growth.js) dan [public/growth.css](public/growth.css) | Pengelompokan pengamatan harian dan grafik SVG interaktif. |
 | [public/sequence.js](public/sequence.js) | Urutan pengamatan, kelompok sudut foto dan perubahan dua pengukuran. |
@@ -487,14 +521,14 @@ Hasil terkalibrasi menyimpan `segment.measurement` opsional. Isinya metode, panj
 
 ### Cadangan Kebun
 
-Kebun memakai kunci `flora-garden-v1` tersendiri di `localStorage`. Cadangan JSON versi 1 berisi `plants` untuk profil, `care` untuk catatan perawatan dan `links` untuk tanggal, sudut dan hubungan dengan ID pemindaian. ID tanaman di Validasi merupakan label lapangan dan tidak otomatis menyatukan beberapa pot. Penautan ke profil kebun perlu dipilih secara eksplisit.
+Kebun memakai kunci `flora-garden-v1` tersendiri di `localStorage`. Cadangan JSON versi 1 berisi `plants` untuk profil, `care` untuk catatan perawatan dan `links` untuk tanggal, sudut dan hubungan dengan ID pemindaian. Jika ada penimbangan, `weights` menyimpan berat, tanggal, jam, bagian, tanda panen akhir, catatan dan ID foto yang dipilih. Cadangan lama tanpa `weights` tetap dapat diimpor. ID tanaman di Validasi merupakan label lapangan dan tidak otomatis menyatukan beberapa pot. Penautan ke profil kebun perlu dipilih secara eksplisit.
 
 Untuk pindah perangkat atau profil browser, simpan **dua berkas**.
 
 - **Riwayat → Ekspor** menyertakan hasil pengukuran dan pratinjau foto.
-- **Kebun → Ekspor kebun** menyertakan profil, lokasi, catatan perawatan dan tautan foto. Simpan kedua berkas secara pribadi.
+- **Kebun → Ekspor kebun** menyertakan profil, lokasi, catatan perawatan, penimbangan dan tautan foto. Simpan kedua berkas secara pribadi.
 
-Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Tautan yang fotonya belum ditemukan akan ditandai sampai hasil dengan ID pemindaian yang sama tersedia. Impor Kebun hingga 4 MiB menambahkan data baru, mempertahankan data lokal pada ID yang sama dan mencegah foto ditautkan dua kali. Jika tanggal tanam bertentangan dengan tanggal catatan, data ditolak tanpa menimpa kebun. Batas ruang total tetap mengikuti browser. Mode server dan HTML luring dapat menggunakan penyimpanan berbeda.
+Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Tautan yang fotonya belum ditemukan akan ditandai sampai hasil dengan ID pemindaian yang sama tersedia. Gunakan kedua cadangan dari kebun yang sama dan periksa pratinjau sebelum ekspor. Pemulihan mencocokkan ID pemindaian, sehingga ID yang sama dari dua koleksi berbeda bisa menunjuk foto yang keliru. Impor Kebun hingga 4 MiB menambahkan data baru, mempertahankan data lokal pada ID yang sama dan mencegah foto ditautkan dua kali. Jika tanggal tanam bertentangan dengan tanggal catatan, tautan tidak cocok atau dua ID penimbangan berbeda memakai tanaman dan hari yang sama, seluruh impor ditolak tanpa menimpa kebun. Batas ruang total tetap mengikuti browser. Mode server dan HTML luring dapat menggunakan penyimpanan berbeda.
 
 ### Cadangan dan pemulihan
 
@@ -514,10 +548,11 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 
 ## 8. Pengujian dan pemecahan masalah
 
-### Hasil verifikasi 0.7.0 di Windows
+### Hasil verifikasi 0.8.0 di Windows
 
-- `npm test` menjalankan 77 tes Node.js, terdiri dari 9 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 6 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan dan 4 tes urutan dan perbandingan foto. Semuanya lulus dengan Node.js 22.15.0.
+- `npm test` menjalankan 86 tes Node.js, terdiri dari 9 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 10 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto serta 5 tes dataset berat. Semuanya lulus dengan Node.js 22.15.0.
 - `npm run test:ui` menjalankan [skrip Playwright](scripts/ui.js) dengan profil terpisah. Pengujian di Chrome dan Edge mencakup server lokal 1.366 px, demo HTML luring 390 px dan pemeriksaan lebar halaman 320 px. Uji kamera memakai lebar 375 px. Ukuran tersebut merupakan emulasi tata letak.
+- Uji berat dengan data sintetis mencakup dua tanaman bernama sama, penggantian tanggal dan pasangan foto, filter, panen akhir, penyuntingan, ekspor CSV, pemulihan cadangan, pelepasan foto dan pemisahan data simulasi.
 - Tes timelapse mencakup foto dengan tanggal sama, pemindaian yang terlambat ditambahkan, foto hilang, pemisahan sudut, putar dan jeda, navigasi keyboard serta pembatalan dan pengunduhan WebM pada browser yang mendukung. Dimensi video diverifikasi setelah dekode.
 - Uji Kebun mencakup dua tanaman sejenis, pengingat, catatan perawatan, pemindaian dari profil, tautan foto, grafik lintas tanggal, perubahan dari tab lain, ekspor dan impor data.
 - Pengujian laporan mencakup pembanding kosong, selisih nol, pengubahan data lapangan, penyaringan, CSV tanpa gambar dan pencocokan statistik dengan hasil perhitungan pada data sintetis.
@@ -581,7 +616,7 @@ surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3
 
 ## 9. Prioritas menuju versi 1.0
 
-Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 0.7.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 0.8.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
 
 | Urutan | Pekerjaan | Status |
 |---|---|---|
@@ -610,7 +645,7 @@ Estimasi merupakan perkiraan awal pengerjaan prototipe oleh satu pengembang deng
 | 05 | Pengukuran fisik | 2.0 | 7/10 | 5–10 | Estimasi tersedia sejak 0.4.0 dan laporan validasi sejak 0.5.0. Uji lapangan masih diperlukan |
 | 06 | Pengelolaan tanaman | 3.0 | 4/10 | 2–4 | Profil, foto, perawatan dan jadwal lokal tersedia sejak 0.6.0 |
 | 07 | Pemantauan pertumbuhan | 3.0 | 5/10 | 3–5 | Grafik sejak 0.6.0. Timelapse, perbandingan foto dan penanda perlambatan sejak 0.7.0. Uji lapangan masih diperlukan |
-| 08 | Persiapan dataset | 4.0 | 7/10 | 3–7 | Referensi ditemukan, dataset belum diolah |
+| 08 | Persiapan dataset | 4.0 | 7/10 | 3–7 | Pencatatan berat, pemeriksaan pasangan foto dan CSV sejak 0.8.0. Pengumpulan dan evaluasi data lapangan masih diperlukan |
 | 09 | Estimasi berat | 4.0 | 9/10 | 7–14 | Rencana |
 | 10 | Prediksi pertumbuhan dan panen | 4.0 | 8/10 | 5–10 | Rencana |
 | 11 | Analisis kesehatan visual | 5.0 | 9/10 | 10–20 | Rencana |
@@ -709,7 +744,7 @@ Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
 ## 12. Pengembangan arsitektur dan data
 
-Pilihan di bawah berasal dari rencana produk. Implementasi 0.7.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+Pilihan di bawah berasal dari rencana produk. Implementasi 0.8.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
 
 | Lapisan | Arah pengembangan | Kapan dievaluasi |
 |---|---|---|

@@ -48,3 +48,12 @@ Gunakan browser dengan ukuran desktop dan HP.
 33. Coba dua metode kalibrasi, tepi foto terpotong dan foto samping tanpa konfirmasi tinggi. Pastikan perubahan angka tidak disimpulkan dari pengukuran yang tidak sebanding.
 34. Uji penanda perlambatan dengan lima tanggal, jarak hari tidak sama, laju positif, nol dan negatif. Periksa tanggal dan kedua laju dalam ringkasan. Pastikan metode bercampur dan area menyentuh tepi memicu keterangan kualitas.
 35. Uji ekspor WebM dari tab aktif. Batalkan, ulangi hingga selesai lalu putar berkas. Periksa urutan, foto pertama dan terakhir, tanggal, tanda simulasi serta rasio gambar. Ulangi saat beralih tab. Video yang dibatalkan tidak boleh diunduh.
+
+### Berat dan panen
+
+36. Buka Kebun dan pilih Dataset berat. Saat kebun kosong, pastikan ekspor tidak aktif. Coba simulasi, ubah sumbu grafik dan pilih titik lewat keyboard. Tutup contoh dan pastikan kebun tetap kosong.
+37. Buat dua pot bernama sama. Tautkan foto atas dan samping dari dua tanggal berbeda. Konfirmasi garis tinggi pada satu foto samping. Periksa pilihan foto menurut pot dan tanggal, lalu simpan berat dengan dan tanpa foto. Coba angka nol, desimal koma, tanggal ganda dan tanggal sebelum tanam.
+38. Tandai panen akhir, muat ulang dan periksa umur di profil, filter tanaman dipanen serta pengingat. Coba menambah penimbangan sesudah panen akhir. Hapus atau batalkan tanda panen dan periksa jadwal kembali.
+39. Saring bagian, spesies, tahap dan status. Bandingkan grafik, total berat panen dan jumlah baris CSV. Pastikan foto menyentuh tepi, tanpa kalibrasi, hilang atau tanpa pasangan tidak masuk CSV. Periksa bahwa tinggi kosong tanpa foto samping dan tidak ada foto, lokasi atau catatan pribadi dalam CSV.
+40. Ekspor kedua cadangan. Pulihkan Kebun dahulu dalam profil browser kosong. Status foto hilang harus berubah sesudah Riwayat diimpor. Ubah sudut foto yang dipakai dan batalkan konfirmasi, lalu ulangi dan setujui. Pastikan angka timbangan tidak hilang dan ekspor mengikuti status terbaru.
+41. Ulangi alur pada layar sempit dan HTML luring. Periksa bahwa formulir dapat digulir dan tombol simpan dapat dijangkau. Gunakan timbangan fisik dan bandingkan beberapa nilai asli dengan ekspor sebelum memulai pengumpulan data lapangan.
