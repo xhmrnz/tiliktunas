@@ -22,6 +22,18 @@ globalThis.FloraGardenStore=(()=>{
   if(!Number.isInteger(value)||value<0||value>365)throw Error('Jeda perawatan harus bilangan bulat 0–365 hari.');
   return value;
  }
+ function harvestTarget(input){
+  if(typeof input!=='object'||Array.isArray(input)||!['area','shoot','whole'].includes(input.unit)){
+   throw Error('Pilih luas proyeksi, berat tajuk atau berat seluruh tanaman untuk target panen.');
+  }
+  const {unit,value}=input;
+  const area=unit==='area';
+  if(!Number.isFinite(value)||value<=0||value>(area?10000000:1000000)){
+   throw Error('Target panen harus lebih dari 0 dan maksimal '+(area?'10.000.000 cm².':'1.000.000 gram.'));
+  }
+  return {unit,value};
+ }
+
  function date(value,planted){
   // Compare calendar dates, independent of the browser's UTC offset.
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<'1900-01-01'||
@@ -88,6 +100,7 @@ globalThis.FloraGardenStore=(()=>{
     location:text(p.location,80),medium:text(p.medium,80),
     waterEvery:interval(p.waterEvery),feedEvery:interval(p.feedEvery)
    };
+   if(p.target!=null)plant.target=harvestTarget(p.target);
    if(plants.has(plant.id))throw Error('ID tanaman ganda.');
    plants.set(plant.id,plant);
    data.plants.push(plant);

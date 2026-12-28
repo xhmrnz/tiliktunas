@@ -14,6 +14,7 @@ import {testGarden} from './garden.js';
 import {testTimeline} from './timeline.js';
 import {testWeights} from './weights.js';
 import {testModel} from './model.js';
+import {testForecast} from './forecast.js';
 
 // Separate profiles, sample files and simulated providers only.
 const errors=[],servers=[];
@@ -264,6 +265,9 @@ try{
   const model=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
   await testModel(model,offline);
   await model.context().close();
+  const forecast=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
+  await testForecast(forecast,offline);
+  await forecast.context().close();
  }
  const storage=await open(local);
  await storageFailures(storage);

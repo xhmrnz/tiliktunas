@@ -211,3 +211,51 @@ test('weight merges respect local IDs and reject new target collisions, changed 
  assert.throws(()=>garden.merge(local,garden.exportJSON({...sample,weights:[earlier]})),/panen akhir/);
  assert.equal(state.raw,before);
 });
+
+test('plant harvest targets round-trip without changing the legacy garden format',t=>{
+ const legacy=JSON.stringify({...sample,links:[]});
+ const state=setup(t,legacy);
+ assert.equal(garden.exportJSON(garden.read().data),legacy);
+ for(const target of [{unit:'area',value:10000000},{unit:'shoot',value:1000000},{unit:'whole',value:123.45}]){
+  const expected={...sample,plants:[{...a,target},b]};
+  const data=garden.write({...sample,plants:[{...a,target:{...target,predictedDate:'ignored'}},b]});
+  assert.deepEqual(data,expected);
+  assert.deepEqual(garden.read().data,expected);
+  assert.deepEqual(garden.merge(empty,garden.exportJSON(data)).data,expected);
+ }
+ assert.deepEqual(garden.write({...sample,links:[],plants:[{...a,target:null},b]}),{...sample,links:[]});
+ assert.equal(state.raw,legacy);
+});
+
+test('garden merge retains local harvest targets and accepts targets on new plants only',()=>{
+ const local={...a,target:{unit:'area',value:150.5}};
+ const incoming={...a,target:{unit:'whole',value:115}};
+ const added={...b,target:{unit:'shoot',value:87}};
+ const raw=garden.exportJSON({...sample,plants:[incoming,added]});
+ for(const existing of [local,a]){
+  const result=garden.merge({...empty,plants:[existing]},raw);
+  assert.deepEqual(result.data.plants,[existing,added]);
+  assert.equal(result.added.plants,1);
+  assert.deepEqual(garden.merge(result.data,json).data,result.data);
+ }
+});
+
+test('invalid harvest targets fail validation on storage, export, import and recovery',t=>{
+ const state=setup(t,json);
+ garden.read();
+ for(const target of [
+  false,'area',[],{},{unit:'area'},{unit:'other',value:100},{unit:'shoot',value:'23'},
+  {unit:'area',value:0},{unit:'area',value:10000001},{unit:'whole',value:1000001},
+  {unit:'shoot',value:1000000.1},{unit:'whole',value:-3},{unit:'area',value:Infinity},
+  {unit:'whole',value:NaN}
+ ]){
+  const bad={...sample,plants:[{...a,target},b]};
+  assert.throws(()=>garden.write(bad),/target panen/i);
+  assert.throws(()=>garden.exportJSON(bad),/target panen/i);
+  assert.throws(()=>garden.merge(sample,JSON.stringify(bad)),/target panen/i);
+  assert.equal(state.raw,json);
+ }
+ state.raw=JSON.stringify({...sample,plants:[{...a,target:{unit:'area',value:-1}},b]});
+ assert.equal(garden.read().issue,'damaged');
+ assert.throws(()=>garden.write(sample));
+});

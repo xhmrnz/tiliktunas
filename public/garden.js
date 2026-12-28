@@ -120,7 +120,7 @@ function createGarden(library){
    '<div class="gardenFields">'+field('waterEvery','Siram tiap (hari)',p?.waterEvery||'',every)+
    field('feedEvery','Pupuk tiap (hari)',p?.feedEvery||'',every)+'</div>',
    'plantSubmit',p?'Simpan perubahan':'Simpan tanaman',()=>{
-    const plant={id:p?.id||crypto.randomUUID(),name:input('plantName'),species:input('plantSpecies'),planted:input('plantDate'),
+    const plant={...p,id:p?.id||crypto.randomUUID(),name:input('plantName'),species:input('plantSpecies'),planted:input('plantDate'),
      location:input('plantLocation'),medium:input('plantMedium'),waterEvery:Number(input('waterEvery')),feedEvery:Number(input('feedEvery'))};
     save({...data,plants:replace(data.plants,plant)});
     go(plant.id,!!p);
@@ -301,6 +301,7 @@ function createGarden(library){
     (harvest?'<p class="weightHarvestFlag">'+icons.Check+'Panen akhir · '+date(harvest.date)+' · '+weighing.grams(harvest.grams)+'</p>':
      scheduleHtml||'<p class="gardenMuted">Atur pengingat siram dan pupuk di Ubah profil.</p>')+'</section>'+
    '<div class="gardenPanel" id="growth"></div>'+
+   (harvest?'':'<section class="gardenPanel" id="harvestPlan" aria-label="Proyeksi panen"></section>')+
    '<section class="gardenPanel" id="weightPanel" aria-label="Berat dan panen"></section>'+
    '<section class="gardenPanel gardenGallery"><div class="gardenSubhead"><h2>Galeri foto</h2>'+
     (preview?'':button('gardenLink','Tautkan foto','Image'))+'</div>'+
@@ -313,6 +314,15 @@ function createGarden(library){
     '<div id="careRows">'+(events||'<p>Belum ada catatan penyiraman atau pemupukan.</p>')+'</div></section></div>';
   FloraGrowth.render($('#growth'),visible);
   weighing.profile(p,preview);
+  if(!harvest)FloraForecastView.render($('#harvestPlan'),{
+   plant:p,photos:visible,preview,date,rows:()=>preview?[]:FloraDataset.rows(data,scans),
+   persist:target=>{
+    if(preview)return;
+    const plant={...selected,target};
+    save({...data,plants:replace(data.plants,plant)});
+    selected=data.plants.find(item=>item.id===plant.id);
+   }
+  });
   if($('#openTimeline'))on('openTimeline',()=>FloraTimeline.open(frames,p.name,preview));
   if($('#openComparison'))on('openComparison',()=>FloraTimeline.open(frames,p.name,preview,true));
   on('gardenBack',()=>go());
@@ -325,7 +335,7 @@ function createGarden(library){
     '</div>'+button('firstGardenScan','Pindai tanaman ini','Camera','primary'));
    on('firstGardenScan',()=>scanFor(p));
   }
-  on('plantEdit',()=>plantForm(p));
+  on('plantEdit',()=>plantForm(selected));
   on('plantDelete',()=>deletePlant(p));
   on('careAdd',()=>careForm(p));
   on('gardenLink',()=>linkForm(p));
@@ -371,6 +381,11 @@ function createGarden(library){
    return;
   }
   if(historyState.issue)notice.innerHTML='Sebagian foto mungkin tidak muncul. <a href="#history">Periksa Riwayat</a>';
+  if(location.hash==='#forecast/demo'){
+   example();
+   $('#harvestPlan').scrollIntoView({block:'start'});
+   return;
+  }
   if(location.hash==='#model'||location.hash==='#model/demo'){
    list.hidden=add.hidden=$('.heading').hidden=true;
    const demo=location.hash==='#model/demo';
@@ -390,7 +405,7 @@ function createGarden(library){
   preview=true;
   const ago=days=>shift(seenDay,-days);
   selected={id:'contoh',name:'Selada teras',species:'Lactuca sativa',location:'Teras timur',medium:'Cocopeat',
-   planted:ago(28),waterEvery:2,feedEvery:7};
+   planted:ago(28),waterEvery:2,feedEvery:7,target:{unit:'area',value:280}};
   data={plants:[selected],links:[],care:[
    {plantId:'contoh',type:'water',date:ago(1),note:'Disiram pagi hari'},
    {plantId:'contoh',type:'feed',date:ago(4),note:'Pupuk cair'}

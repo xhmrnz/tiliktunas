@@ -133,6 +133,35 @@ export async function testModel(page,offline){
  await page.click('#modelBack');
  await page.waitForSelector('#datasetModel');
  assert.deepEqual(await stored(),original);
+ // A result uses the linked garden day, excluding every date of the pictured plant.
+ async function openScan(plantId,scanId){
+  await page.click('nav a[href="#garden"]');
+  await page.click('#gardenCards button[data-plant="'+plantId+'"]');
+  await page.click('#gardenPhotos button[data-scan="'+scanId+'"]');
+  await page.click('#openGardenScan');
+  await page.waitForSelector('#scanEstimate');
+  await fits(page);
+ }
+ const scanStatus=()=>page.getAttribute('#scanEstimate','data-status');
+ await openScan('private-new',107);
+ assert.equal(await scanStatus(),'estimate');
+ assert.equal(await page.textContent('#scanWeightOutput'),'317 g');
+ await page.selectOption('#scanWeightPart','whole');
+ assert.equal(await scanStatus(),'insufficient');
+ assert.equal(await page.isVisible('#scanWeightOutput'),false);
+ assert.equal(await page.isVisible('#scanEstimate a[href="#model"]'),true);
+ await page.selectOption('#scanWeightPart','shoot');
+ assert.equal(await page.textContent('#scanWeightOutput'),'317 g');
+ await openScan('private-pot-0',101);
+ assert.equal(await scanStatus(),'actual');
+ assert.equal(await page.textContent('#scanWeightOutput'),'207 g');
+ await openScan('private-new',110);
+ assert.equal(await scanStatus(),'side');
+ assert.equal(await page.isVisible('#scanWeightOutput'),false);
+ await page.click('nav a[href="#garden"]');
+ await page.click('#gardenDataset');
+ await page.waitForSelector('#datasetModel');
+ assert.deepEqual(await stored(),original);
  // A negative relationship should show diagnostics but no predictor or download.
  await page.evaluate(()=>{
   const data=FloraGardenStore.read().data;

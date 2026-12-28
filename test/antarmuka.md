@@ -66,3 +66,11 @@ Gunakan browser dengan ukuran desktop dan HP.
 45. Pilih foto atas tanaman baru dan bandingkan hasil dengan rumus. Coba angka desimal koma, nilai nol, huruf, kedua batas luas dan nilai di luar rentang. Periksa bahwa perubahan luas membatalkan pilihan foto dan menghapus perkiraan sebelumnya.
 46. Unduh JSON dan periksa koefisien, satuan, batas luas, metrik dan spesies. Pastikan tidak ada ID tanaman, foto, lokasi atau catatan. Tutup dan buka kembali halaman. Kebun dan Riwayat tidak berubah akibat pelatihan.
 47. Ulangi di HTML luring serta layar kecil. Untuk uji lapangan, sisihkan tanaman baru, catat prediksinya dahulu lalu bandingkan dengan timbangan asli pada hari yang sama.
+
+### Target panen dan estimasi di hasil pindai
+
+48. Pilih Proyeksi panen di halaman awal. Coba 200, 260 dan 5.000 cm² pada simulasi. Periksa pesan sudah tercapai, tanggal proyeksi dan target di luar periode. Geser tanggal dengan keyboard. Simulasi tidak boleh mengubah Kebun.
+49. Pada lima tanggal pengukuran atas, simpan target, muat ulang, ubah profil dan impor cadangan. Pastikan target bertahan dan Hapus target tidak menghilangkan pengukuran. Uji pula tanggal tidak berurutan, foto di tepi, metode bercampur dan pengamatan lama.
+50. Periksa estimasi dari foto baru pada spesies yang sama dengan sedikitnya lima tanaman lain. Ganti bagian timbang. Pastikan foto samping, foto tanpa profil dan model lemah tidak menghasilkan estimasi. Bandingkan foto yang sudah ditimbang dengan berat aktual.
+51. Coba target gram di luar rentang regresi, lalu target dalam rentang. Tandai panen akhir dan periksa bahwa proyeksi serta pengingat berhenti. Uji ulang pada HTML luring.
+52. Untuk uji di luar simulasi, simpan hasil proyeksi sebelum memotret kembali tanaman. Bandingkan luas aktual dan hari tercapainya target. Catat kondisi pencahayaan dan kematangan secara terpisah.

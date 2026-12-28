@@ -3,6 +3,7 @@ const stage=$('#stage'),img=$('#preview'),video=$('video'),panel=$('#panel'),fil
 const mask=$('#mask'),highlight=$('#highlight'),depth=$('#depth'),caption=$('#caption');
 const assets=window.inlineAssets||{};
 const asset=name=>assets[name]||name;
+$('#skipMain').onclick=()=>$('#mainContent').focus();
 const samples=[
  {name:'Monstera',latin:'Monstera deliciosa',family:'Araceae'},
  {name:'Selada',latin:'Lactuca sativa',family:'Asteraceae'},
@@ -76,6 +77,7 @@ on('guide',()=>modal('<h2>Panduan pemindai</h2>'+
  '<h3>7. Perubahan dari foto</h3><p>Di profil tanaman, buka Timelapse untuk memutar dua foto atau lebih, atau pilih Bandingkan foto untuk meninjau dua tanggal dengan sudut yang sama. Pertahankan posisi kamera dan arah acuan. Grafik memberi tanda jika laju pertumbuhan terukur melambat. Periksa kembali foto dan kalibrasi sebelum mengambil kesimpulan.</p>'+
  '<h3>8. Berat dan panen</h3><p>Di profil tanaman, pilih Catat berat. Masukkan hasil timbangan dalam gram dan pilih foto atas dari tanggal yang sama. Gunakan Panen akhir setelah panen terakhir untuk menghentikan pengingat. Tinjau data atau ekspor CSV lewat Kebun → Dataset berat.</p>'+
  '<h3>9. Estimasi berat</h3><p>Buka Kebun → Dataset berat → Estimasi berat. Pilih satu spesies dan bagian tanaman yang sama dari sedikitnya lima tanaman berbeda. Pilih Latih model untuk menguji regresi linear. Gunakan luas foto atas yang terkalibrasi dalam rentang latih. Estimasi bersifat percobaan dan tidak masuk ke catatan timbangan.</p>'+
+ '<h3>10. Proyeksi panen</h3><p>Gunakan lima tanggal foto atas dengan metode kalibrasi yang sama. Di profil tanaman, tetapkan target luas atau berat. Proyeksi menunjukkan kapan target mungkin tercapai. Periksa ukuran dan kondisi sebenarnya sebelum panen.</p>'+
  '<h3>Riwayat pribadi</h3><p>Hasil dan pratinjau kecil disimpan di browser ini. Buka Riwayat untuk mencari hasil, mengekspor cadangan atau mengimpor kembali file JSON. Simpan cadangan di tempat pribadi.</p>'+
  '<a href="https://my.plantnet.org/" rel="noopener" target="_blank">Pl@ntNet · layanan identifikasi</a>'));
 
@@ -380,7 +382,9 @@ function show(entry,written=true,keepPhoto=false){
   (first.score!=null?row('Skor kecocokan',percent(first.score*100)):'')+
   (first.id?'<a href="https://www.gbif.org/species/'+encodeURIComponent(first.id)+'" target="_blank" rel="noopener">Detail GBIF ↗</a>':'')+
   (others.length?'<p>Kandidat lain</p>'+others.map(o=>row(o.latin,percent(o.score*100))).join(''):'')+
-  segmentInfo(entry.segment)+analysisButtons(thumbnail)+
+  segmentInfo(entry.segment)+
+  (written&&entry.type!=='Contoh'&&entry.segment?.measurement?'<div id="scanEstimate"></div>':'')+
+  analysisButtons(thumbnail)+
   (written&&entry.type!=='Contoh'&&entry.segment?.measurement?button('validateEntry','Validasi ukuran','Grid2X2'):'')+
   (written&&entry.type!=='Contoh'?button('gardenEntry',garden.targetLabel(),'Sprout'):'')+
   (entry.type==='Contoh'?'<p class="note">Contoh berlabel untuk mencoba alur. Identifikasi AI tidak dijalankan.</p>':
@@ -389,6 +393,7 @@ function show(entry,written=true,keepPhoto=false){
   (!written?'<p class="warning" role="alert">Hasil belum tersimpan. Coba lagi atau unduh salinan JSON berisi hasil dan pratinjau foto sebelum pergi.</p>':'')+
   '<div class="actions">'+button('save',written&&entry.saved?'Tersimpan':'Simpan',written&&entry.saved?'Check':'Bookmark')+
   (written?button('delete','Hapus','Trash2'):button('exportEntry','Unduh JSON','Upload'))+'</div>'+button('again','Pindai lagi','ScanLine','primary');
+ if($('#scanEstimate'))FloraScanEstimate.render($('#scanEstimate'),entry,library);
  const previewOnly=thumbnail&&!!entry.segment;
  const analyze=measure=>segmentation.open({
   measure,previous:thumbnail?undefined:entry.segment?.measurement,
@@ -444,8 +449,11 @@ function route(){
  dialog.close();
  enlarge(false);
  const saved=location.hash==='#saved',validate=location.hash==='#validation';
- const isGarden=['#garden','#dataset','#dataset/demo','#model','#model/demo'].includes(location.hash)||location.hash.startsWith('#garden/');
+ const isGarden=['#garden','#dataset','#dataset/demo','#model','#model/demo','#forecast/demo'].includes(location.hash)||location.hash.startsWith('#garden/');
  const scan=!saved&&!validate&&!isGarden&&location.hash!=='#history';
+ const pageTitle=location.hash==='#forecast/demo'?'Simulasi panen':location.hash.startsWith('#model')?'Estimasi berat':
+  location.hash.startsWith('#dataset')?'Dataset berat':isGarden?'Kebun saya':saved?'Tersimpan':validate?'Validasi pengukuran':scan?'Pemindai tanaman':'Riwayat pemindaian';
+ document.title='Flora AI · '+pageTitle;
  document.querySelectorAll('nav a').forEach(a=>{
   const active=a.hash===(scan?'#scan':isGarden?'#garden':location.hash);
   a.classList.toggle('on',active);
