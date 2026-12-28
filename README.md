@@ -1,163 +1,197 @@
-# TilikTunas
+<p align="center">
+  <img src="docs/images/tiliktunas.svg" width="88" height="88" alt="TilikTunas logo">
+</p>
 
-*Watch it grow, one leaf at a time.*
+<h1 align="center">TilikTunas</h1>
 
-**Pemindai dan jurnal pertumbuhan tanaman · v1.0.1 · Bahasa Indonesia**
+<p align="center">
+  <strong>Watch it grow, one leaf at a time.</strong>
+</p>
 
-TilikTunas membantu pekebun mengikuti **tanaman yang sama** dari foto pertama hingga panen. Dari satu foto dan acuan ukuran, pengguna bisa mengukur luas tajuk. Dari foto berulang, pengguna bisa melihat laju pertumbuhan. Jika tersedia hasil timbangan dari tanaman lain, TilikTunas juga bisa memperkirakan berat segar.
+<p align="center">
+  A plant scanner and growth journal that runs in your browser.
+</p>
 
-Selada menjadi contoh percobaan pertama. Fitur pengukuran dan prediksi masih memerlukan validasi lapangan untuk setiap jenis tanaman, kondisi kamera, dan cara penimbangan.
+<p align="center">
+  <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Download the source code as a ZIP"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.0.1"></a>
+  <a href="#getting-started"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 or later"></a>
+  <a href="#testing-and-documentation"><img src="docs/images/badges/tests.svg" alt="110 Node.js tests passed"></a>
+</p>
 
-![Halaman awal TilikTunas dengan pemindai, pilihan sumber foto, dan simulasi](docs/images/pemindai.png)
+<p align="center">
+  <strong>English</strong> · <a href="README.id.md">Bahasa Indonesia</a>
+</p>
 
-[Mulai](#cara-menjalankan) · [Fitur](#fitur-yang-tersedia) · [Teknologi](#teknologi) · [Metode](#cara-kerja) · [Riset](#sumber-riset-dan-metode) · [Panduan teknis](docs/panduan-teknis.md)
+<p align="center">
+  <sub>Formerly Flora AI. <a href="#switching-to-tiliktunas">What changes for you</a></sub>
+</p>
 
-## Cara menjalankan
+![TilikTunas home screen with the scanner, photo sources, and sample plants](docs/images/pemindai.png)
 
-Gunakan **Node.js 22.13 atau lebih baru** dan npm. Setelah mengunduh repositori, buka terminal di folder proyek.
+<p align="center">
+  <a href="#getting-started">Get started</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#technology">Technology</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#research-and-methods">Research</a> ·
+  <a href="docs/panduan-teknis.md">Technical guide (ID)</a>
+</p>
+
+TilikTunas helps you follow **the same plant** from its first photo to harvest. A single photo with a size reference lets you measure canopy area. Take more photos over time to track growth. If you have weighed other plants, you can also use those measurements to estimate fresh weight.
+
+Lettuce is the first test crop. Measurements and predictions still need field validation for each crop, camera setup, and weighing procedure.
+
+## Getting started
+
+Install **Node.js 22.13 or later** and npm. [Download the source ZIP](https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip), extract it, and open a terminal in the folder containing `package.json`.
 
 ```sh
 npm ci
 npm start
 ```
 
-Buka [TilikTunas di komputer ini](http://127.0.0.1:3000/). Di Windows, [Jalankan-TilikTunas.cmd](Jalankan-TilikTunas.cmd) juga dapat menyiapkan dependensi dan menjalankan server lokal.
+Open [TilikTunas on this computer](http://127.0.0.1:3000/). On Windows, you can also run [Jalankan-TilikTunas.cmd](Jalankan-TilikTunas.cmd) to install dependencies and start the local server.
 
-| Ingin mencoba | Langkah |
+The interface is in Indonesian. This guide uses the labels you’ll see on screen.
+
+| Try it | Steps |
 |---|---|
-| Pengukuran tanpa kamera | Buka **Simulasi pengukuran** di halaman awal. Coba ubah sensitivitas dan periksa area terpilih. |
-| Pertumbuhan dan panen | Buka [simulasi panen](http://127.0.0.1:3000/#forecast/demo), ubah target dari 280 menjadi 260 cm², lalu pilih **Coba target**. |
-| Model berat | Buka [simulasi regresi](http://127.0.0.1:3000/#model/demo), masukkan luas 180 cm² dan bandingkan hasil uji dengan rata-rata. |
-| Versi luring | Jalankan `npm run build` setelah instalasi. Buka `TilikTunas.html` tanpa server. Fitur luring memakai penyimpanan browser yang dapat berbeda dari mode server. |
+| Measure without a camera | On the home page, select **Simulasi pengukuran** (measurement demo). Adjust the sensitivity and inspect the selected area. |
+| Explore growth and harvest | Open the [harvest demo](http://127.0.0.1:3000/#forecast/demo), change the target from 280 to 260 cm², and select **Coba target** (try target). |
+| Estimate weight | Open the [regression demo](http://127.0.0.1:3000/#model/demo), enter an area of 180 cm², and compare the model’s performance with the mean-weight baseline. |
+| Work offline | After installation, run `npm run build`. Open `TilikTunas.html` without a server. Your browser may keep data for this file separate from data for the local server. |
 
-Tautan simulasi di atas memerlukan server lokal yang sedang berjalan. Di versi luring, gunakan tombol pada halaman awal. Contoh Kebun dan model tidak menambahkan catatan ke kebun pribadi.
+The demo links above require a running local server. In the offline version, use the buttons on the home page. The sample garden and model leave your own garden records untouched.
 
-### Beralih ke TilikTunas
+### Switching to TilikTunas
 
-**Server lokal.** Buka alamat yang sama di profil browser yang biasa dipakai. Jika protokol, nama host dan port tetap sama, TilikTunas dapat membaca Riwayat dan Kebun selama data situs masih tersimpan.
+Flora AI is now TilikTunas. The app still reads your existing history, garden records, and JSON backups.
 
-**HTML luring.** Browser bisa menyimpan data secara terpisah untuk setiap berkas HTML. Sebelum memindahkan atau menghapus berkas lama, lakukan langkah berikut.
+**Local server.** Open the same address in your usual browser profile. TilikTunas can read **Riwayat** (history) and **Kebun** (garden) as long as the protocol, host, and port stay the same and the browser still has your site data.
 
-1. Buka HTML lama di lokasi semula dengan profil browser yang biasa dipakai.
-2. Simpan dua cadangan JSON lewat **Riwayat → Ekspor** dan **Kebun → Ekspor kebun**.
-3. Buka `TilikTunas.html`. Jika data belum muncul, impor kedua cadangan lewat menu masing-masing.
-4. Periksa foto, profil tanaman dan catatan perawatan sebelum menghapus HTML lama. Simpan kedua cadangan di tempat aman.
+**Offline HTML.** Browsers may store data separately for each HTML file. Before moving or deleting the old file, follow these steps.
 
-### Identifikasi spesies opsional
+1. Open the old HTML file in its original location using your usual browser profile.
+2. Save two JSON backups using **Riwayat → Ekspor** (export history) and **Kebun → Ekspor kebun** (export garden).
+3. Open `TilikTunas.html`. If your data is missing, import each backup from its corresponding menu.
+4. Check your photos, plant profiles, and care records before deleting the old HTML file. Keep both backups somewhere safe.
 
-Pengukuran, jurnal, grafik dan regresi berjalan lokal tanpa kunci API. Untuk mendapatkan kandidat spesies dari foto sendiri, salin [.env.example](.env.example) menjadi `.env`, isi `PLANTNET_API_KEY` dari [Pl@ntNet](https://my.plantnet.org/), lalu mulai ulang server. Simpan kunci di server.
+### Optional species identification
 
-Saat pengguna memilih **Identifikasi tanaman**, server mengirim JPEG yang disiapkan aplikasi ke Pl@ntNet. Nama ilmiah dapat dikirim ke GBIF untuk mencocokkan takson. Tinjau kandidat dan foto sebelum mengandalkan hasilnya. Contoh berlabel dan hitungan piksel hijau di mode lokal tidak mengidentifikasi spesies.
+Measurements, journal entries, charts, and regression all work locally without an API key. To identify possible species from your own photos, copy [.env.example](.env.example) to `.env`, set `PLANTNET_API_KEY` using a key from [Pl@ntNet](https://my.plantnet.org/), and restart the server. Keep the key on the server.
 
-## Fitur yang tersedia
+When you select **Identifikasi tanaman** (identify plant), the server sends a JPEG prepared by the app to Pl@ntNet. It may also send a scientific name to GBIF to match the taxon. Review the suggested species and photos before relying on a match. The labeled examples and green pixel counts in local mode do not identify species.
 
-| Area | Kegunaan |
+## Features
+
+| Area | What you can do |
 |---|---|
-| Pemindai | Ambil foto kamera, unggah JPG, PNG atau WebP, tangkap layar, pangkas dan tinjau gambar. |
-| Segmentasi dan ukuran | Sorot area hijau, ekspor masker PNG, kalibrasi dengan penggaris atau [marker ArUco](output/pdf/Marker-TilikTunas.pdf), ukur lebar, panjang, luas dan jarak dua titik. |
-| Riwayat dan validasi | Simpan favorit, cari hasil, bandingkan ukuran dengan penggaris, periksa galat dan unduh laporan CSV. |
-| Kebun | Buat profil per individu, catat tanggal tanam dan perawatan, pantau jadwal siram atau pupuk, kelola galeri dan cadangan JSON. |
-| Pertumbuhan | Tinjau grafik berdasarkan tanggal foto, bandingkan dua foto, putar timelapse dan ekspor WebM pada browser yang mendukung. |
-| Berat dan panen | Catat berat segar, pasangkan dengan foto pada hari yang sama, periksa kualitas data, ekspor CSV dan hentikan pengingat saat panen akhir. |
-| Estimasi berat | Latih model lokal, periksa MAE, RMSE dan R², ekspor parameter JSON serta lihat estimasi atau berat aktual pada hasil foto atas yang memenuhi syarat. |
-| Proyeksi panen | Simpan target luas atau berat di profil, geser tanggal proyeksi dan lihat kapan target diperkirakan tercapai. |
+| Scanner | Use your camera, upload a JPG, PNG, or WebP file, capture your screen, crop the image, and review it. |
+| Segmentation and measurement | Highlight green areas, export a PNG mask, and calibrate with a ruler or an [ArUco marker](output/pdf/Marker-TilikTunas.pdf). Measure width, length, area, and the distance between two points. |
+| History and validation | Save favorites, search results, compare estimates with ruler measurements, review errors, and download CSV reports. |
+| Garden | Create a profile for each plant, record planting dates and care, track watering and feeding schedules, manage photos, and back up your garden as JSON. |
+| Growth | Plot measurements by photo date, compare two photos, play a time-lapse, and export a WebM video in supported browsers. |
+| Weight and harvest | Record fresh weight, pair each measurement with a photo from the same day, check data quality, export CSV files, and stop reminders at the final harvest. |
+| Weight estimation | Train a local model, review MAE, RMSE, and R², and export model parameters as JSON. Eligible overhead scans show the estimated or measured weight. |
+| Harvest forecast | Save a target area or weight in a plant profile, change the forecast date, and see when the plant might reach its target. |
 
-### Dari satu pot ke proyeksi
+### From one pot to a forecast
 
-1. Buka **Kebun → Tambah tanaman**. Buat profil terpisah untuk setiap pot, meskipun jenis dan namanya sama.
-2. Pilih **Pindai tanaman ini**. Ambil foto dari atas dengan acuan pada bidang yang sama dengan objek ukur. Periksa masker, kalibrasi ukuran, simpan dan tautkan foto ke profil dengan tanggal pengamatan yang benar.
-3. Ulangi dengan posisi kamera dan kalibrasi yang konsisten. Amati grafik setelah beberapa tanggal. Lima tanggal yang memenuhi syarat membuka proyeksi jangka pendek.
-4. Untuk mengumpulkan data berat, ambil foto sebelum pemotongan, lalu timbang tanpa pot, media atau air bebas. Di **Catat berat**, pilih bagian yang ditimbang dan foto atas dari hari itu. Hindari menyalin angka panen ke foto lama.
-5. Buka **Dataset berat → Estimasi berat** setelah tersedia cukup tanaman. Catat prediksi terlebih dahulu, kemudian bandingkan dengan timbangan pada tanaman lain yang belum dilibatkan dalam pelatihan.
+1. Open **Kebun → Tambah tanaman** (garden → add plant). Create a separate profile for each pot, even if the plants share a name and species.
+2. Select **Pindai tanaman ini** (scan this plant). Take an overhead photo with the size reference in the same plane as the part you want to measure. Check the mask, calibrate the scale, and save the photo. Link it to the profile with the correct observation date.
+3. Repeat with a consistent camera position and calibration. Review the chart after several observations. Measurements from five qualifying dates unlock a short-term forecast.
+4. To collect weight data, photograph the plant before cutting, then weigh it without the pot, growing medium, or excess water. In **Catat berat** (record weight), choose the part you weighed and the overhead photo from that day. Avoid assigning a harvest weight to older photos.
+5. Once you have enough plants, open **Dataset berat → Estimasi berat** (weight dataset → weight estimation). Record predictions first, then compare them with scale readings for plants you excluded from training.
 
-![Contoh proyeksi selada dengan titik hasil ukur, garis proyeksi dan sasaran luas](docs/images/panen.png)
+![Lettuce forecast showing measured points, the projected trend, and the target canopy area](docs/images/panen.png)
 
-*Simulasi memakai tanggal relatif. Tanggal yang tampil menunjukkan perkiraan tercapainya target ukuran. Kematangan dan kesiapan panen perlu diperiksa langsung.*
+*The demo uses dates relative to today. The forecast date estimates when a plant will reach the target size. Check the plant itself for maturity and harvest readiness.*
 
-## Teknologi
+## Technology
 
-| Komponen | Teknologi dan peran |
+| Component | Technology and role |
 |---|---|
-| Antarmuka | HTML, CSS responsif dan JavaScript. Canvas, SVG dan kontrol keyboard untuk pemindaian, pengukuran dan grafik. |
-| Media | MediaDevices untuk kamera dan layar. Canvas dan MediaRecorder untuk timelapse. |
-| Pengolahan citra | [OpenCV.js](https://github.com/TechStark/opencv-js) melalui `@techstark/opencv-js` 5.0.0-release.1 dan Web Worker untuk segmentasi serta deteksi marker. |
-| Visualisasi | Three.js 0.170.0, WebGL 2 dan Canvas sebagai cadangan. Sumbu ketiga tampilan 3D mewakili intensitas piksel. Fitur ini tidak mengukur kedalaman fisik. |
-| Penyimpanan | `localStorage` untuk Riwayat dan Kebun per browser. JSON untuk cadangan dan model, CSV untuk analisis tabular. |
-| Server | [Node.js](server.js) dengan modul HTTP bawaan. [Pl@ntNet](https://my.plantnet.org/doc/api/identify) dan [GBIF](https://techdocs.gbif.org/en/openapi/v1/species) untuk identifikasi opsional. |
-| Pemodelan | Perhitungan statistik dan regresi dalam JavaScript, langsung di browser. Tidak memerlukan Python atau GPU khusus. |
-| Pengujian | `node:test` dan Playwright Core untuk Chrome dan Edge. Versi dependensi tercatat di [package-lock.json](package-lock.json). |
+| Interface | HTML, responsive CSS, and JavaScript. Canvas, SVG, and keyboard controls support scanning, measurement, and charts. |
+| Media | MediaDevices for camera and screen capture. Canvas and MediaRecorder for time-lapse videos. |
+| Image processing | [OpenCV.js](https://github.com/TechStark/opencv-js) via `@techstark/opencv-js` 5.0.0-release.1 and a Web Worker for segmentation and marker detection. |
+| Visualization | Three.js 0.170.0, WebGL 2, and a Canvas fallback. The third axis in the 3D view represents pixel intensity. This view cannot measure physical depth. |
+| Storage | Browser-specific `localStorage` for history and garden records. JSON for backups and models, CSV for tabular analysis. |
+| Server | [Node.js](server.js) with its built-in HTTP module. [Pl@ntNet](https://my.plantnet.org/doc/api/identify) and [GBIF](https://techdocs.gbif.org/en/openapi/v1/species) support optional species identification. |
+| Modeling | Statistics and regression run in JavaScript in the browser. No Python installation or dedicated GPU is required. |
+| Testing | `node:test` and Playwright Core for Chrome and Edge. [package-lock.json](package-lock.json) lists the dependency versions. |
 
-## Cara kerja
+## How it works
 
-### 1. Mengukur tanaman dari foto
+### 1. Measuring plants from photos
 
-[Segmentasi](public/segment-core.js) mengubah warna ke HSV, menerapkan ambang yang dipengaruhi sensitivitas, lalu menggunakan operasi morfologi *opening* dan penyaringan komponen kecil. Masker dapat ikut menangkap latar hijau atau melewatkan daun yang menguning. Periksa hasil sebelum menyimpan.
+[Segmentation](public/segment-core.js) converts colors to HSV and applies thresholds based on the sensitivity setting. It then uses morphological *opening* and filters out small connected components. The mask may include green backgrounds or miss yellowing leaves. Check it before saving.
 
-- **Kalibrasi manual** menggunakan skala `s = panjang acuan (cm) / panjang acuan (piksel)`. Luas proyeksi dihitung dari jumlah piksel terpilih dikalikan `s²`.
-- **Kalibrasi ArUco** memakai empat sudut marker `DICT_4X4_50` ID 0 dan homografi untuk memetakan bidang gambar ke satuan fisik. Ukur sisi cetakan yang sebenarnya. [Kode geometri](public/measure-core.js) menjelaskan transformasinya.
-- **Tinggi** memerlukan foto samping terkalibrasi dan konfirmasi bahwa penggaris mengikuti pangkal hingga pucuk. Luas dari atas adalah proyeksi tajuk. Daun yang saling menutupi tidak dapat dipisahkan dari satu tampak atas.
+- **Manual calibration** sets the scale to `s = reference length (cm) / reference length (pixels)`. Multiply the selected pixel count by `s²` to get the projected area.
+- **ArUco calibration** uses the four corners of marker ID 0 from `DICT_4X4_50` and a homography to map the image plane to physical units. Measure the actual side length of the printed marker. See the [geometry code](public/measure-core.js) for the transformation.
+- **Height** requires a calibrated side view. Confirm that the ruler spans the plant from base to tip. The area in an overhead photo is the projected canopy area. A single overhead view cannot separate overlapping leaves.
 
-### 2. Menaksir berat segar
+### 2. Estimating fresh weight
 
-[Dataset](public/dataset-core.js) memasangkan satu penimbangan per individu per tanggal dengan foto atas terkalibrasi. Foto hilang, contoh, pasangan yang tidak cocok atau area menyentuh tepi dikeluarkan dari ekspor. Foto samping bersifat opsional.
+The [dataset builder](public/dataset-core.js) pairs one weighing per plant per date with a calibrated overhead photo. It excludes records with missing photos, sample data, mismatched pairs, and masks that touch the image edge from export. Side views are optional.
 
-[Regresi linear kuadrat terkecil](public/model-core.js) mempelajari `berat_g = intersep + kemiringan × luas_cm²` untuk satu spesies dan satu bagian timbang. Setiap putaran uji mengeluarkan seluruh pengamatan satu tanaman. Regresi dan pembanding berupa rata-rata berat dilatih pada tanaman yang tersisa.
+[Ordinary least squares regression](public/model-core.js) fits `weight_g = intercept + slope × area_cm²` for one species and one plant part. Each round of cross-validation holds out every observation of one plant. The remaining plants provide the training data for the regression and the mean-weight baseline.
 
-| Metrik | Cara membaca |
+| Metric | Interpretation |
 |---|---|
-| MAE | Rata-rata selisih mutlak terhadap timbangan, dalam gram. |
-| RMSE | Akar rata-rata kuadrat selisih, lebih peka terhadap kesalahan besar. |
-| R² | Perbandingan galat kuadrat dengan variasi berat aktual. Nilai ideal 1, dapat negatif dan tidak terdefinisi bila semua berat sama. |
+| MAE | Mean absolute difference between predicted and measured weights, in grams. |
+| RMSE | Root mean squared error, which places more weight on large errors. |
+| R² | Compares squared prediction errors with the variation in measured weight. A perfect score is 1. Scores can be negative and are undefined when all measured weights are identical. |
 
-TilikTunas mensyaratkan sedikitnya lima tanaman berbeda, kemiringan positif, MAE regresi lebih kecil dari MAE pembanding, serta luas masukan dalam rentang pelatihan. [Estimasi pada hasil pindai](public/scan-estimate.js) mengecualikan seluruh riwayat tanaman yang sedang dinilai. Berat aktual untuk bagian dan tanggal yang sesuai mendapat prioritas. Estimasi tidak disimpan sebagai hasil timbangan.
+TilikTunas requires at least five distinct plants, a positive slope, a lower MAE than the baseline, and an input area within the training range. [Estimates shown on scans](public/scan-estimate.js) exclude the entire history of the plant being assessed from training. A measured weight for the same plant part and date takes priority. The app keeps estimates separate from scale readings.
 
 <details>
-<summary>Lihat contoh hasil uji silang dari data simulasi</summary>
+<summary>View cross-validation results for the simulated dataset</summary>
 
-![Metrik dan grafik perbandingan pada simulasi berat](docs/images/model.png)
+![Evaluation metrics and a comparison chart for the simulated weight model](docs/images/model.png)
 
 </details>
 
-### 3. Memproyeksikan pertumbuhan
+### 3. Forecasting growth
 
-[Perhitungan proyeksi](public/forecast-core.js) memakai rata-rata luas harian dari lima tanggal terbaru. Kemiringan garis mengikuti jarak hari kalender. Proyeksi dimulai dari pengukuran terakhir dengan rumus `luas nanti = luas terakhir + laju harian × jumlah hari`.
+The [forecast](public/forecast-core.js) uses the mean canopy area for each of the five most recent observation dates. The slope accounts for the number of calendar days between observations. Starting with the latest measurement, the app calculates `projected area = latest area + daily growth rate × days ahead`.
 
-TilikTunas memeriksa kenaikan pada lima dan tiga tanggal terakhir. Periode proyeksi dibatasi oleh rentang lima pengamatan dan maksimal 14 hari setelah foto terakhir. Galat dihitung dengan memperkirakan pengamatan keempat dan kelima dari data yang tersedia sebelumnya. Target berat dikonversi menjadi luas hanya jika model yang sesuai lolos pemeriksaan.
+TilikTunas checks for growth over both the last five dates and the last three. The forecast extends no further than the span of the five observations or 14 days after the last photo, whichever is shorter. To estimate error, the app predicts the fourth and fifth observations using only earlier data. It converts a weight target to an area only when a matching model passes validation.
 
-**Batas penggunaan** — Lima tanaman, lima tanggal dan jangka 14 hari adalah pilihan desain percobaan TilikTunas. Uji internal dan dua perbandingan historis belum membuktikan akurasi di lahan baru. Uji kembali pada tanaman dan siklus tanam terpisah sebelum memakai estimasi untuk keputusan budidaya.
+**Limits.** The minimum of five plants, the five observation dates, and the 14-day forecast limit are experimental design choices. Internal tests and two historical comparisons cannot establish accuracy in a new growing environment. Validate estimates on separate plants and growing cycles before using them to guide cultivation decisions.
 
-## Sumber riset dan metode
+## Research and methods
 
-Referensi berikut menjelaskan dasar pemilihan metode dan alternatif penelitian. Model lokal memakai data Kebun pengguna. TilikTunas tidak menyertakan bobot model dari publikasi berikut.
+These references explain the methods behind TilikTunas and describe other approaches. The local model learns from your garden records. TilikTunas includes no pretrained model weights from these publications.
 
-| Sumber | Hubungannya dengan TilikTunas |
+| Source | Relevance to TilikTunas |
 |---|---|
-| Jung dkk. (2015), [Image Processing Methods for Measurement of Lettuce Fresh Weight](https://doi.org/10.5307/JBE.2015.40.1.089) | Membandingkan analisis citra daun dengan timbangan. Penelitian memakai kalibrasi polinomial, sedangkan TilikTunas memulai dengan regresi linear luas proyeksi. |
-| Hemming dkk. (2021), [Wageningen University & Research, Online Challenge Lettuce Images](https://doi.org/10.4121/15023088) | Contoh dataset citra RGB, kedalaman dan data acuan selada untuk merancang pengujian. |
-| Gong dkk. (2026), [Prediksi sifat morfologi selada dari citra RGB](https://www.nature.com/articles/s41598-026-74684-0) | Pembanding metode jaringan saraf konvolusional. Hasil penelitian tersebut tidak menyatakan akurasi TilikTunas. |
-| OpenCV, [ambang HSV](https://docs.opencv.org/4.x/da/d97/tutorial_threshold_inRange.html), [deteksi ArUco](https://docs.opencv.org/4.x/d5/dae/tutorial_aruco_detection.html) dan [homografi](https://docs.opencv.org/4.x/d9/dab/tutorial_homography.html) | Dasar segmentasi warna, pendeteksian empat sudut dan koreksi perspektif pada bidang acuan. |
-| [NIST/SEMATECH, Least Squares](https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm) dan [LeaveOneGroupOut](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.LeaveOneGroupOut.html) | Dasar estimasi koefisien dan pemisahan data uji menurut individu. Implementasi TilikTunas menggunakan JavaScript sendiri. |
-| Hyndman dan Athanasopoulos, [Forecasting: Principles and Practice, bab 5](https://otexts.com/fpp3/toolbox.html) | Metrik kesalahan dan evaluasi berurutan yang hanya memakai data sebelum tanggal yang diprediksi. |
+| Jung et al. (2015), [Image Processing Methods for Measurement of Lettuce Fresh Weight](https://doi.org/10.5307/JBE.2015.40.1.089) | Compares leaf image analysis with scale readings. The study used polynomial calibration. TilikTunas starts with linear regression on projected area. |
+| Hemming et al. (2021), [Wageningen University & Research, Online Challenge Lettuce Images](https://doi.org/10.4121/15023088) | An example of a dataset combining RGB images, depth data, and reference measurements for lettuce trials. |
+| Gong et al. (2026), [Predicting lettuce morphology from RGB images](https://www.nature.com/articles/s41598-026-74684-0) | A comparison with a convolutional neural network approach. The published results do not measure TilikTunas accuracy. |
+| OpenCV, [HSV thresholding](https://docs.opencv.org/4.x/da/d97/tutorial_threshold_inRange.html), [ArUco detection](https://docs.opencv.org/4.x/d5/dae/tutorial_aruco_detection.html), and [homography](https://docs.opencv.org/4.x/d9/dab/tutorial_homography.html) | Color segmentation, detection of the four marker corners, and perspective correction on the reference plane. |
+| [NIST/SEMATECH, Least Squares](https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm) and [LeaveOneGroupOut](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.LeaveOneGroupOut.html) | Estimating coefficients and separating test data by plant. TilikTunas implements these methods in JavaScript. |
+| Hyndman and Athanasopoulos, [Forecasting: Principles and Practice, Chapter 5](https://otexts.com/fpp3/toolbox.html) | Error metrics and sequential evaluation using only data available before each forecast date. |
 
-## Data pribadi dan pencadangan
+## Privacy and backups
 
-Riwayat dan Kebun tersimpan di browser yang dipakai. Sebelum berpindah perangkat atau membersihkan penyimpanan, ekspor **dua berkas JSON** melalui Riwayat dan Kebun. Cadangan Riwayat memuat pratinjau foto. Cadangan Kebun memuat profil, lokasi, perawatan, tautan foto, penimbangan dan target. Simpan pula foto asli jika diperlukan untuk riset.
+Your history and garden records stay in the browser you use. Before switching devices or clearing browser storage, export **two JSON files**, one from **Riwayat** (history) and one from **Kebun** (garden). The history backup contains photo previews. The garden backup contains profiles, locations, care records, photo links, weights, and targets. Keep the original photos separately if you need them for research.
 
-CSV berat tidak memuat foto atau catatan pribadi, tetapi masih memuat ID, spesies dan tanggal. Periksa isinya sebelum dibagikan. Hindari memasukkan `.env`, foto pribadi dan hasil ekspor ke Git. Server ditujukan untuk pemakaian lokal.
+The weight CSV omits photos and personal notes but includes IDs, species, and dates. Review it before sharing. Keep `.env`, personal photos, and exports out of Git. The server is intended for local use.
 
-## Pengujian dan dokumentasi
+## Testing and documentation
 
 ```sh
 npm test
 npm run test:ui
 ```
 
-Versi 1.0.1 diuji dengan 110 tes Node.js dan pengujian antarmuka Chrome serta Edge di Windows. Pengujian mencakup server lokal dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Pengujian ponsel menggunakan emulasi lebar layar.
+Version 1.0.1 passed 110 Node.js tests and interface tests in Chrome and Edge on Windows. The tests cover both the local server and the offline HTML file. They use simulated camera input, identification services, and plant data. Mobile layout tests emulate phone screen widths.
 
-- [Panduan teknis lengkap](docs/panduan-teknis.md) memuat struktur proyek, kontrak API, format cadangan, rumus dan roadmap.
-- [Skenario uji manual](test/antarmuka.md) mencakup perangkat fisik dan validasi lapangan.
-- [Lisensi DM Sans](LICENSE-font.txt) dan [lisensi ikon Lucide](LICENSE-lucide.txt) disertakan dalam repositori. Lisensi distribusi kode aplikasi belum ditetapkan.
+- The [technical guide](docs/panduan-teknis.md) (in Indonesian) covers the project structure, API contract, backup formats, formulas, and roadmap.
+- The [manual test scenarios](test/antarmuka.md) (in Indonesian) cover physical devices and field validation.
+- The repository includes the [DM Sans license](LICENSE-font.txt) and [Lucide icon license](LICENSE-lucide.txt). A distribution license for the application code has yet to be selected.
 
-### Atribusi Pl@ntNet
+### Pl@ntNet attribution
 
 The image-based plant species identification service used, is based on the Pl@ntNet recognition API, regularly updated and accessible through the site [my.plantnet.org](https://my.plantnet.org/).

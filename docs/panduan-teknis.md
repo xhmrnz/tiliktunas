@@ -1,6 +1,6 @@
 # TilikTunas · Panduan teknis
 
-[Kembali ke ringkasan proyek](../README.md) · [Proyeksi panen dan hasil pindai](#proyeksi-panen-dan-hasil-pindai)
+[Kembali ke ringkasan proyek](../README.id.md) · [Proyeksi panen dan hasil pindai](#proyeksi-panen-dan-hasil-pindai)
 
 **Pemindai tanaman berbasis web · Prototipe 1.0.1 · 28 Desember 2026**
 
@@ -8,7 +8,7 @@ TilikTunas membantu pengguna memotret satu tanaman, meninjau gambar, mengenali k
 
 **Mulai di Windows** dengan [Jalankan-TilikTunas.cmd](../Jalankan-TilikTunas.cmd) dan buka [TilikTunas lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `TilikTunas.html` setelah [membuat demo](#membuat-demo-satu-file).
 
-**Baru di 1.0.1** — Nama aplikasi kini TilikTunas. Kunci penyimpanan dan format cadangan tetap sama. Ikuti [panduan beralih ke TilikTunas](../README.md#beralih-ke-tiliktunas) jika memakai versi sebelumnya.
+**Baru di 1.0.1** — Nama aplikasi kini TilikTunas. Kunci penyimpanan dan format cadangan tetap sama. Ikuti [panduan beralih ke TilikTunas](../README.id.md#beralih-ke-tiliktunas) jika memakai versi sebelumnya.
 
 **Baru di 1.0.0** — Coba [proyeksi panen](http://127.0.0.1:3000/#forecast/demo) dari lima tanggal pengukuran terakhir. Atur target luas atau berat pada tanaman sendiri. Buka hasil foto atas di Riwayat untuk melihat estimasi dari tanaman lain bila data cukup.
 
@@ -886,7 +886,7 @@ Font DM Sans dan ikon Lucide mempunyai teks lisensi tersendiri di [LICENSE-font.
 
 ### Sumber metode pada versi 1.0
 
-Lihat [daftar sumber riset dan kaitannya dengan kode TilikTunas](../README.md#sumber-riset-dan-metode).
+Lihat [daftar sumber riset dan kaitannya dengan kode TilikTunas](../README.id.md#sumber-riset-dan-metode).
 
 **Langkah berikutnya**
 

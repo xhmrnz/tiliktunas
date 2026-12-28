@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="105" height="20" role="img" aria-label="Node.js: 22.13+">
+  <title>Node.js: 22.13+</title>
+  <defs>
+    <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient>
+    <clipPath id="edges"><rect width="105" height="20" rx="3"/></clipPath>
+  </defs>
+  <g clip-path="url(#edges)">
+    <rect width="105" height="20" fill="#474d52"/>
+    <rect x="53" width="52" height="20" fill="#b94d0b"/>
+    <rect width="105" height="20" fill="url(#shine)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
+    <text x="26.5" y="14">Node.js</text>
+    <text x="79" y="14">22.13+</text>
+  </g>
+</svg>
