@@ -186,7 +186,7 @@ globalThis.FloraTimeline=(()=>{
     if(!active()||controller.signal.aborted)return;
     const a=document.createElement('a');
     const url=a.href=URL.createObjectURL(blob);
-    a.download='flora-timelapse-'+(demo?'simulasi-':'')+selected[0].link.date+'-'+selected.at(-1).link.date+'.webm';
+    a.download='tiliktunas-timelapse-'+(demo?'simulasi-':'')+selected[0].link.date+'-'+selected.at(-1).link.date+'.webm';
     a.click();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
     say('Video siap. Periksa unduhan browser.');

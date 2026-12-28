@@ -222,7 +222,7 @@ globalThis.FloraHistory=(()=>{
   let data;
   try{data=JSON.parse(text)}catch{throw Error('File JSON tidak dapat dibaca.')}
   if(!Array.isArray(data)){
-   if(data?.version!==1)throw Error('Versi cadangan Flora tidak didukung.');
+   if(data?.version!==1)throw Error('Versi cadangan TilikTunas tidak didukung.');
    data=data.records;
   }
   return collect(data,validate(records));

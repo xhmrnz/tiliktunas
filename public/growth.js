@@ -84,10 +84,10 @@ globalThis.FloraGrowth=(()=>{
   else{
    const recent=points.slice(-5);
    info='<dl>'+rate(recent[0],recent[2],previous)+rate(recent[2],recent[4],current)+'</dl>'+
-    '<p>Flora memakai lima tanggal terakhir. Setiap laju dihitung dari garis regresi tiga titik berdasarkan jarak hari. Tanggal tengah masuk kedua periode.</p>';
+    '<p>TilikTunas memakai lima tanggal terakhir. Setiap laju dihitung dari garis regresi tiga titik berdasarkan jarak hari. Tanggal tengah masuk kedua periode.</p>';
   }
   return '<details id="growthPace" data-state="'+state+'"><summary>'+titles[state]+'</summary>'+info+
-   '<p>Flora menandai penurunan laju minimal '+threshold+'% dari laju awal yang positif. Periksa sudut foto dan skala pengukuran sebelum menarik kesimpulan.</p></details>';
+   '<p>TilikTunas menandai penurunan laju minimal '+threshold+'% dari laju awal yang positif. Periksa sudut foto dan skala pengukuran sebelum menarik kesimpulan.</p></details>';
  }
 
  // Keep zero visible. Round grid steps upwards, without changing recorded values.

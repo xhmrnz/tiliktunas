@@ -57,13 +57,22 @@ test('static assets, local mode and private config', async t => {
   for (const path of ['/.env','/../.env','/server.js','/package.json']) {
     assert.equal((await request(path)).status, 404);
   }
-  const marker=await request('/Marker-Flora.pdf');
+  const marker=await request('/Marker-TilikTunas.pdf');
   assert.equal(marker.status,200);
   assert.equal(marker.headers.get('content-type'),'application/pdf');
-  assert.ok(Buffer.from(await marker.arrayBuffer()).equals(readFileSync(new URL('../output/pdf/Marker-Flora.pdf', import.meta.url))));
-  assert.equal((await request('/output/pdf/Marker-Flora.pdf')).status,404);
+  assert.ok(Buffer.from(await marker.arrayBuffer()).equals(readFileSync(new URL('../output/pdf/Marker-TilikTunas.pdf', import.meta.url))));
+  assert.equal((await request('/output/pdf/Marker-TilikTunas.pdf')).status,404);
   await checkError(await identify(), 503, 'KEY_MISSING');
   assert.equal(provider.mock.callCount(), 0);
+});
+
+test('old marker links deliver the same current printable TilikTunas PDF', async t => {
+  const {request} = await start(t, '');
+  const old = await request('/Marker-Flora.pdf');
+  assert.equal(old.status,200);
+  assert.equal(old.headers.get('content-disposition'),'attachment; filename="Marker-TilikTunas.pdf"');
+  assert.deepEqual(Buffer.from(await old.arrayBuffer()),readFileSync(new URL('../output/pdf/Marker-TilikTunas.pdf', import.meta.url)));
+  assert.equal((await request('/output/pdf/Marker-Flora.pdf')).status,404);
 });
 
 test('serve only the public aliases for installed Three.js and OpenCV.js bundles', async t => {

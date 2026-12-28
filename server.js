@@ -187,9 +187,9 @@ export const server = createServer(async (req, res) => {
     if (route === '/api/status') return json(res, 200, {ready:!!key, local});
     if (route === '/api/identify') return await identify(req, res);
     const file = route === '/' ? 'index.html' : route.slice(1);
-    if (file === 'Marker-Flora.pdf') {
-      const pdf = await readFile(new URL('output/pdf/Marker-Flora.pdf', import.meta.url));
-      res.writeHead(200, {'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="Marker-Flora.pdf"'});
+    if (file === 'Marker-TilikTunas.pdf' || file === 'Marker-Flora.pdf') {
+      const pdf = await readFile(new URL('output/pdf/Marker-TilikTunas.pdf', import.meta.url));
+      res.writeHead(200, {'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="Marker-TilikTunas.pdf"'});
       return res.end(pdf);
     }
     if (!/^[\w-]+\.(html|js|css|webp|woff)$/.test(file)) return json(res, 404, {});
@@ -205,6 +205,6 @@ export const server = createServer(async (req, res) => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   server.listen(Number(process.env.PORT || 3000), '127.0.0.1', () => {
-    console.log('FLORA AI  http://127.0.0.1:' + server.address().port);
+    console.log('TilikTunas  http://127.0.0.1:' + server.address().port);
   });
 }

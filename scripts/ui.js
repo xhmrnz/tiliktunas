@@ -18,11 +18,12 @@ import {testForecast} from './forecast.js';
 
 // Separate profiles, sample files and simulated providers only.
 const errors=[],servers=[];
-const temp=await mkdtemp(join(tmpdir(),'flora-ui-'));
-const demo=join(temp,'Flora-AI.html');
+const temp=await mkdtemp(join(tmpdir(),'tiliktunas-ui-'));
+const demo=join(temp,'TilikTunas.html');
 const browser=await launch();
 async function launch(){
- const channels=process.env.FLORA_BROWSER?[process.env.FLORA_BROWSER]:['chrome','msedge','chromium'];
+ const preferred=process.env.TILIKTUNAS_BROWSER||process.env.FLORA_BROWSER;
+ const channels=preferred?[preferred]:['chrome','msedge','chromium'];
  let failure;
  for(const channel of channels){
   try{return await chromium.launch({channel})}catch(error){failure=error}
@@ -51,6 +52,8 @@ async function open(url,width=1366){
  if(url.startsWith('file:'))await page.context().setOffline(true);
  await page.goto(url);
  await page.waitForSelector('#camera');
+ assert.equal(await page.title(),'TilikTunas · Pemindai tanaman');
+ assert.equal(await page.textContent('a.brand'),'TilikTunas');
  return page;
 }
 async function fits(page){
@@ -112,6 +115,7 @@ async function backups(page){
  const event=page.waitForEvent('download');
  await page.click('#download');
  const file=await event;
+ assert.match(file.suggestedFilename(),/^tiliktunas-riwayat-.*\.json$/);
  const buffer=await readFile(await file.path());
  const {records,version}=JSON.parse(buffer);
  assert.equal(version,1);

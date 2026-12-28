@@ -1,4 +1,4 @@
-# Uji antarmuka
+# Uji antarmuka TilikTunas
 
 Gunakan browser dengan ukuran desktop dan HP.
 
@@ -30,7 +30,7 @@ Gunakan browser dengan ukuran desktop dan HP.
 ## Pengukuran 0.4.0
 
 18. Buka **Simulasi pengukuran**. Pastikan keempat sudut marker terdeteksi, garis dimensi dan satuan terlihat, serta simulasi tidak masuk riwayat. Uji perubahan skala dan kembalikan ke 5 cm.
-19. Unduh marker dari halaman pengukuran dan ulangi saat demo HTML luring. Cetak dengan skala 100%, verifikasi sisi hitam dan garis uji. Tempatkan penanda sejajar dengan tajuk. Bandingkan lebar objek yang diketahui dengan hasil Flora, lalu ulangi setelah mengubah jarak dan sudut kamera.
+19. Unduh marker dari halaman pengukuran dan ulangi saat demo HTML luring. Cetak dengan skala 100%, verifikasi sisi hitam dan garis uji. Tempatkan penanda sejajar dengan tajuk. Bandingkan lebar objek yang diketahui dengan hasil TilikTunas, lalu ulangi setelah mengubah jarak dan sudut kamera.
 20. Unggah gambar tanpa marker dan periksa bahwa centang simpan pengukuran belum aktif. Masukkan panjang acuan, tandai dua titik, geser titik dan uji masukan tidak valid. Gunakan penggaris untuk mengukur jarak yang berbeda dari acuan. Ulangi pada foto samping untuk tinggi.
 21. Buka **Bandingkan dengan penggaris asli** dan masukkan pengukuran independen. Cek selisih pada layar, riwayat setelah muat ulang, ekspor dan impor. Pastikan acuan tidak terbawa ke foto baru. Uji hasil lama dengan kalibrasi yang belum lengkap dan pastikan hasil tersimpan tetap utuh.
 
@@ -74,3 +74,8 @@ Gunakan browser dengan ukuran desktop dan HP.
 50. Periksa estimasi dari foto baru pada spesies yang sama dengan sedikitnya lima tanaman lain. Ganti bagian timbang. Pastikan foto samping, foto tanpa profil dan model lemah tidak menghasilkan estimasi. Bandingkan foto yang sudah ditimbang dengan berat aktual.
 51. Coba target gram di luar rentang regresi, lalu target dalam rentang. Tandai panen akhir dan periksa bahwa proyeksi serta pengingat berhenti. Uji ulang pada HTML luring.
 52. Untuk uji di luar simulasi, simpan hasil proyeksi sebelum memotret kembali tanaman. Bandingkan luas aktual dan hari tercapainya target. Catat kondisi pencahayaan dan kematangan secara terpisah.
+
+## Pembaruan ke TilikTunas
+
+53. Siapkan Riwayat dan Kebun di versi lama dengan profil browser khusus pengujian. Buka TilikTunas pada protokol, host dan port yang sama. Pastikan foto, tautan ke profil dan catatan perawatan tetap tersedia tanpa impor.
+54. Ikuti [langkah pembaruan HTML luring](../README.md#beralih-ke-tiliktunas) di profil uji. Periksa nama aplikasi di tab dan halaman awal, nama berkas ekspor berawalan `tiliktunas-` serta isi kedua cadangan setelah dipulihkan. Unduh `Marker-TilikTunas.pdf` dan pastikan dapat dibuka.

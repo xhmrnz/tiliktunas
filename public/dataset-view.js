@@ -141,7 +141,7 @@ globalThis.FloraDatasetView=(()=>{
    if(demo||!ready.length)return;
    const a=document.createElement('a');
    a.href=URL.createObjectURL(new Blob([FloraDataset.csv(ready)],{type:'text/csv;charset=utf-8'}));
-   a.download='flora-dataset-berat-'+FloraDays.local()+'.csv';
+   a.download='tiliktunas-dataset-berat-'+FloraDays.local()+'.csv';
    a.click();
    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   };

@@ -424,7 +424,7 @@ function createGarden(library){
  function download(raw,prefix=''){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
-  a.download='flora-kebun-'+prefix+local()+'.json';
+  a.download='tiliktunas-kebun-'+prefix+local()+'.json';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
  }

@@ -59,7 +59,7 @@ function updateMode(){
 function modeText(){
  if(api.problem)return api.problem+'. Analisis warna tetap tersedia di perangkat ini.';
  if(api.offline)return 'Status server belum bisa diperiksa. Muat ulang untuk mencoba lagi.';
- if(!api.ready)return 'Analisis warna, segmentasi dan contoh tersedia di perangkat ini. Untuk mengenali spesies, isi PLANTNET_API_KEY di .env, mulai ulang server Flora dan buka aplikasi melalui server.';
+ if(!api.ready)return 'Analisis warna, segmentasi dan contoh tersedia di perangkat ini. Untuk mengenali spesies, isi PLANTNET_API_KEY di .env, mulai ulang server TilikTunas dan buka aplikasi melalui server.';
  return api.verified?'Pl@ntNet berhasil mengembalikan kandidat untuk foto sebelumnya.':'Kunci API terpasang. Server baru memeriksa kunci dan kuota saat kamu memilih identifikasi.';
 }
 on('mode',()=>modal('<h2>Mode pemindaian</h2><p>'+modeText()+'</p><p>Foto hanya dikirim ke Pl@ntNet jika kamu memilih Identifikasi tanaman. Nama ilmiah bisa diteruskan ke GBIF.</p>'));
@@ -68,9 +68,9 @@ on('guide',()=>modal('<h2>Panduan pemindai</h2>'+
  '<h3>2. Tinjau gambar</h3><p>Potong foto untuk membuang latar yang mengganggu. Sorot hijau memperlihatkan warna yang ikut dihitung, termasuk latar. Warna saja tidak menentukan kesehatan tanaman.</p>'+
  '<p>Segmentasi memilih area hijau secara lokal. Sesuaikan sensitivitas, periksa kontur, lalu unduh PNG transparan atau masker hitam putih. Luas dalam px² menghitung piksel terpilih pada resolusi analisis. Persentase tiap warna dihitung dari area itu.</p>'+
  '<p>Visual 3D memakai kecerahan piksel untuk membuat efek kedalaman. Geser untuk memutar. Kedalaman ini hanya ilustrasi.</p>'+
- '<h3>3. Ukur tanaman</h3><p>Pilih Ukur tanaman setelah mengunggah foto. Letakkan satu marker Flora atau penggaris setinggi tajuk, lalu potret tegak lurus dari atas. Cetak marker pada skala 100% dan periksa panjang sisi hitam dengan penggaris. Masukkan panjang aktual. Tanpa marker, pilih Dua titik dan tandai kedua ujung acuan.</p>'+
+ '<h3>3. Ukur tanaman</h3><p>Pilih Ukur tanaman setelah mengunggah foto. Letakkan satu marker TilikTunas atau penggaris setinggi tajuk, lalu potret tegak lurus dari atas. Cetak marker pada skala 100% dan periksa panjang sisi hitam dengan penggaris. Masukkan panjang aktual. Tanpa marker, pilih Dua titik dan tandai kedua ujung acuan.</p>'+
  '<p>Lebar dan panjang mengikuti sumbu marker atau sumbu foto untuk metode manual. Luas dihitung dari proyeksi area hijau pada bidang acuan. Untuk tinggi, gunakan Penggaris pada foto samping dengan acuan sebidang dari pangkal sampai pucuk.</p>'+
- '<a id="guideMarker" href="'+asset('Marker-Flora.pdf')+'" download="Marker-Flora.pdf">Unduh marker Flora 5 cm (PDF)</a>'+
+ '<a id="guideMarker" href="'+asset('Marker-TilikTunas.pdf')+'" download="Marker-TilikTunas.pdf">Unduh marker TilikTunas 5 cm (PDF)</a>'+
  '<h3>4. Identifikasi</h3><p>'+modeText()+'</p><p>Saat kamu memilih identifikasi, foto dikirim ke Pl@ntNet. Nama ilmiah bisa diteruskan ke GBIF. Periksa kembali kandidat yang muncul.</p>'+
  '<h3>5. Validasi ukuran</h3><p>Simpan analisis dalam cm. Di Validasi, buka foto dan masukkan hasil penggaris asli pada arah yang sama. Beri ID tanaman yang sama saat mengulang foto. Gunakan filter untuk membandingkan sudut dan ukuran yang sejenis. Unduh angka dalam CSV atau cadangkan seluruh riwayat lewat menu Riwayat.</p>'+
  '<h3>6. Kebun digital</h3><p>Tambah tanaman di Kebun, lalu tautkan foto dari Riwayat dengan tanggal pengamatan. Gunakan foto atas untuk lebar, panjang dan luas. Untuk tinggi, pilih foto samping dan tandai jarak pangkal ke pucuk. Jadwal penyiraman dan pemupukan akan ditampilkan di Kebun sesuai interval yang kamu isi.</p>'+
@@ -453,14 +453,14 @@ function route(){
  const scan=!saved&&!validate&&!isGarden&&location.hash!=='#history';
  const pageTitle=location.hash==='#forecast/demo'?'Simulasi panen':location.hash.startsWith('#model')?'Estimasi berat':
   location.hash.startsWith('#dataset')?'Dataset berat':isGarden?'Kebun saya':saved?'Tersimpan':validate?'Validasi pengukuran':scan?'Pemindai tanaman':'Riwayat pemindaian';
- document.title='Flora AI · '+pageTitle;
+ document.title='TilikTunas · '+pageTitle;
  document.querySelectorAll('nav a').forEach(a=>{
   const active=a.hash===(scan?'#scan':isGarden?'#garden':location.hash);
   a.classList.toggle('on',active);
   if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  });
  $('#title').textContent=validate?'Validasi pengukuran':scan?'Pemindai tanaman':saved?'Tersimpan':'Riwayat pemindaian';
- $('#intro').textContent=validate?'Bandingkan estimasi Flora dengan hasil penggaris asli.':scan?'Kenali tanaman lewat kamera, gambar, atau tangkapan layar.':
+ $('#intro').textContent=validate?'Bandingkan estimasi TilikTunas dengan hasil penggaris asli.':scan?'Kenali tanaman lewat kamera, gambar, atau tangkapan layar.':
   saved?'Hasil pemindaian yang kamu tandai di browser ini.':'Foto dan hasil pemindaian di browser ini.';
  $('#scanner').hidden=!scan;
  $('#library').hidden=scan||validate||isGarden;

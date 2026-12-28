@@ -23,7 +23,7 @@ globalThis.FloraVideo=(()=>{
   ctx.textBaseline='middle';
   ctx.textAlign='left';
   ctx.font='700 26px DM, Arial, sans-serif';
-  ctx.fillText('Flora AI · Timelapse',30,654,310);
+  ctx.fillText('TilikTunas · Timelapse',30,654,310);
   ctx.font='20px DM, Arial, sans-serif';
   ctx.fillStyle='#c5e3cf';
   ctx.fillText((demo?'Simulasi · ':'')+(views[link.view]||views.other),30,686,300);
@@ -64,7 +64,7 @@ globalThis.FloraVideo=(()=>{
    const cancel=()=>finish(aborted());
    const fail=()=>finish(Error(failure));
    const visible=()=>{
-    if(document.hidden)finish(Error('Ekspor dihentikan. Biarkan tab Flora aktif selama ekspor.'));
+    if(document.hidden)finish(Error('Ekspor dihentikan. Biarkan tab TilikTunas aktif selama ekspor.'));
    };
    function finish(error){
     if(done)return;

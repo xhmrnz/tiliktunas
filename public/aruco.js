@@ -1,4 +1,4 @@
-// Shared by the classic Web Worker and Node tests. Only Flora's printed ID 0 sets a scale.
+// Shared by the classic Web Worker and Node tests. Only TilikTunas's printed ID 0 sets a scale.
 globalThis.detectFloraMarker = function detectFloraMarker(cv, rgba, width, height) {
   if (!cv?.aruco_ArucoDetector || cv.DICT_4X4_50 == null ||
       !(rgba instanceof Uint8ClampedArray) || rgba.length !== width * height * 4) {

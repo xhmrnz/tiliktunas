@@ -61,13 +61,13 @@ function createLibrary(){
   const link=document.createElement('a');
   const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
   link.href=url;
-  link.download='flora-'+name+'-'+new Date().toISOString().slice(0,10)+'.json';
+  link.download='tiliktunas-'+name+'-'+new Date().toISOString().slice(0,10)+'.json';
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
  }
  function recover(){
   const {raw,records}=state;
-  modal('<h2>Pulihkan riwayat?</h2><p>Flora dapat membaca '+records.length+' hasil. Pemulihan akan mengganti data lama dengan hasil yang terbaca dan menghapus bagian yang rusak. Unduh salinan asli terlebih dahulu jika ingin menyimpannya.</p>'+
+  modal('<h2>Pulihkan riwayat?</h2><p>TilikTunas dapat membaca '+records.length+' hasil. Pemulihan akan mengganti data lama dengan hasil yang terbaca dan menghapus bagian yang rusak. Unduh salinan asli terlebih dahulu jika ingin menyimpannya.</p>'+
    button('downloadOriginal','Unduh data asli','Upload')+button('repair','Pulihkan '+records.length+' hasil','RotateCcw','primary'));
   on('downloadOriginal',()=>download(raw,'asli'));
   on('repair',()=>{

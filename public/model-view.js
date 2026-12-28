@@ -112,7 +112,7 @@ globalThis.FloraModelView=(()=>{
    '<section class="gardenPanel" id="modelTry"></section></div>'+
    '<div class="gardenPanel modelNotes"><div class="gardenSubhead"><h2>Cara membaca hasil</h2>'+
    (garden&&ready?button('modelExport','Unduh model JSON','Upload'):'')+'</div>'+
-   '<p>Setiap putaran menyisihkan satu tanaman beserta semua tanggalnya. Flora menguji regresi dan rata-rata berat tanaman lain pada tanaman yang disisihkan. Angka di atas merangkum '+count+' penimbangan dari '+plants+' tanaman. Makin kecil MAE, makin dekat perkiraan dengan timbangan.</p>'+
+   '<p>Setiap putaran menyisihkan satu tanaman beserta semua tanggalnya. TilikTunas menguji regresi dan rata-rata berat tanaman lain pada tanaman yang disisihkan. Angka di atas merangkum '+count+' penimbangan dari '+plants+' tanaman. Makin kecil MAE, makin dekat perkiraan dengan timbangan.</p>'+
    '<p>Ini uji internal. Akurasi pada tanaman baru tetap perlu diperiksa dengan timbangan. Galat rata-rata tidak menunjukkan batas kesalahan satu prediksi.</p>'+
    (garden&&ready?'<p>JSON berisi spesies, bagian, koefisien, rentang luas dan ringkasan evaluasi. Foto dan catatan tiap tanaman tetap di Kebun.</p>':'')+
    '<details id="modelDetails"><summary>Rumus dan rincian tiap penimbangan</summary><p>Regresi yang dihitung dari seluruh pilihan memakai rumus berikut dengan koefisien dibulatkan. Setiap titik uji memakai rumus yang dilatih tanpa tanaman itu.</p>'+
@@ -242,7 +242,7 @@ globalThis.FloraModelView=(()=>{
   if(!json)return;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
-  a.download='flora-model-berat-'+FloraDays.local()+'.json';
+  a.download='tiliktunas-model-berat-'+FloraDays.local()+'.json';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
  }

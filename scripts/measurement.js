@@ -63,7 +63,8 @@ export async function testMeasurement(page,offline,useTouch){
  const event=page.waitForEvent('download');
  await page.click('#markerPdf');
  const file=await event;
- assert.deepEqual(await readFile(await file.path()),await readFile('output/pdf/Marker-Flora.pdf'));
+ assert.equal(file.suggestedFilename(),'Marker-TilikTunas.pdf');
+ assert.deepEqual(await readFile(await file.path()),await readFile('output/pdf/Marker-TilikTunas.pdf'));
  await page.click('#segBack');
  assert.equal(await stored(page),undefined);
  await upload(page,true);

@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flora AI · Pemindai tanaman</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='14' fill='%23125739'/%3E%3Cpath fill='%23c8f17e' d='M10 33C5 16 21 10 34 9Q35 34 15 32Q19 24 28 16Q16 23 10 33'/%3E%3C/svg%3E">
+<title>TilikTunas · Pemindai tanaman</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22%2310583d%22%2F%3E%3Cpath%20d%3D%22M9%2018v-4a5%205%200%200%201%205-5h4m21%2021v4a5%205%200%200%201-5%205h-4%22%20fill%3D%22none%22%20stroke%3D%22%23f3ffe6%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23%2034c0-7%201-11%207-16m-7%2013-5-6%22%20fill%3D%22none%22%20stroke%3D%22%23daff9a%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23%2025c-1-9%205-13%2014-13%200%209-5%2014-14%2013Z%22%20fill%3D%22%23d9fc81%22%2F%3E%3Cpath%20d%3D%22M23%2030C14%2031%2011%2026%2011%2020c8-1%2013%203%2012%2010Z%22%20fill%3D%22%2387dca3%22%2F%3E%3C%2Fsvg%3E"><meta name="theme-color" content="#10583d">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="garden.css"><link rel="stylesheet" href="growth.css"><link rel="stylesheet" href="timeline.css"><link rel="stylesheet" href="weights.css"><link rel="stylesheet" href="model.css"><link rel="stylesheet" href="scan-estimate.css"><link rel="stylesheet" href="forecast.css"></head>
 <body>
 <button class="skip" id="skipMain">Langsung ke isi</button>
 <header><div class="wrap top">
-<a class="brand" href="#scan"><svg viewBox="0 0 44 44" width="43" height="43"><rect width="44" height="44" rx="14" fill="#125739"/><path fill="#c8f17e" d="M10 33C5 16 21 10 34 9Q35 34 15 32Q19 24 28 16Q16 23 10 33"/></svg>Flora <b>AI</b></a>
+<a class="brand" href="#scan" aria-label="TilikTunas · Pemindai"><svg aria-hidden="true" width="43" height="43" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="#10583d"/><path d="M9 18v-4a5 5 0 0 1 5-5h4m21 21v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3ffe6" stroke-width="2.5" stroke-linecap="round"/><path d="M23 34c0-7 1-11 7-16m-7 13-5-6" fill="none" stroke="#daff9a" stroke-width="2.8" stroke-linecap="round"/><path d="M23 25c-1-9 5-13 14-13 0 9-5 14-14 13Z" fill="#d9fc81"/><path d="M23 30C14 31 11 26 11 20c8-1 13 3 12 10Z" fill="#87dca3"/></svg><span>Tilik<b>Tunas</b></span></a>
 <nav aria-label="Menu utama"><a href="#scan" data-i="ScanLine">Pemindai</a><a href="#garden" data-i="Sprout">Kebun</a><a href="#history" data-i="History">Riwayat</a><a href="#saved" data-i="Bookmark">Tersimpan</a><a href="#validation" data-i="Grid2X2">Validasi</a></nav>
 <button class="help" id="guide" data-i="CircleHelp">Panduan</button></div></header>
 <main class="wrap" id="mainContent" tabindex="-1">
@@ -95,7 +95,7 @@
    <div id="measurePanel" hidden>
     <div class="refHeading">
      <h2>Kalibrasi skala</h2>
-     <a id="markerPdf" href="Marker-Flora.pdf" download="Marker-Flora.pdf" data-i="Upload">Marker PDF</a>
+     <a id="markerPdf" href="Marker-TilikTunas.pdf" download="Marker-TilikTunas.pdf" data-i="Upload">Marker PDF</a>
     </div>
     <div class="calMethods" role="group" aria-label="Metode kalibrasi">
      <button id="calAuto" aria-pressed="true">ArUco</button>
@@ -150,7 +150,7 @@
    <p>Foto tanaman bersama marker atau penggaris. Pilih <b>Ukur tanaman</b>, lalu <b>Gunakan hasil</b> dan <b>Simpan analisis</b>.</p>
    <p>Ukur tanaman yang sama dengan penggaris asli. Buka kembali halaman ini untuk membandingkan hasilnya.</p>
    <div class="trialActions"><button id="trialScan" class="primary" data-i="ScanLine">Buka pemindai</button><button id="trialDemo" data-i="Eye">Lihat contoh laporan</button></div>
-   <a id="trialMarker" href="Marker-Flora.pdf" download="Marker-Flora.pdf" data-i="Upload">Unduh marker 5 cm (PDF)</a>
+   <a id="trialMarker" href="Marker-TilikTunas.pdf" download="Marker-TilikTunas.pdf" data-i="Upload">Unduh marker 5 cm (PDF)</a>
   </div>
   <figure><img id="trialPhoto" alt="Ilustrasi tanaman dan marker dari atas"><figcaption>Ilustrasi pengukuran</figcaption></figure>
  </div>
@@ -172,7 +172,7 @@
   <details id="trialSummary">
    <summary>Bandingkan metode kalibrasi</summary>
    <div id="trialMethods"></div>
-   <p>MAE merata-ratakan selisih absolut. MAPE menyatakannya sebagai persentase terhadap penggaris untuk tiap foto sebelum dirata-ratakan. RMSE memberi bobot lebih besar pada selisih besar. Bias positif berarti Flora cenderung mengukur lebih besar.</p>
+   <p>MAE merata-ratakan selisih absolut. MAPE menyatakannya sebagai persentase terhadap penggaris untuk tiap foto sebelum dirata-ratakan. RMSE memberi bobot lebih besar pada selisih besar. Bias positif berarti TilikTunas cenderung mengukur lebih besar.</p>
    <p>Bandingkan tanaman, ukuran, dan sudut yang sama. Jumlah foto dan kondisi pengambilan dapat memengaruhi hasil.</p>
   </details>
   <div class="trialListHeading"><h2>Catatan pengukuran</h2><span id="trialTotal"></span></div>

@@ -1,5 +1,18 @@
 node_modules/
 .env
+TilikTunas.html
+tiliktunas-riwayat-*.json
+tiliktunas-asli-*.json
+tiliktunas-hasil-*.json
+tiliktunas-tanpa-latar-*.png
+tiliktunas-masker-*.png
+tiliktunas-validasi-*.csv
+tiliktunas-kebun-*.json
+tiliktunas-timelapse-*.webm
+tiliktunas-dataset-*.csv
+tiliktunas-model-*.json
+
+# Keep previous local builds and personal exports out of Git.
 Flora-AI.html
 flora-riwayat-*.json
 flora-asli-*.json

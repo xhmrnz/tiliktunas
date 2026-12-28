@@ -26,7 +26,7 @@ if (existsSync(opencv + 'dist/opencv.js')) {
   licenses.push('OpenCV.js (https://opencv.org/) and @techstark/opencv-js ' +
     '(https://github.com/TechStark/opencv-js), Apache-2.0\n' + text(opencv + 'LICENSE'));
 }
-assets['Marker-Flora.pdf'] = data('output/pdf/Marker-Flora.pdf','application/pdf');
+assets['Marker-TilikTunas.pdf'] = data('output/pdf/Marker-TilikTunas.pdf','application/pdf');
 for (const file of ['segment-core.js', 'aruco.js', 'segment-worker.js']) {
   if (existsSync('public/' + file)) assets[file] = read(file);
 }
@@ -42,4 +42,4 @@ const html = read('index.html')
   .replace('</body>', () => '<!--' + licenses.join('\n').replaceAll('--', '- -') + '--></body>')
   .replace('<body>', () => '<body><script>window.inlineAssets=' + inline + '</script>');
 
-writeFileSync(process.argv[2] || 'Flora-AI.html', html);
+writeFileSync(process.argv[2] || 'TilikTunas.html', html);

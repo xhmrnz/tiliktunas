@@ -73,7 +73,7 @@ function createMeasurement(canvas,redraw,refreshButtons){
  const pointDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const copy=points=>points.map(({x,y})=>({x,y}));
  let config,summary,mask,marker,frame,method,tool,manual,ruler,values,drag,cursor,started;
- $('#markerPdf').href=asset('Marker-Flora.pdf');
+ $('#markerPdf').href=asset('Marker-TilikTunas.pdf');
 
  function reset(){
   config=summary=mask=marker=frame=drag=cursor=null;
@@ -153,7 +153,7 @@ function createMeasurement(canvas,redraw,refreshButtons){
   pressed($('#calAuto'),auto);pressed($('#calManual'),!auto);
   $('#refLabel').textContent=auto?'Sisi hitam marker':'Panjang acuan';
   const missing={
-   missing:'Marker tidak ditemukan.',multiple:'Ada lebih dari satu marker Flora.',
+   missing:'Marker tidak ditemukan.',multiple:'Ada lebih dari satu marker TilikTunas.',
    unsupported:'Deteksi ArUco tidak tersedia.'
   }[marker.status]||'';
   blank();
@@ -164,7 +164,7 @@ function createMeasurement(canvas,redraw,refreshButtons){
   if(enabled){
    const input={method,points:copy(points),cm};
    if(auto&&marker.status!=='found'){
-    notice=missing+' Gunakan satu marker Flora atau pilih Dua titik.';
+    notice=missing+' Gunakan satu marker TilikTunas atau pilih Dua titik.';
     problem=true;
    }else if(!auto&&points.length<2){
     notice=(missing?missing+' ':'')+'Tandai dua ujung acuan, lalu isi panjang aslinya.';

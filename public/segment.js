@@ -263,7 +263,7 @@ function createSegmentation(){
    if(!blob)return toast('Gagal membuat PNG. Coba lagi.');
    const link=document.createElement('a');
    link.href=URL.createObjectURL(blob);
-   link.download='flora-'+name+'-'+Date.now()+'.png';
+   link.download='tiliktunas-'+name+'-'+Date.now()+'.png';
    link.click();
    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   },'image/png');

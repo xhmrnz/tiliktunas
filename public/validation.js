@@ -106,7 +106,7 @@ function createTrials(library){
   $('#trialMape').textContent=metric(s.mape,'%');
   $('#trialBias').textContent=signed(s.bias);
   $('#trialTrend').textContent=!s.count?'Belum ada data':Math.abs(s.bias)<.005?'Mendekati nol':
-   s.bias>0?'Flora lebih besar':'Flora lebih kecil';
+   s.bias>0?'TilikTunas lebih besar':'TilikTunas lebih kecil';
   $('#trialTotal').textContent=selected.length+' dari '+rows.length+' foto';
   $('#trialHint').textContent=!selected.length?'':demo?'Garis tengah berarti estimasi sama dengan ukuran aktual.':
    issue?'Laporan hanya dapat dibaca sampai riwayat dipulihkan.':
@@ -226,11 +226,11 @@ function createTrials(library){
   const url=URL.createObjectURL(new Blob([csv(selected)],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');
   a.href=url;
-  a.download='flora-validasi-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.download='tiliktunas-validasi-'+new Date().toISOString().slice(0,10)+'.csv';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
  };
- $('#trialMarker').href=asset('Marker-Flora.pdf');
+ $('#trialMarker').href=asset('Marker-TilikTunas.pdf');
  on('trialScan',()=>location.hash='#scan');
  on('trialDemo',()=>open(true));
  on('trialExitDemo',()=>open(false));

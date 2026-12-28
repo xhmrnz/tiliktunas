@@ -1,12 +1,14 @@
-# Flora AI · Panduan teknis
+# TilikTunas · Panduan teknis
 
 [Kembali ke ringkasan proyek](../README.md) · [Proyeksi panen dan hasil pindai](#proyeksi-panen-dan-hasil-pindai)
 
-**Pemindai tanaman berbasis web · Prototipe 1.0.0 · 28 Desember 2026**
+**Pemindai tanaman berbasis web · Prototipe 1.0.1 · 28 Desember 2026**
 
-FLORA AI membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
+TilikTunas membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
 
-**Mulai di Windows** dengan [Jalankan-Flora.cmd](../Jalankan-Flora.cmd) dan buka [Flora lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `Flora-AI.html` setelah [membuat demo](#membuat-demo-satu-file).
+**Mulai di Windows** dengan [Jalankan-TilikTunas.cmd](../Jalankan-TilikTunas.cmd) dan buka [TilikTunas lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `TilikTunas.html` setelah [membuat demo](#membuat-demo-satu-file).
+
+**Baru di 1.0.1** — Nama aplikasi kini TilikTunas. Kunci penyimpanan dan format cadangan tetap sama. Ikuti [panduan beralih ke TilikTunas](../README.md#beralih-ke-tiliktunas) jika memakai versi sebelumnya.
 
 **Baru di 1.0.0** — Coba [proyeksi panen](http://127.0.0.1:3000/#forecast/demo) dari lima tanggal pengukuran terakhir. Atur target luas atau berat pada tanaman sendiri. Buka hasil foto atas di Riwayat untuk melihat estimasi dari tanaman lain bila data cukup.
 
@@ -20,7 +22,7 @@ FLORA AI membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kan
 
 **Validasi ukuran** — Buka [Validasi](http://127.0.0.1:3000/#validation) untuk membandingkan ukuran dari foto dengan penggaris asli. Catat ID tanaman dan kondisi foto, tinjau selisih per metode, lalu unduh CSV. Jika belum ada pengukuran, coba **Lihat contoh laporan**. [Panduan uji lapangan](#validasi-pengukuran) menjelaskan cara membaca hasil.
 
-**Mengukur dari foto** — Coba **Simulasi pengukuran** dari halaman Pemindai. Untuk foto sendiri, pilih **Ukur tanaman**. Gunakan [marker Flora siap cetak](../output/pdf/Marker-Flora.pdf) atau tandai dua titik pada penggaris di foto. Flora mengestimasi lebar, panjang dan luas proyeksi area hijau. [Cara mengukur](#pengukuran-dalam-sentimeter) menjelaskan kalibrasi, penyimpanan dan keterbatasan. Seluruh proses ini berjalan di browser tanpa kunci API.
+**Mengukur dari foto** — Coba **Simulasi pengukuran** dari halaman Pemindai. Untuk foto sendiri, pilih **Ukur tanaman**. Gunakan [marker TilikTunas siap cetak](../output/pdf/Marker-TilikTunas.pdf) atau tandai dua titik pada penggaris di foto. TilikTunas mengestimasi lebar, panjang dan luas proyeksi area hijau. [Cara mengukur](#pengukuran-dalam-sentimeter) menjelaskan kalibrasi, penyimpanan dan keterbatasan. Seluruh proses ini berjalan di browser tanpa kunci API.
 
 Kamera fisik dan layanan identifikasi dengan kunci asli masih perlu diuji. Akurasi pengukuran fisik belum divalidasi di lapangan. Model berat masih bersifat eksperimental. Prediksi pertumbuhan dan IoT masih dalam [rencana pengembangan](#10-roadmap-12-fase).
 
@@ -46,15 +48,15 @@ Kamera fisik dan layanan identifikasi dengan kunci asli masih perlu diuji. Akura
 
 Paket berisi sumber aplikasi, aset, pengujian, contoh konfigurasi, serta dokumen ini. Folder hasil ekstrak menjadi direktori kerja. Arsip tidak memuat `.env` pribadi, `node_modules`, akun, data browser, riwayat Git, konfigurasi model, atau transkrip percakapan. Belum ada repositori jarak jauh, instalasi di PC pengguna, atau deployment publik yang terkonfirmasi.
 
-1. Ekstrak ke lokasi yang kamu kelola, misalnya `D:\Projects\flora`. Pastikan `package.json`, `server.js`, `public`, dan `test` terlihat pada tingkat yang sama dengan README ini. Hindari membuka folder induk jika ada dua lapis folder setelah ekstraksi.
+1. Ekstrak ke folder proyek yang kamu pilih. Pastikan `package.json`, `server.js`, `public`, dan `test` terlihat pada tingkat yang sama dengan README ini. Hindari membuka folder induk jika ada dua lapis folder setelah ekstraksi.
 2. Di aplikasi desktop, pilih **Codex → Work in → This computer** dan buka folder tersebut sebagai proyek lokal. Periksa kembali direktori kerja di terminal. Gunakan `Get-Location` di PowerShell atau `pwd` di Linux dan macOS. Lihat [panduan lingkungan Codex](https://learn.chatgpt.com/docs/environments/modes) dan [proyek lokal](https://learn.chatgpt.com/docs/projects).
 3. Jika menggunakan Codex CLI yang sudah terpasang, jalankan `codex` dari root proyek. Jika tersedia di akun, pilih **GPT-6.3 Astra** lewat pemilih model atau `codex -m gpt-6.3-astra`. Pengguna menginginkan kemampuan penalaran tertinggi yang tersedia untuk pekerjaan kompleks. Pilihan aktual bergantung pada akun dan klien. [Panduan model Codex](https://learn.chatgpt.com/docs/models) menjelaskan cara mengaturnya.
-4. Jalankan aplikasi dan pengujian sebelum mengubah kode. Gunakan folder ini sebagai sumber utama. `Flora-AI.html` adalah hasil build yang bisa dibuat ulang.
+4. Jalankan aplikasi dan pengujian sebelum mengubah kode. Gunakan folder ini sebagai sumber utama. `TilikTunas.html` adalah hasil build yang bisa dibuat ulang.
 5. Jika pengembangan akan dilacak dengan Git, periksa dulu apakah direktori sudah berada di dalam repositori. Gunakan repositori yang sesuai, tinjau `.gitignore` dan pastikan kredensial serta foto pribadi tidak masuk commit. Tidak diperlukan GitHub untuk menjalankan versi ini.
 
 ### Prompt migrasi awal 0.1.0 (arsip)
 
-> Baca README.md FLORA AI sampai selesai dan periksa kode aktual di folder ini. Lanjutkan prototipe 0.1.0 yang sudah ada. Gunakan bahasa Indonesia yang ringkas saat melaporkan hasil. Fokus pertama adalah menjalankan aplikasi di komputer lokal, menguji API lokal dan build, serta memeriksa apakah Three.js benar-benar aktif atau Canvas yang berjalan. Pertahankan web responsif, kamera, unggah, tangkap layar, crop, riwayat, dan mode tanpa kunci. Jangan mencetak isi .env. Jangan kirim foto pribadi ke layanan luar untuk pengujian tanpa izin. Kerjakan prioritas menuju 1.0 di bagian 9, satu perubahan yang dapat diuji pada satu waktu. Jelaskan berkas yang berubah, tes yang lulus, batas pengujian, dan langkah berikutnya. Perbarui README jika perilaku berubah.
+> Baca README.md TilikTunas sampai selesai dan periksa kode aktual di folder ini. Lanjutkan prototipe 0.1.0 yang sudah ada. Gunakan bahasa Indonesia yang ringkas saat melaporkan hasil. Fokus pertama adalah menjalankan aplikasi di komputer lokal, menguji API lokal dan build, serta memeriksa apakah Three.js benar-benar aktif atau Canvas yang berjalan. Pertahankan web responsif, kamera, unggah, tangkap layar, crop, riwayat, dan mode tanpa kunci. Jangan mencetak isi .env. Jangan kirim foto pribadi ke layanan luar untuk pengujian tanpa izin. Kerjakan prioritas menuju 1.0 di bagian 9, satu perubahan yang dapat diuji pada satu waktu. Jelaskan berkas yang berubah, tes yang lulus, batas pengujian, dan langkah berikutnya. Perbarui README jika perilaku berubah.
 
 ### Keputusan produk yang perlu dijaga
 
@@ -80,9 +82,9 @@ Paket berisi sumber aplikasi, aset, pengujian, contoh konfigurasi, serta dokumen
 
 ### Server lokal untuk pengembangan
 
-Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 1.0.0.
+Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 1.0.1.
 
-Di terminal dalam folder `flora`, jalankan perintah berikut.
+Buka terminal di folder proyek dan jalankan perintah berikut.
 
 ```sh
 node --version
@@ -95,9 +97,9 @@ npm start
 ```
 
 - `npm run test:ui` menggunakan Chrome atau Edge terpasang. Langkah ini opsional untuk menjalankan aplikasi. Gunakan `npm ci --omit=dev` bila hanya memerlukan server dan build.
-- Buka [FLORA AI lokal](http://127.0.0.1:3000/). Terminal harus tetap terbuka. Hentikan server dengan `Ctrl+C`.
+- Buka [TilikTunas lokal](http://127.0.0.1:3000/). Terminal harus tetap terbuka. Hentikan server dengan `Ctrl+C`.
 - Periksa [status server](http://127.0.0.1:3000/api/status). Tanpa kunci dan dengan instalasi Three.js yang berhasil, hasil yang diharapkan ialah `{"ready":false,"local":true}`.
-- Di Windows, `Jalankan-Flora.cmd` memeriksa keberadaan Node, mencoba memasang dependensi bila berkas Three.js atau OpenCV.js tidak ditemukan, lalu menjalankan server. Skrip tidak memasang Node, membuka browser, atau memindahkan sesi Codex secara otomatis.
+- Di Windows, `Jalankan-TilikTunas.cmd` memeriksa keberadaan Node, mencoba memasang dependensi bila berkas Three.js atau OpenCV.js tidak ditemukan, lalu menjalankan server. Skrip tidak memasang Node, membuka browser, atau memindahkan sesi Codex secara otomatis.
 - Jika npm diblokir jaringan, `node server.js` tetap bisa berjalan. Three.js akan dicoba melalui CDN bila paket lokal tidak ditemukan. Canvas tetap tersedia tanpa jaringan. Berkas `package-lock.json` menyimpan versi pasti Three.js, OpenCV.js dan alat uji browser. Jika OpenCV.js tidak tersedia, fitur lain termasuk Sorot hijau tetap dapat digunakan.
 - Server hanya mendengarkan di `127.0.0.1`. Alamat tersebut di HP mengacu ke HP itu sendiri. Untuk menguji kamera HP, siapkan alamat HTTPS yang dapat dijangkau perangkat dengan akses terbatas. Lihat [persyaratan kamera](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) dan [berbagi layar](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia).
 
@@ -136,7 +138,7 @@ PORT=3000
 node build.js
 ```
 
-Perintah menghasilkan `Flora-AI.html` di direktori kerja. Untuk nama lain gunakan `node build.js demo-lokal.html`. Skrip menanam HTML, CSS, JavaScript aplikasi, gambar, font, dan teks lisensi. Jika paket Three.js sudah terpasang, skrip juga menanam modul yang diperkecil dan teks lisensi MIT. Versi tersebut mendukung WebGL tanpa internet. Jika paket belum ada saat build, visual mencoba CDN dan tetap dapat berjalan dengan Canvas. Versi ini melewati pemeriksaan status server walaupun file disajikan oleh server statis. Untuk memakai Pl@ntNet, buka halaman utama dari `npm start`.
+Perintah menghasilkan `TilikTunas.html` di direktori kerja. Untuk nama lain gunakan `node build.js demo-lokal.html`. Skrip menanam HTML, CSS, JavaScript aplikasi, gambar, font, dan teks lisensi. Jika paket Three.js sudah terpasang, skrip juga menanam modul yang diperkecil dan teks lisensi MIT. Versi tersebut mendukung WebGL tanpa internet. Jika paket belum ada saat build, visual mencoba CDN dan tetap dapat berjalan dengan Canvas. Versi ini melewati pemeriksaan status server walaupun file disajikan oleh server statis. Untuk memakai Pl@ntNet, buka halaman utama dari `npm start`.
 
 Build menanam PDF marker sehingga bisa diunduh saat luring. Saat dependensi tersedia, build juga menanam kode OpenCV.js terkompresi gzip, worker dan lisensi. Buka demo di Chrome atau Edge terbaru dengan dukungan WebAssembly, Web Worker dan `DecompressionStream`. Kode OpenCV.js didekompresi saat tampilan segmentasi dibuka.
 
@@ -186,32 +188,32 @@ Kamera dan layar menyediakan **pratinjau langsung**. Aplikasi memproses gambar d
 2. Buka profil lalu pilih **Pindai tanaman ini**. Ambil atau unggah foto, pilih **Ukur tanaman**, kalibrasi dengan marker atau penggaris, lalu pilih **Gunakan hasil** dan **Simpan analisis**. Tekan **Tautkan ke tanaman** dan periksa tanggal serta sudut foto. Pemindaian tetap masuk Riwayat jika penautan dibatalkan.
 3. Untuk foto yang sudah ada, gunakan **Tautkan foto** di profil atau **Buka di Kebun** pada hasil pribadi. Satu pemindaian hanya dapat terhubung ke satu tanaman pada satu waktu. Pilih foto di galeri untuk mengoreksi tanggal atau sudut, membuka hasil, atau melepas tautan. Untuk memindahkan foto ke tanaman lain, lepas dulu tautan lama. Foto tanpa ukuran tetap bisa disimpan di galeri.
 4. Gunakan foto **Atas** untuk lebar, panjang dan luas proyeksi. Pertahankan arah marker dan metode kalibrasi saat mengulang foto. Untuk tinggi, gunakan foto **Samping** yang memiliki jarak penggaris terkalibrasi. Centang konfirmasi hanya bila kedua titik menandai pangkal dan pucuk. **Lainnya** menyimpan foto di galeri tanpa menyertakan ukurannya di grafik.
-5. Pilih ukuran pada panel **Pertumbuhan**. Geser atau pilih titik, gunakan tombol tanggal, atau gunakan tombol panah pada keyboard. Titik memakai tanggal pengamatan yang kamu masukkan. Beberapa ukuran sejenis pada hari yang sama dirata-ratakan. Perubahan adalah selisih nilai terakhir dan pertama. Laju harian membagi selisih itu dengan jumlah hari kalender di antara keduanya. Kedua angka baru muncul setelah ada dua tanggal yang berbeda. Grafik memakai hasil pengukuran Flora. Angka penggaris fisik dari Validasi tetap menjadi data pembanding.
+5. Pilih ukuran pada panel **Pertumbuhan**. Geser atau pilih titik, gunakan tombol tanggal, atau gunakan tombol panah pada keyboard. Titik memakai tanggal pengamatan yang kamu masukkan. Beberapa ukuran sejenis pada hari yang sama dirata-ratakan. Perubahan adalah selisih nilai terakhir dan pertama. Laju harian membagi selisih itu dengan jumlah hari kalender di antara keduanya. Kedua angka baru muncul setelah ada dua tanggal yang berbeda. Grafik memakai hasil pengukuran TilikTunas. Angka penggaris fisik dari Validasi tetap menjadi data pembanding.
 6. Tekan **Catat** di panel Perawatan untuk menambah penyiraman atau pemupukan. Pilih catatan untuk mengubah atau menghapusnya. Interval 1–365 hari dihitung dari tanggal perawatan terakhir pada jenis yang sama atau dari tanggal tanam jika belum pernah dicatat. Kosongkan atau isi 0 untuk menonaktifkan pengingat. Gunakan filter **Perlu perawatan** untuk jadwal hari ini dan yang sudah lewat. Jadwal tampil saat aplikasi dibuka, tanpa pemberitahuan sistem.
 7. Menghapus profil akan menghapus catatan perawatan dan melepas tautan galeri. Foto dan hasil pengukuran di Riwayat tetap ada. Menghapus hasil dari Riwayat membuat fotonya tidak tersedia di Kebun. Pulihkan dari cadangan Riwayat atau lepas tautan yang sudah tidak dipakai.
 
 ### Timelapse dan perbandingan
 
-**Pemutaran.** Tautkan setidaknya dua foto pribadi ke satu profil. Flora mengurutkan foto yang tersedia berdasarkan tanggal pengamatan. Untuk tanggal sama, pemindaian yang lebih awal tampil lebih dulu. Tombol **Timelapse** membuka penampil dengan kontrol putar, jeda, foto sebelumnya, foto berikutnya, penggeser waktu dan opsi ulang. Pilih satu sudut untuk menjaga konsistensi tampilan atau **Semua sudut** untuk meninjau seluruh galeri. Setiap foto ditampilkan selama 0,25 sampai 2 detik sesuai pengaturan. Jarak hari sebenarnya tetap terlihat di panel pengamatan. Foto yang hilang dari Riwayat dilewati hingga dipulihkan.
+**Pemutaran.** Tautkan setidaknya dua foto pribadi ke satu profil. TilikTunas mengurutkan foto yang tersedia berdasarkan tanggal pengamatan. Untuk tanggal sama, pemindaian yang lebih awal tampil lebih dulu. Tombol **Timelapse** membuka penampil dengan kontrol putar, jeda, foto sebelumnya, foto berikutnya, penggeser waktu dan opsi ulang. Pilih satu sudut untuk menjaga konsistensi tampilan atau **Semua sudut** untuk meninjau seluruh galeri. Setiap foto ditampilkan selama 0,25 sampai 2 detik sesuai pengaturan. Jarak hari sebenarnya tetap terlihat di panel pengamatan. Foto yang hilang dari Riwayat dilewati hingga dipulihkan.
 
 **Bandingkan foto.** Pilih dua pengamatan pada tanggal berbeda dengan sudut yang sama. Jika ada beberapa foto pada satu tanggal, nomor tambahan membedakannya. Pilih **Geser batas** untuk menumpuk dua foto. Tarik garis pemisah atau gunakan tombol panah untuk mengatur bagian foto yang terlihat. Pilih **Berdampingan** untuk mengembalikan tampilan. Foto ditampilkan sesuai rasio aslinya tanpa penyelarasan otomatis. Pertahankan posisi kamera, orientasi marker dan jarak pemotretan saat mengulang pengukuran.
 
-Perbandingan memakai dua foto yang dipilih. Grafik pertumbuhan memakai rata-rata harian. Lebar, panjang dan luas proyeksi memerlukan foto dari atas. Tinggi memerlukan dua foto samping dengan garis tinggi yang telah dikonfirmasi. Foto tanpa ukuran dan sudut lainnya dapat ditinjau secara visual. Jika metode kalibrasi berbeda atau area hijau menyentuh tepi, Flora menahan perhitungan perubahan dan menampilkan alasannya. Perubahan relatif memakai nilai foto awal sebagai penyebut. Rata-rata per hari membagi selisih dengan jarak tanggal kalender.
+Perbandingan memakai dua foto yang dipilih. Grafik pertumbuhan memakai rata-rata harian. Lebar, panjang dan luas proyeksi memerlukan foto dari atas. Tinggi memerlukan dua foto samping dengan garis tinggi yang telah dikonfirmasi. Foto tanpa ukuran dan sudut lainnya dapat ditinjau secara visual. Jika metode kalibrasi berbeda atau area hijau menyentuh tepi, TilikTunas menahan perhitungan perubahan dan menampilkan alasannya. Perubahan relatif memakai nilai foto awal sebagai penyebut. Rata-rata per hari membagi selisih dengan jarak tanggal kalender.
 
 **Video lokal.** Pilih **Unduh WebM** di penampil timelapse. Ekspor memakai pratinjau foto tersimpan dari filter aktif, tanggal, sudut dan nomor urut. Video 960 × 720 tanpa suara memuat satu putaran dengan kecepatan yang dipilih. Browser memerlukan dukungan perekaman kanvas dan WebM. Selama ekspor, pertahankan tab aktif. Menutup penampil, beralih tab atau memilih **Batalkan ekspor** menghentikan perekaman. Waktu pembuatan mencakup persiapan perekam dan pemutaran foto. Video contoh diberi tanda simulasi. Periksa privasi foto dan tanggal sebelum membagikan video.
 
 ### Menilai perubahan laju
 
-Di panel **Pertumbuhan**, pilih jenis ukuran dan buka ringkasan di bawah grafik. Flora memakai lima tanggal pengukuran terbaru untuk ukuran itu. Jika ada beberapa ukuran yang memenuhi syarat pada tanggal yang sama, Flora menghitung satu rata-rata harian. Laju pertama adalah kemiringan garis regresi linear untuk tanggal pertama sampai ketiga. Laju kedua memakai tanggal ketiga sampai kelima. Keduanya memakai jarak hari kalender, termasuk saat jeda antarobservasi berbeda.
+Di panel **Pertumbuhan**, pilih jenis ukuran dan buka ringkasan di bawah grafik. TilikTunas memakai lima tanggal pengukuran terbaru untuk ukuran itu. Jika ada beberapa ukuran yang memenuhi syarat pada tanggal yang sama, TilikTunas menghitung satu rata-rata harian. Laju pertama adalah kemiringan garis regresi linear untuk tanggal pertama sampai ketiga. Laju kedua memakai tanggal ketiga sampai kelima. Keduanya memakai jarak hari kalender, termasuk saat jeda antarobservasi berbeda.
 
-Penanda perlambatan muncul saat laju pertama positif dan laju kedua turun sedikitnya 25%. Jika laju kedua negatif, Flora menandai ukuran yang menurun. Perbandingan ditunda jika tanggal belum cukup, metode kalibrasi bercampur atau tidak dikenal, area menyentuh tepi foto, atau data tidak valid. Jika laju awal nol atau negatif, Flora menampilkan kondisi tersebut tanpa menghitung persentase perlambatan.
+Penanda perlambatan muncul saat laju pertama positif dan laju kedua turun sedikitnya 25%. Jika laju kedua negatif, TilikTunas menandai ukuran yang menurun. Perbandingan ditunda jika tanggal belum cukup, metode kalibrasi bercampur atau tidak dikenal, area menyentuh tepi foto, atau data tidak valid. Jika laju awal nol atau negatif, TilikTunas menampilkan kondisi tersebut tanpa menghitung persentase perlambatan.
 
 Ambang 25% merupakan aturan awal produk. Keandalannya pada tanaman asli belum divalidasi. Periksa kembali kondisi foto, metode ukur dan perubahan bentuk tajuk. Penanda ini tidak menentukan penyebab perubahan atau kesehatan tanaman.
 
 ### Berat dan panen
 
 1. Foto tanaman **sebelum** panen. Kalibrasi ukuran dan tautkan hasil ke profil yang benar. Periksa tanggal pengamatan dan pilih sudut **Atas**. Untuk tinggi, tambahkan foto **Samping** pada hari yang sama dengan garis pangkal ke pucuk yang sudah dikonfirmasi.
-2. Timbang bagian tanaman yang dipilih tanpa pot, media dan air bebas. Di profil, pilih **Catat berat**. Isi tanggal, jam lokal bila tersedia, berat segar dalam gram dan bagian yang ditimbang. Gunakan koma atau titik sebagai tanda desimal tanpa pemisah ribuan. Flora menerima lebih dari 0 hingga 1.000.000 g.
+2. Timbang bagian tanaman yang dipilih tanpa pot, media dan air bebas. Di profil, pilih **Catat berat**. Isi tanggal, jam lokal bila tersedia, berat segar dalam gram dan bagian yang ditimbang. Gunakan koma atau titik sebagai tanda desimal tanpa pemisah ribuan. TilikTunas menerima lebih dari 0 hingga 1.000.000 g.
 3. Pilih sendiri foto atas dan, jika ada, foto samping dari tanaman serta tanggal yang sama. Periksa pratinjau. Berat boleh disimpan tanpa foto. Pilih catatan dari profil atau laporan untuk memperbaiki pasangan, mengubah angka, atau menghapus catatan.
 4. Setiap tanaman memiliki paling banyak satu catatan per hari. Gunakan **Panen akhir** hanya untuk panen terakhir. Umur pada profil berhenti pada hari panen, pengingat perawatan berhenti dan penimbangan setelah tanggal itu ditolak. Catatan hari sebelumnya masih dapat ditambahkan. Menghapus atau membatalkan tanda panen akhir mengaktifkan kembali jadwal yang telah diatur.
 5. Buka [Dataset berat](http://127.0.0.1:3000/#dataset) dari Kebun. Saring spesies, bagian tanaman, tahap dan status. Jumlah tanaman unik dan grafik hanya memakai baris siap ekspor. Total berat panen menjumlahkan semua panen akhir yang sesuai filter, termasuk yang belum memiliki foto. Ganti sumbu mendatar untuk membandingkan berat dengan luas, lebar, tinggi atau umur. Arahkan penunjuk, pilih titik atau gunakan Tab untuk membaca nilainya.
@@ -222,7 +224,7 @@ Ambang 25% merupakan aturan awal produk. Keandalannya pada tanaman asli belum di
 
 **Unduh CSV** menyertakan satu baris per penimbangan berstatus **Siap ekspor** sesuai filter. Foto atas harus tersedia, terkalibrasi dan mempunyai lebar, panjang serta luas positif. Bila foto samping dipilih, foto tersebut juga harus terkalibrasi dan memiliki tinggi yang dikonfirmasi. Hasil yang menyentuh tepi bingkai, foto hilang, foto contoh atau pasangan yang tidak cocok tidak disertakan. Foto yang dilepas dari galeri tidak menghapus angka timbangan. Pulihkan foto yang hilang dari cadangan Riwayat atau pasangkan ulang melalui catatan berat.
 
-Berkas `flora-dataset-berat-YYYY-MM-DD.csv` memakai UTF-8 dengan BOM, pemisah koma dan desimal titik. Kolom kosong berarti nilai tidak tersedia. Foto, nama panggilan tanaman, lokasi, catatan pribadi dan angka acuan validasi tidak ikut diekspor. Periksa ID, tanggal, spesies dan media sebelum berbagi berkas.
+Berkas `tiliktunas-dataset-berat-YYYY-MM-DD.csv` memakai UTF-8 dengan BOM, pemisah koma dan desimal titik. Kolom kosong berarti nilai tidak tersedia. Foto, nama panggilan tanaman, lokasi, catatan pribadi dan angka acuan validasi tidak ikut diekspor. Periksa ID, tanggal, spesies dan media sebelum berbagi berkas.
 
 | Kolom versi 1 | Arti |
 |---|---|
@@ -251,7 +253,7 @@ Buka **Kebun → Dataset berat → Estimasi berat**. [Simulasi selada](http://12
 
 #### Membaca hasil uji silang
 
-Setiap putaran mengeluarkan satu ID tanaman beserta **seluruh tanggal pengamatannya**. Flora menghitung regresi dan rata-rata berat dari data yang tersisa, lalu membandingkan keduanya dengan angka timbangan tanaman yang dikeluarkan. Setiap penimbangan diuji sekali. Metrik dihitung dari seluruh prediksi uji sehingga tanaman dengan lebih banyak penimbangan menyumbang lebih banyak baris. Nilai uji tidak dipotong ke rentang latih.
+Setiap putaran mengeluarkan satu ID tanaman beserta **seluruh tanggal pengamatannya**. TilikTunas menghitung regresi dan rata-rata berat dari data yang tersisa, lalu membandingkan keduanya dengan angka timbangan tanaman yang dikeluarkan. Setiap penimbangan diuji sekali. Metrik dihitung dari seluruh prediksi uji sehingga tanaman dengan lebih banyak penimbangan menyumbang lebih banyak baris. Nilai uji tidak dipotong ke rentang latih.
 
 | Ukuran | Makna |
 |---|---|
@@ -262,15 +264,15 @@ Setiap putaran mengeluarkan satu ID tanaman beserta **seluruh tanggal pengamatan
 
 Pada grafik, sumbu mendatar menunjukkan berat aktual dan sumbu tegak menunjukkan perkiraan. Garis putus-putus berarti keduanya sama. Pilih **Regresi linear** atau **Rata-rata** untuk membandingkan metode. Klik titik atau pindahkan fokus dengan Tab. Grafik menampilkan hingga 200 titik, sedangkan rincian tabel dan metrik mencakup seluruh baris.
 
-Estimasi memakai garis yang dihitung ulang dari semua pasangan terpilih. Flora menahan estimasi dan ekspor jika data terlalu sedikit, luas tidak cukup bervariasi untuk setiap putaran, kemiringan garis tidak positif, atau MAE regresi tidak lebih kecil daripada MAE acuan. Flora juga menolak luas di luar rentang latih dan perkiraan yang tidak positif.
+Estimasi memakai garis yang dihitung ulang dari semua pasangan terpilih. TilikTunas menahan estimasi dan ekspor jika data terlalu sedikit, luas tidak cukup bervariasi untuk setiap putaran, kemiringan garis tidak positif, atau MAE regresi tidak lebih kecil daripada MAE acuan. TilikTunas juga menolak luas di luar rentang latih dan perkiraan yang tidak positif.
 
 **Batas evaluasi** — Uji silang ini dipakai untuk menyaring model awal. MAE bukan selang kepercayaan tiap tanaman. Verifikasi hasil dengan timbangan pada tanaman dan periode tanam baru yang belum dipakai dalam percobaan. Prototipe belum mengendalikan perbedaan kultivar, lingkungan, kamera, kalibrasi atau metode panen. Belum ada akurasi lapangan yang dapat diklaim.
 
 #### Model JSON versi 1
 
-Berkas `flora-model-berat-YYYY-MM-DD.json` berformat `flora-linear-weight`. Bagian `model` menyimpan spesies, bagian, batas luas, intersep dan kemiringan garis. Fitur `area_cm2` dan target `weight_g` memakai satuan asli dengan `preprocessing` bernilai `identity`. Berkas mencantumkan jumlah tanaman dan penimbangan, metode evaluasi `leave-one-plant-out`, metrik model serta pembanding. Berkas tidak memuat foto, ID individu, lokasi, catatan atau daftar hasil timbang. Periksa isian spesies sebelum membagikan berkas.
+Berkas `tiliktunas-model-berat-YYYY-MM-DD.json` berformat `flora-linear-weight`. Bagian `model` menyimpan spesies, bagian, batas luas, intersep dan kemiringan garis. Fitur `area_cm2` dan target `weight_g` memakai satuan asli dengan `preprocessing` bernilai `identity`. Berkas mencantumkan jumlah tanaman dan penimbangan, metode evaluasi `leave-one-plant-out`, metrik model serta pembanding. Berkas tidak memuat foto, ID individu, lokasi, catatan atau daftar hasil timbang. Periksa isian spesies sebelum membagikan berkas.
 
-Untuk menggunakan hasil ekspor di JavaScript, muat [model-core.js](../public/model-core.js) terlebih dahulu. Contoh berikut mengasumsikan `json` berisi teks dari ekspor Flora. Halaman aplikasi belum menyediakan impor model.
+Untuk menggunakan hasil ekspor di JavaScript, muat [model-core.js](../public/model-core.js) terlebih dahulu. Contoh berikut mengasumsikan `json` berisi teks dari ekspor TilikTunas. Halaman aplikasi belum menyediakan impor model.
 
 ```js
 const report = JSON.parse(json);
@@ -282,17 +284,17 @@ if (report.format === 'flora-linear-weight' && report.version === 1) {
 
 ### Proyeksi panen dan hasil pindai
 
-1. Tautkan foto atas ke satu profil tanaman. Ambil pengukuran pada lima tanggal berbeda dengan kalibrasi manual atau marker yang sama jenisnya. Pilih foto utuh. Flora merata-ratakan ukuran sejenis pada tanggal yang sama.
+1. Tautkan foto atas ke satu profil tanaman. Ambil pengukuran pada lima tanggal berbeda dengan kalibrasi manual atau marker yang sama jenisnya. Pilih foto utuh. TilikTunas merata-ratakan ukuran sejenis pada tanggal yang sama.
 2. Di **Kebun → Profil tanaman → Proyeksi panen**, pilih luas proyeksi dalam cm², berat tajuk tanpa akar atau berat beserta akar dalam gram. Masukkan nilai positif dan pilih **Simpan target**. Batas luas 10.000.000 cm² dan batas berat 1.000.000 g. Tombol **Hapus target** menghapus sasaran tanpa mengubah foto maupun penimbangan. Simulasi hanya mengizinkan percobaan luas tanpa menyimpan data.
 3. Panel menampilkan luas aktual terakhir, laju per hari dan ringkasan kesalahan dua proyeksi terdahulu. Garis utuh menunjukkan pengamatan, garis putus-putus menunjukkan proyeksi dan titik jingga mengikuti tanggal pilihan. Gunakan penggeser untuk memeriksa hari lain. Jangka proyeksi dihitung dari foto terakhir dan dibatasi oleh rentang lima pengamatan serta maksimal 14 hari.
-4. Untuk memperkirakan berat langsung, buka hasil foto atas melalui **Riwayat** atau **Galeri foto → Buka hasil** setelah menautkannya ke profil berspesies. Pilih bagian tanaman. Jika sudah ditimbang pada tanggal itu untuk bagian yang dipilih, baca angka aktual. Bila belum, Flora mencoba model dari tanaman lain. Ini juga prinsip yang dipakai untuk mengubah target gram menjadi luas yang diperlukan.
+4. Untuk memperkirakan berat langsung, buka hasil foto atas melalui **Riwayat** atau **Galeri foto → Buka hasil** setelah menautkannya ke profil berspesies. Pilih bagian tanaman. Jika sudah ditimbang pada tanggal itu untuk bagian yang dipilih, baca angka aktual. Bila belum, TilikTunas mencoba model dari tanaman lain. Ini juga prinsip yang dipakai untuk mengubah target gram menjadi luas yang diperlukan.
 5. Setelah panen terakhir, pilih **Catat berat** dan tandai **Panen akhir**. Panel proyeksi disembunyikan dan pengingat berhenti. Catatan berat dan foto tetap tersedia.
 
 #### Batas metode
 
-Flora menghitung kemiringan garis kuadrat terkecil terhadap selang hari kalender. Rumus proyeksi dari luas terakhir adalah `A(t + d) = A(t) + d × laju`. Pengamatan keempat diuji dengan tiga data terdahulu, kemudian pengamatan kelima diuji dengan empat data terdahulu. Galat yang ditampilkan adalah rata-rata dua selisih mutlak dalam cm². Nilai ini bersifat diagnostik dan tidak menyatakan rentang kepercayaan.
+TilikTunas menghitung kemiringan garis kuadrat terkecil terhadap selang hari kalender. Rumus proyeksi dari luas terakhir adalah `A(t + d) = A(t) + d × laju`. Pengamatan keempat diuji dengan tiga data terdahulu, kemudian pengamatan kelima diuji dengan empat data terdahulu. Galat yang ditampilkan adalah rata-rata dua selisih mutlak dalam cm². Nilai ini bersifat diagnostik dan tidak menyatakan rentang kepercayaan.
 
-Laju lima tanggal dan laju tiga tanggal terakhir harus sama-sama positif. Flora menahan tanggal baru jika data kedaluwarsa, metode bercampur, foto menyentuh tepi atau target berada di luar jangka proyeksi. Target yang telah terlewati perlu diperiksa kembali. Target gram memerlukan regresi layak yang dilatih tanpa satu pun tanggal dari tanaman aktif. Flora menghitung `luas_target = (gram_target − intersep) / kemiringan` dan memeriksa rentang luas latih. Waktu mencapai target ukuran tidak menentukan kematangan biologis.
+Laju lima tanggal dan laju tiga tanggal terakhir harus sama-sama positif. TilikTunas menahan tanggal baru jika data kedaluwarsa, metode bercampur, foto menyentuh tepi atau target berada di luar jangka proyeksi. Target yang telah terlewati perlu diperiksa kembali. Target gram memerlukan regresi layak yang dilatih tanpa satu pun tanggal dari tanaman aktif. TilikTunas menghitung `luas_target = (gram_target − intersep) / kemiringan` dan memeriksa rentang luas latih. Waktu mencapai target ukuran tidak menentukan kematangan biologis.
 
 ### Contoh bawaan
 
@@ -334,11 +336,11 @@ flowchart TD
 
 | Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
 |---|---|
-| [package.json](../package.json) | `flora-ai` versi 1.0.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [package.json](../package.json) | `tiliktunas` versi 1.0.1. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
 | [server.js](../server.js) | Membaca konfigurasi, menyediakan aset dan API, memanggil Pl@ntNet melalui `identify()` dan mencari ID GBIF. Mengekspor `server` agar tes bisa memilih porta sementara. |
 | [build.js](../build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
-| [Jalankan-Flora.cmd](../Jalankan-Flora.cmd) | Peluncur Windows untuk instalasi dependensi dan server. |
-| [.env.example](../.env.example) dan [.gitignore](../.gitignore) | Contoh konfigurasi tanpa kunci. Pengecualian awal mencakup `node_modules/`, `.env`, serta hasil `Flora-AI.html`. |
+| [Jalankan-TilikTunas.cmd](../Jalankan-TilikTunas.cmd) | Peluncur Windows untuk instalasi dependensi dan server. |
+| [.env.example](../.env.example) dan [.gitignore](../.gitignore) | Contoh konfigurasi tanpa kunci. Pengecualian awal mencakup `node_modules/`, `.env`, serta hasil `TilikTunas.html`. |
 | [public/index.html](../public/index.html) | Navigasi, tampilan foto/video, wadah visual 3D, panel dinamis, daftar, dialog, input file dan notifikasi. |
 | [public/style.css](../public/style.css) | Tata letak dua kolom desktop, penyesuaian pada 960 px, satu kolom hingga 760 px, dan animasi dengan dukungan pengurangan gerak. |
 | [public/app.js](../public/app.js) | `route`, `home`, `live`, `read`, `scale`, `review`, `identify`, `add`, `show` dan pengendalian kamera. |
@@ -348,7 +350,7 @@ flowchart TD
 | [public/aruco.js](../public/aruco.js) | Deteksi ID 0 dari DICT_4X4_50 pada foto di worker dengan OpenCV.js. |
 | [public/measure-core.js](../public/measure-core.js) | Kalibrasi, transformasi perspektif, luas masker pada bidang acuan dan jarak dua titik. |
 | [public/measure.js](../public/measure.js) | Simulasi, interaksi titik, grafik pengukuran dan pembandingan dengan penggaris. |
-| [output/pdf/Marker-Flora.pdf](../output/pdf/Marker-Flora.pdf) | PDF A4 dengan marker 5 × 5 cm dan garis pemeriksa skala 10 cm. |
+| [output/pdf/Marker-TilikTunas.pdf](../output/pdf/Marker-TilikTunas.pdf) | PDF A4 dengan marker 5 × 5 cm dan garis pemeriksa skala 10 cm. |
 | [public/segment.js](../public/segment.js) | Tampilan Canvas, pengaturan sensitivitas, siklus hidup worker dan unduhan PNG. |
 | [public/segment-worker.js](../public/segment-worker.js) | Pemuatan OpenCV dan pengolahan gambar di Web Worker. |
 | [public/segment-core.js](../public/segment-core.js) | Segmentasi HSV, morfologi, komponen terhubung dan statistik area. |
@@ -442,7 +444,7 @@ Hasil disimpan sebagai string dengan satu angka desimal. Misalnya, 420 sampel hi
 
 **Persiapan foto**
 
-1. Unduh [marker Flora](../output/pdf/Marker-Flora.pdf) dari **Panduan** atau **Marker PDF** di layar pengukuran. Cetak di A4 pada skala 100%. Matikan penyesuaian ke halaman. Pastikan garis pembanding sepanjang 10 cm. Ukur ulang sisi luar kotak hitam tanpa bingkai putih. Sisakan margin putih saat memotong.
+1. Unduh [marker TilikTunas](../output/pdf/Marker-TilikTunas.pdf) dari **Panduan** atau **Marker PDF** di layar pengukuran. Cetak di A4 pada skala 100%. Matikan penyesuaian ke halaman. Pastikan garis pembanding sepanjang 10 cm. Ukur ulang sisi luar kotak hitam tanpa bingkai putih. Sisakan margin putih saat memotong.
 2. Letakkan satu marker di samping tanaman, rata dan sedekat mungkin dengan bidang tajuk. Pastikan marker, keempat sudut hitam dan seluruh tanaman terlihat jelas. Gunakan latar polos yang tidak hijau. Foto tegak lurus dari atas. Hindari lensa sangat lebar.
 3. Unggah foto atau gunakan kamera. Potong foto sebelum mengukur dan pertahankan acuan di dalam gambar. Tekan **Ukur tanaman**. Periksa batas area hijau, sesuaikan sensitivitas bila perlu, lalu pastikan ukuran acuan sesuai.
 
@@ -450,12 +452,12 @@ Hasil disimpan sebagai string dengan satu angka desimal. Misalnya, 420 sampel hi
 
 - **ArUco** memakai satu marker `DICT_4X4_50` ID 0. Isikan panjang cetak terukur dalam cm, dengan nilai awal 5 cm. Kotak biru menandai empat sudut. Marker ganda, sisi kurang dari 32 piksel pada gambar analisis atau proyeksi yang tidak stabil tidak dipakai. Bila marker tidak ditemukan, metode manual tersedia.
 - **Dua titik** memakai jarak yang diketahui pada penggaris atau benda datar di foto. Tekan dua ujungnya atau tarik garis, geser setiap titik untuk mengoreksi posisi, lalu masukkan jarak dalam cm. Usahakan acuan sepanjang mungkin, minimal 20 piksel. Skala manual seragam sehingga kamera perlu sejajar dengan bidang ukur. Nilai acuan yang diterima adalah 0,1 sampai 1.000 cm. Koma dan titik desimal didukung.
-- **Penggaris** tersedia setelah kalibrasi. Pilih dua titik lain untuk mengukur jarak. Pada foto samping, tentukan pangkal tepat di atas media tanam dan ujung pucuk untuk memperkirakan tinggi. Acuan harus terletak di bidang vertikal yang sama. Nilai penggaris adalah jarak lurus antara titik pilihan. Flora tidak menentukan pangkal dan pucuk secara otomatis.
+- **Penggaris** tersedia setelah kalibrasi. Pilih dua titik lain untuk mengukur jarak. Pada foto samping, tentukan pangkal tepat di atas media tanam dan ujung pucuk untuk memperkirakan tinggi. Acuan harus terletak di bidang vertikal yang sama. Nilai penggaris adalah jarak lurus antara titik pilihan. TilikTunas tidak menentukan pangkal dan pucuk secara otomatis.
 - Gunakan tombol reset di sebelah **Penggaris** untuk menghapus kedua titik alat aktif. Pada kanvas dengan fokus keyboard, gunakan panah untuk bergerak, Shift bersama panah untuk 10 piksel, dan Enter untuk menempatkan titik.
 
 **Membaca dan memeriksa hasil**
 
-Lebar mengikuti sumbu X dan panjang mengikuti sumbu Y pada bidang marker, atau sumbu foto jika memakai metode manual. Kotak putus-putus mencakup seluruh area hijau yang terpilih. Saat memakai ArUco, Flora membentuk homografi dari empat sudut marker dan memproyeksikan tiap rentang piksel hijau ke bidang tersebut. Luas adalah jumlah luas segiempat hasil proyeksi. Celah dan lubang tidak masuk hitungan. Pada mode dua titik, luas sama dengan jumlah piksel terpilih dikalikan kuadrat skala.
+Lebar mengikuti sumbu X dan panjang mengikuti sumbu Y pada bidang marker, atau sumbu foto jika memakai metode manual. Kotak putus-putus mencakup seluruh area hijau yang terpilih. Saat memakai ArUco, TilikTunas membentuk homografi dari empat sudut marker dan memproyeksikan tiap rentang piksel hijau ke bidang tersebut. Luas adalah jumlah luas segiempat hasil proyeksi. Celah dan lubang tidak masuk hitungan. Pada mode dua titik, luas sama dengan jumlah piksel terpilih dikalikan kuadrat skala.
 
 Luas dalam cm² merupakan estimasi proyeksi pada bidang acuan. Daun bertumpuk dihitung sekali. Jarak acuan yang berbeda dari tajuk, distorsi lensa, daun di luar bidang, latar hijau dan tajuk terpotong dapat mengubah hasil. Kalibrasi ini belum mencakup koreksi distorsi intrinsik lensa.
 
@@ -466,20 +468,20 @@ Gunakan **Gunakan hasil** lalu **Simpan analisis** untuk foto baru. Untuk hasil 
 ### Validasi pengukuran
 
 1. Pasang penggaris atau marker pada bidang yang sama dengan bagian tanaman yang diukur. Foto tegak lurus. Pertahankan arah sumbu pengukuran di setiap pengulangan. Periksa batas area hijau sebelum menyimpan pengukuran.
-2. Ukur tanaman secara terpisah dengan penggaris pada arah yang sama. Misalnya, bila Flora mengestimasi lebar tajuk 19,8 cm dan penggaris menunjukkan 20 cm, masukkan **20** sebagai lebar aktual. Panjang sisi marker hanya untuk kalibrasi.
+2. Ukur tanaman secara terpisah dengan penggaris pada arah yang sama. Misalnya, bila TilikTunas mengestimasi lebar tajuk 19,8 cm dan penggaris menunjukkan 20 cm, masukkan **20** sebagai lebar aktual. Panjang sisi marker hanya untuk kalibrasi.
 3. Pada hasil tersimpan pilih **Validasi ukuran**. Cara lain adalah membuka **Validasi** dan memilih foto. Setiap foto memuat satu pembanding aktif untuk lebar, panjang atau jarak antartitik penggaris. Jarak memerlukan dua titik yang sudah diukur pada foto. Mengganti ukuran akan mengganti pembanding lama saat menyimpan. Kosongkan nilai aktual untuk menghapus pembanding saja.
-4. Beri ID yang sama untuk individu yang sama, misalnya `Selada-01`. Catat sudut, sumber cahaya dan jarak kamera dalam cm. Keempatnya opsional. ID tanaman adalah label untuk mengelompokkan foto. Waktu yang dicatat adalah waktu pemindaian di Flora, yang dapat berbeda dari waktu pengambilan foto.
+4. Beri ID yang sama untuk individu yang sama, misalnya `Selada-01`. Catat sudut, sumber cahaya dan jarak kamera dalam cm. Keempatnya opsional. ID tanaman adalah label untuk mengelompokkan foto. Waktu yang dicatat adalah waktu pemindaian di TilikTunas, yang dapat berbeda dari waktu pengambilan foto.
 5. Ambil beberapa foto berulang. Pertahankan objek dan arah pengukuran, lalu ubah satu kondisi dalam satu waktu, misalnya jarak kamera. Masukkan ukuran asli pada setiap foto. Gunakan filter tanaman, metode, ukuran dan sudut untuk membandingkan kelompok yang sepadan. Foto dengan area hijau menyentuh tepi diberi peringatan dan tetap dihitung jika ada pembanding.
 
 **Cara membaca laporan**
 
-Selisih bertanda dihitung dari estimasi Flora dikurangi ukuran aktual. Selisih pada contoh di atas adalah −0,2 cm, atau 1% secara absolut. Garis tengah menandai nol. Panjang batang mengikuti selisih absolut terbesar yang sedang ditampilkan.
+Selisih bertanda dihitung dari estimasi TilikTunas dikurangi ukuran aktual. Selisih pada contoh di atas adalah −0,2 cm, atau 1% secara absolut. Garis tengah menandai nol. Panjang batang mengikuti selisih absolut terbesar yang sedang ditampilkan.
 
 | Ukuran | Cara menghitung |
 |---|---|
 | MAE (cm) | Rata-rata nilai absolut selisih. |
 | MAPE (%) | Rata-rata persentase selisih absolut terhadap angka aktual pada setiap foto. |
-| Bias (cm) | Rata-rata selisih bertanda. Nilai positif berarti Flora rata-rata mengestimasi lebih besar. |
+| Bias (cm) | Rata-rata selisih bertanda. Nilai positif berarti TilikTunas rata-rata mengestimasi lebih besar. |
 | RMSE (cm) | Akar kuadrat rata-rata kuadrat selisih. Tersedia di **Bandingkan metode kalibrasi**. |
 
 Statistik memakai satu pasangan per foto yang memiliki pembanding dan sesuai filter, termasuk data versi 0.4.0. Tanpa pasangan, nilai ditampilkan sebagai tanda pisah. Hasil dari menu **Contoh** dan simulasi bawaan dikecualikan. Jangan mengunggah gambar demo sebagai foto pribadi untuk uji lapangan. Ringkasan hanya menggambarkan foto yang dipilih. Akurasi fisik dan ambang kelayakan masih memerlukan pengujian.
@@ -587,7 +589,7 @@ Klien lama yang mengharapkan HTTP 200 saat layanan gagal perlu menangani status 
 
 Jika pengguna memilih menyimpan segmentasi, catatan dapat berisi `segment` dengan resolusi analisis (`width`, `height`), `sensitivity`, `area`, kotak `box`, jumlah piksel per kelompok dalam `colors`, serta `touchesEdge`. Masker dan potongan transparan tidak dimasukkan ke penyimpanan atau JSON. Unduh kedua PNG secara terpisah bila diperlukan. Catatan dan cadangan versi 1 terdahulu tetap dapat dibaca.
 
-Hasil terkalibrasi menyimpan `segment.measurement` opsional. Isinya metode, panjang acuan, titik kalibrasi pada gambar analisis, lebar, panjang dan luas proyeksi. Data penggaris dan nilai pembanding ikut disimpan jika tersedia. Cadangan versi 1 dan catatan tanpa pengukuran tetap didukung. File PDF disajikan melalui `/Marker-Flora.pdf` dan disertakan dalam build HTML.
+Hasil terkalibrasi menyimpan `segment.measurement` opsional. Isinya metode, panjang acuan, titik kalibrasi pada gambar analisis, lebar, panjang dan luas proyeksi. Data penggaris dan nilai pembanding ikut disimpan jika tersedia. Cadangan versi 1 dan catatan tanpa pengukuran tetap didukung. File PDF disajikan melalui `/Marker-TilikTunas.pdf` dan disertakan dalam build HTML.
 
 `measurement.validation` memuat `axis` dan `actualCm`. Informasi lapangan disimpan dalam `measurement.field` dengan atribut opsional `plantId`, `view` (`top` atau `side`), `light` (`natural`, `artificial` atau `mixed`) dan `distanceCm`. ID berisi hingga 40 karakter dan diawali huruf atau angka. Isian lainnya dapat berupa huruf, angka, spasi, titik, garis bawah dan tanda hubung. Gunakan kode tanaman tanpa nama orang. Jarak kamera diterima dari 0,1 sampai 10.000 cm. Mengubah pembanding atau atribut lapangan tidak menghitung ulang segmentasi atau ukuran foto asli.
 
@@ -605,7 +607,7 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 ### Cadangan dan pemulihan
 
 1. Gunakan **Riwayat → Ekspor** untuk mengunduh seluruh hasil yang terbaca, termasuk favorit dan pratinjau, meskipun filter aktif. File JSON berisi `{"version":1,"records":[...]}`. Perlakukan file ini sebagai data pribadi.
-2. Gunakan **Impor** untuk memilih satu file maksimal 12 MiB. Flora menerima format versi 1 dan array mentah dari penyimpanan lama. Tinjau jumlah catatan sebelum mengonfirmasi. Jika ID sama, hasil yang sudah ada dipertahankan, termasuk penanda favorit.
+2. Gunakan **Impor** untuk memilih satu file maksimal 12 MiB. TilikTunas menerima format versi 1 dan array mentah dari penyimpanan lama. Tinjau jumlah catatan sebelum mengonfirmasi. Jika ID sama, hasil yang sudah ada dipertahankan, termasuk penanda favorit.
 3. Entri dengan gambar eksternal, bidang tidak valid atau versi yang tidak didukung membatalkan seluruh impor. Pratinjau pribadi harus berupa JPEG tertanam dengan dimensi hingga 560 × 560 piksel. Batas penyimpanan browser tetap berlaku.
 4. Bila data lokal rusak, buka **Riwayat → Tinjau pemulihan → Unduh data asli**. Pemulihan hanya menulis ulang hasil yang terbaca setelah konfirmasi. Jika tidak ada hasil yang terbaca, pemulihan akan membuat daftar kosong. Simpan salinan asli sebelum melanjutkan.
 5. Jika penyimpanan gagal, gunakan **Unduh JSON** pada hasil yang sedang ditampilkan agar dapat diimpor kembali. Penyimpanan baru membaca ulang data terbaru, termasuk entri dari tab lain. Perubahan pada hasil lama ditolak jika isi penyimpanan sudah berubah.
@@ -614,15 +616,15 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 
 - Riwayat melekat pada browser, profil dan origin. `localhost`, `127.0.0.1`, porta berbeda, dan file HTML dapat memiliki penyimpanan terpisah. Menyalin kode ke Codex tidak memindahkan riwayat. Gunakan file cadangan untuk memindahkan salinan. Menghapus hasil di aplikasi tidak menghapus file cadangan.
 - Analisis warna, pemotongan, dan perhitungan titik dilakukan di browser. Pemuatan pustaka dari CDN dapat menghubungi jsDelivr. Foto pribadi dikirim untuk pengenalan spesies hanya saat pengguna memilih **Identifikasi tanaman**.
-- Server FLORA versi ini memproses foto di memori. Penyedia luar mempunyai ketentuan sendiri. Menghapus hasil dari browser hanya menghapus salinan lokal. Potong tangkapan layar yang memuat informasi pribadi sebelum identifikasi.
+- Server TilikTunas versi ini memproses foto di memori. Penyedia luar mempunyai ketentuan sendiri. Menghapus hasil dari browser hanya menghapus salinan lokal. Potong tangkapan layar yang memuat informasi pribadi sebelum identifikasi.
 - Pertahankan kunci di `.env` atau variabel lingkungan server. Jangan menempelkannya ke prompt Codex, frontend, berkas contoh, URL yang dibagikan, log, atau arsip.
 - Prototipe belum memiliki autentikasi pengguna, kontrol kuota per pengguna, atau perlindungan lengkap untuk server publik. Sebelum deployment bersama, rancang HTTPS, pembatasan akses dan permintaan, pemeriksaan isi gambar, serta kebijakan retensi data.
 
 ## 8. Pengujian dan pemecahan masalah
 
-### Hasil verifikasi 1.0.0 di Windows
+### Hasil verifikasi 1.0.1 di Windows
 
-- `npm test` menjalankan 109 tes Node.js, terdiri dari 9 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 13 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat, 10 tes regresi berat, 4 tes estimasi di hasil pindai dan 6 tes proyeksi. Semuanya lulus dengan Node.js 22.15.0.
+- `npm test` menjalankan 110 tes Node.js, terdiri dari 10 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 13 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat, 10 tes regresi berat, 4 tes estimasi di hasil pindai dan 6 tes proyeksi. Semuanya lulus dengan Node.js 22.15.0.
 - `npm run test:ui` menjalankan [skrip Playwright](../scripts/ui.js) dengan profil terpisah. Pengujian di Chrome dan Edge mencakup server lokal 1.366 px, demo HTML luring 390 px dan pemeriksaan lebar halaman 320 px. Uji kamera memakai lebar 375 px. Ukuran tersebut merupakan emulasi tata letak.
 - Uji model menggunakan contoh dengan hubungan luas dan berat yang diketahui. Tes memeriksa pengelompokan seluruh tanggal milik satu tanaman, pembanding, model lemah, pemilihan foto baru, batas luas, navigasi keyboard dan ekspor JSON. Tes ini tidak mengukur akurasi di lapangan.
 - Uji berat dengan data sintetis mencakup dua tanaman bernama sama, penggantian tanggal dan pasangan foto, filter, panen akhir, penyuntingan, ekspor CSV, pemulihan cadangan, pelepasan foto dan pemisahan data simulasi.
@@ -638,10 +640,12 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 Tanpa opsi lain, pengujian UI mencari Chrome, Edge lalu Chromium yang sudah tersedia. Untuk memilih Edge secara khusus di PowerShell, jalankan perintah berikut.
 
 ```powershell
-$env:FLORA_BROWSER = 'msedge'
+$env:TILIKTUNAS_BROWSER = 'msedge'
 npm run test:ui
-Remove-Item Env:FLORA_BROWSER
+Remove-Item Env:TILIKTUNAS_BROWSER
 ```
+
+Jika `TILIKTUNAS_BROWSER` belum diatur, skrip tetap mengenali variabel lama `FLORA_BROWSER`.
 
 ### Bukti yang tersedia saat migrasi 0.1.0 (arsip)
 
@@ -689,7 +693,7 @@ surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3
 
 ## 9. Prioritas menuju versi 1.0
 
-Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.0.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.0.1** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
 
 | Urutan | Pekerjaan | Status |
 |---|---|---|
@@ -802,7 +806,7 @@ berat_segar_g = β0 + β1 × H + β2 × D + β3 × A + β4 × N
 
 [Dataset Wageningen University & Research](https://research.wur.nl/en/datasets/3rd-autonomous-greenhouse-challenge-online-challenge-lettuce-imag/) dari *3rd Autonomous Greenhouse Challenge* mendeskripsikan 388 citra RGB, 388 citra kedalaman, dan data acuan dalam JSON. [DOI dataset](https://doi.org/10.4121/15023088) dapat dipakai untuk menemukan rilisnya. Inventarisasi label, satuan, lisensi, pasangan ID dan kondisi kamera sebelum menggabungkannya dengan data lokal.
 
-Sebagai pembanding, [studi pada empat kultivar selada di Scientific Reports](https://www.nature.com/articles/s41598-026-74684-0) melaporkan RMSE berat segar 30,65 g dengan R² 0,935 dan RMSE diameter 2,17 cm dengan R² 0,892 pada konfigurasi terbaiknya. Studi tersebut juga mencatat akurasi klasifikasi kultivar 96,55–98,28%. **FLORA AI belum memiliki hasil evaluasi independen di lapangan.** Klasifikasi kultivar selada dan pengenalan spesies umum adalah tugas yang berbeda.
+Sebagai pembanding, [studi pada empat kultivar selada di Scientific Reports](https://www.nature.com/articles/s41598-026-74684-0) melaporkan RMSE berat segar 30,65 g dengan R² 0,935 dan RMSE diameter 2,17 cm dengan R² 0,892 pada konfigurasi terbaiknya. Studi tersebut juga mencatat akurasi klasifikasi kultivar 96,55–98,28%. **TilikTunas belum memiliki hasil evaluasi independen di lapangan.** Klasifikasi kultivar selada dan pengenalan spesies umum adalah tugas yang berbeda.
 
 Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
@@ -817,7 +821,7 @@ Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
 ## 12. Pengembangan arsitektur dan data
 
-Pilihan di bawah berasal dari rencana produk. Implementasi 1.0.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+Pilihan di bawah berasal dari rencana produk. Implementasi 1.0.1 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
 
 | Lapisan | Arah pengembangan | Kapan dievaluasi |
 |---|---|---|
@@ -882,7 +886,7 @@ Font DM Sans dan ikon Lucide mempunyai teks lisensi tersendiri di [LICENSE-font.
 
 ### Sumber metode pada versi 1.0
 
-Lihat [daftar sumber riset dan kaitannya dengan kode Flora](../README.md#sumber-riset-dan-metode).
+Lihat [daftar sumber riset dan kaitannya dengan kode TilikTunas](../README.md#sumber-riset-dan-metode).
 
 **Langkah berikutnya**
 
