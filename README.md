@@ -1,12 +1,14 @@
 # FLORA AI
 
-**Pemindai tanaman berbasis web · Prototipe 0.8.0 · 28 Desember 2026**
+**Pemindai tanaman berbasis web · Prototipe 0.9.0 · 28 Desember 2026**
 
 FLORA AI membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
 
 **Mulai di Windows** dengan [Jalankan-Flora.cmd](Jalankan-Flora.cmd) dan buka [Flora lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `Flora-AI.html` setelah [membuat demo](#membuat-demo-satu-file).
 
-**Baru di 0.8.0** — Pilih **Catat berat** di profil tanaman untuk menyimpan berat segar dan panen akhir. Buka [Dataset berat](http://127.0.0.1:3000/#dataset) untuk meninjau pasangan foto dan berat serta mengunduh CSV. Coba [simulasi](http://127.0.0.1:3000/#dataset/demo) atau baca [panduan berat dan panen](#berat-dan-panen).
+**Baru di 0.9.0** — [Estimasi berat](http://127.0.0.1:3000/#model) melatih model regresi linear dari hasil timbang dan luas foto atas di browser. Coba [simulasi selada](http://127.0.0.1:3000/#model/demo) atau baca [panduan pelatihan dan evaluasi](#estimasi-berat).
+
+**Berat dan panen** — Pilih **Catat berat** di profil tanaman untuk menyimpan berat segar dan panen akhir. Buka [Dataset berat](http://127.0.0.1:3000/#dataset) untuk meninjau pasangan foto dan berat serta mengunduh CSV. Coba [simulasi](http://127.0.0.1:3000/#dataset/demo) atau baca [panduan berat dan panen](#berat-dan-panen).
 
 **Timelapse dan perbandingan** — Buka [Kebun](http://127.0.0.1:3000/#garden), pilih tanaman dengan beberapa foto, lalu tekan **Timelapse** atau **Bandingkan foto**. Di bawah grafik pertumbuhan, buka ringkasan laju untuk melihat apakah pertumbuhan terukur melambat. [Panduan timelapse dan perbandingan](#timelapse-dan-perbandingan) menjelaskan cara membaca hasil dan mengunduh video lokal.
 
@@ -16,7 +18,7 @@ FLORA AI membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kan
 
 **Mengukur dari foto** — Coba **Simulasi pengukuran** dari halaman Pemindai. Untuk foto sendiri, pilih **Ukur tanaman**. Gunakan [marker Flora siap cetak](output/pdf/Marker-Flora.pdf) atau tandai dua titik pada penggaris di foto. Flora mengestimasi lebar, panjang dan luas proyeksi area hijau. [Cara mengukur](#pengukuran-dalam-sentimeter) menjelaskan kalibrasi, penyimpanan dan keterbatasan. Seluruh proses ini berjalan di browser tanpa kunci API.
 
-Kamera fisik dan layanan identifikasi dengan kunci asli masih perlu diuji. Akurasi pengukuran fisik belum divalidasi di lapangan. Model prediksi dan IoT masih dalam [rencana pengembangan](#10-roadmap-12-fase).
+Kamera fisik dan layanan identifikasi dengan kunci asli masih perlu diuji. Akurasi pengukuran fisik belum divalidasi di lapangan. Model berat masih bersifat eksperimental. Prediksi pertumbuhan dan IoT masih dalam [rencana pengembangan](#10-roadmap-12-fase).
 
 ## Isi dokumen
 
@@ -74,7 +76,7 @@ Paket berisi sumber aplikasi, aset, pengujian, contoh konfigurasi, serta dokumen
 
 ### Server lokal untuk pengembangan
 
-Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 0.8.0.
+Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 0.9.0.
 
 Di terminal dalam folder `flora`, jalankan perintah berikut.
 
@@ -150,6 +152,7 @@ Build menanam PDF marker sehingga bisa diunduh saat luring. Saat dependensi ters
 9. Buka **Validasi → Lihat contoh laporan** bila belum ada foto pribadi yang terukur. Enam pengukuran simulasi menghasilkan MAE 0,57 cm setelah pembulatan. Pilih satu metode dan periksa perubahan jumlah foto, lalu tutup contoh.
 10. Masuk ke **Kebun**. Saat belum ada tanaman, buka **Lihat contoh kebun**. Pilih luas proyeksi dan pindahkan penanda di grafik. Tutup contoh dan periksa bahwa Kebun serta Riwayat tetap seperti semula.
 11. Pada contoh kebun, pilih **Timelapse**. Putar, jeda dan pilih foto dengan tombol panah. Coba **Bandingkan → Geser batas**. Kembali ke grafik, pilih lebar dan buka keterangan laju. Enam pengamatan ini adalah simulasi.
+12. Di **Kebun → Dataset berat → Estimasi berat**, pilih **Coba simulasi**. Bandingkan prediksi regresi dengan rata-rata di grafik. Masukkan 180 cm² lalu coba 250 cm² untuk memeriksa batas rentang simulasi.
 
 ### Peta antarmuka
 
@@ -166,6 +169,8 @@ Build menanam PDF marker sehingga bisa diunduh saat luring. Saat dependensi ters
 | Riwayat · `#history` | Pencarian nama atau famili, filter sumber, cadangan JSON dan pemulihan catatan. Entri terbaru muncul lebih dahulu. |
 | Tersimpan · `#saved` | Tampilan tersaring dari riwayat yang sama. Belum ada akun atau sinkronisasi. |
 | Kebun · `#garden` | Profil individual, tanggal tanam, jadwal perawatan, galeri foto dan grafik ukuran. |
+| Dataset berat · `#dataset` | Periksa pasangan foto dan berat, saring penimbangan dan ekspor CSV. |
+| Estimasi berat · `#model` | Latih regresi per spesies dan bagian, tinjau galat, perkirakan berat dan ekspor model. |
 | Validasi · `#validation` | Isi pengukuran pembanding dan kondisi foto. Saring hasil menurut ID, metode, ukuran atau sudut. Tinjau ringkasan dan unduh CSV. |
 | Panduan | Cara mengambil foto, arti visualisasi, alur pengiriman gambar, dan penyimpanan data. |
 
@@ -207,7 +212,7 @@ Ambang 25% merupakan aturan awal produk. Keandalannya pada tanaman asli belum di
 4. Setiap tanaman memiliki paling banyak satu catatan per hari. Gunakan **Panen akhir** hanya untuk panen terakhir. Umur pada profil berhenti pada hari panen, pengingat perawatan berhenti dan penimbangan setelah tanggal itu ditolak. Catatan hari sebelumnya masih dapat ditambahkan. Menghapus atau membatalkan tanda panen akhir mengaktifkan kembali jadwal yang telah diatur.
 5. Buka [Dataset berat](http://127.0.0.1:3000/#dataset) dari Kebun. Saring spesies, bagian tanaman, tahap dan status. Jumlah tanaman unik dan grafik hanya memakai baris siap ekspor. Total berat panen menjumlahkan semua panen akhir yang sesuai filter, termasuk yang belum memiliki foto. Ganti sumbu mendatar untuk membandingkan berat dengan luas, lebar, tinggi atau umur. Arahkan penunjuk, pilih titik atau gunakan Tab untuk membaca nilainya.
 
-[Contoh simulasi](http://127.0.0.1:3000/#dataset/demo) memuat 10 contoh, termasuk dua yang belum siap. Contoh tidak disimpan atau disertakan dalam ekspor. Grafik menunjukkan hasil pengamatan. Versi ini belum melatih model atau memprediksi berat.
+[Contoh simulasi](http://127.0.0.1:3000/#dataset/demo) memuat 10 contoh, termasuk dua yang belum siap. Contoh tidak disimpan atau disertakan dalam ekspor. Grafik menunjukkan hasil pengamatan. Gunakan **Estimasi berat** untuk mencoba model pada data contoh yang sama.
 
 #### CSV berat segar
 
@@ -227,6 +232,49 @@ Berkas `flora-dataset-berat-YYYY-MM-DD.csv` memakai UTF-8 dengan BOM, pemisah ko
 | `part`, `harvest`, `weight_g` | Tajuk tanpa akar (`shoot`), tanaman beserta akar (`whole`) atau bagian lain (`other`), penanda panen akhir (1 atau 0), dan berat segar aktual dalam gram |
 
 Untuk eksperimen, pilih satu bagian tanaman dengan prosedur timbang yang konsisten. Gunakan `weight_g` sebagai target, pisahkan data latih dan uji menurut `plant_id` dan keluarkan ID dari masukan model. Jangan menyalin berat panen ke foto hari sebelumnya. Periksa kualitas foto dan timbangan di lapangan sebelum menilai akurasi. Status siap ekspor hanya menunjukkan bahwa pasangan lolos pemeriksaan aplikasi.
+
+### Estimasi berat
+
+Buka **Kebun → Dataset berat → Estimasi berat**. [Simulasi selada](http://127.0.0.1:3000/#model/demo) memakai delapan contoh siap ekspor dari laporan simulasi. Angka contoh terpisah dari Kebun pengguna. Simulasi tidak menulis ke penyimpanan atau menyediakan unduhan model.
+
+#### Melatih model lokal
+
+1. Siapkan sedikitnya **lima tanaman berbeda** untuk satu spesies dan satu bagian timbang. Ambang ini dipilih untuk percobaan awal aplikasi dan tidak menjamin kecukupan data penelitian. Pakai satu profil untuk satu tanaman sepanjang pengamatan. Pastikan ejaan spesies konsisten, termasuk huruf besar dan kecil.
+2. Ikuti [panduan penimbangan](#berat-dan-panen). Model memakai semua pasangan siap ekspor dalam Kebun yang sesuai dengan pilihan di halaman estimasi. Filter pada laporan dataset tidak dibawa ke pelatihan. Catatan tanpa spesies atau dengan bagian **Bagian lain** dilewati. Pisahkan tajuk tanpa akar dari tanaman beserta akar.
+3. Pilih spesies dan bagian, lalu tekan **Latih model**. Browser menghitung regresi linear kuadrat terkecil langsung dari data lokal. Fitur tunggalnya luas proyeksi foto atas dalam cm². Targetnya berat segar dalam gram. ID, nama, umur, tanggal, status panen, tinggi dan nilai acuan validasi tidak dipakai sebagai masukan regresi.
+4. Periksa hasil uji silang. Gunakan **Coba estimasi** jika model memenuhi syarat. Pilih foto atas terkalibrasi dari tanaman baru dengan spesies yang sama atau masukkan luas secara manual. Pemilih foto mengecualikan tanaman yang masuk pelatihan, tanggal yang sudah ditimbang, foto tanpa kalibrasi dan tanaman yang menyentuh tepi foto. Saat mengetik luas sendiri, periksa spesies, bagian dan sumber pengukuran secara mandiri.
+5. Hasil prediksi tidak mengisi catatan timbangan. Model hanya aktif selama halaman ini dibuka dan perlu dilatih kembali setelah berpindah halaman, mengganti pilihan atau memperbarui Kebun. Gunakan **Unduh model JSON** untuk menyimpan parameter hasil latihan. Pelatihan dan estimasi juga tersedia di HTML luring.
+
+#### Membaca hasil uji silang
+
+Setiap putaran mengeluarkan satu ID tanaman beserta **seluruh tanggal pengamatannya**. Flora menghitung regresi dan rata-rata berat dari data yang tersisa, lalu membandingkan keduanya dengan angka timbangan tanaman yang dikeluarkan. Setiap penimbangan diuji sekali. Metrik dihitung dari seluruh prediksi uji sehingga tanaman dengan lebih banyak penimbangan menyumbang lebih banyak baris. Nilai uji tidak dipotong ke rentang latih.
+
+| Ukuran | Makna |
+|---|---|
+| MAE regresi (g) | Rata-rata selisih mutlak prediksi dan timbangan |
+| MAE acuan (g) | Galat jika setiap tebakan memakai rata-rata berat data latih putaran tersebut |
+| RMSE (g) | Akar rata-rata kuadrat selisih. Nilainya lebih peka terhadap selisih besar |
+| R² | Satu dikurangi rasio jumlah kuadrat selisih terhadap jumlah kuadrat deviasi berat aktual dari rata-rata keseluruhan. Dapat bernilai negatif dan kosong saat semua berat sama |
+
+Pada grafik, sumbu mendatar menunjukkan berat aktual dan sumbu tegak menunjukkan perkiraan. Garis putus-putus berarti keduanya sama. Pilih **Regresi linear** atau **Rata-rata** untuk membandingkan metode. Klik titik atau pindahkan fokus dengan Tab. Grafik menampilkan hingga 200 titik, sedangkan rincian tabel dan metrik mencakup seluruh baris.
+
+Estimasi memakai garis yang dihitung ulang dari semua pasangan terpilih. Flora menahan estimasi dan ekspor jika data terlalu sedikit, luas tidak cukup bervariasi untuk setiap putaran, kemiringan garis tidak positif, atau MAE regresi tidak lebih kecil daripada MAE acuan. Flora juga menolak luas di luar rentang latih dan perkiraan yang tidak positif.
+
+**Batas evaluasi** — Uji silang ini dipakai untuk menyaring model awal. MAE bukan selang kepercayaan tiap tanaman. Verifikasi hasil dengan timbangan pada tanaman dan periode tanam baru yang belum dipakai dalam percobaan. Prototipe belum mengendalikan perbedaan kultivar, lingkungan, kamera, kalibrasi atau metode panen. Belum ada akurasi lapangan yang dapat diklaim.
+
+#### Model JSON versi 1
+
+Berkas `flora-model-berat-YYYY-MM-DD.json` berformat `flora-linear-weight`. Bagian `model` menyimpan spesies, bagian, batas luas, intersep dan kemiringan garis. Fitur `area_cm2` dan target `weight_g` memakai satuan asli dengan `preprocessing` bernilai `identity`. Berkas mencantumkan jumlah tanaman dan penimbangan, metode evaluasi `leave-one-plant-out`, metrik model serta pembanding. Berkas tidak memuat foto, ID individu, lokasi, catatan atau daftar hasil timbang. Periksa isian spesies sebelum membagikan berkas.
+
+Untuk menggunakan hasil ekspor di JavaScript, muat [model-core.js](public/model-core.js) terlebih dahulu. Contoh berikut mengasumsikan `json` berisi teks dari ekspor Flora. Halaman aplikasi belum menyediakan impor model.
+
+```js
+const report = JSON.parse(json);
+if (report.format === 'flora-linear-weight' && report.version === 1) {
+  const grams = FloraModel.predict(report, 180);
+  console.log(grams === null ? 'Periksa rentang luas' : grams);
+}
+```
 
 ### Contoh bawaan
 
@@ -268,7 +316,7 @@ flowchart TD
 
 | Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
 |---|---|
-| [package.json](package.json) | `flora-ai` versi 0.8.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [package.json](package.json) | `flora-ai` versi 0.9.0. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
 | [server.js](server.js) | Membaca konfigurasi, menyediakan aset dan API, memanggil Pl@ntNet melalui `identify()` dan mencari ID GBIF. Mengekspor `server` agar tes bisa memilih porta sementara. |
 | [build.js](build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
 | [Jalankan-Flora.cmd](Jalankan-Flora.cmd) | Peluncur Windows untuk instalasi dependensi dan server. |
@@ -289,6 +337,9 @@ flowchart TD
 | [public/cloud.js](public/cloud.js) | `pixels` mengambil sampel warna. `mountCloud` menangani Canvas, pemuatan Three.js, rotasi, perubahan ukuran dan pembersihan sumber daya. |
 | [public/validation-core.js](public/validation-core.js) dan [public/validation.js](public/validation.js) | Seleksi data, ringkasan selisih, laporan per metode, formulir dan ekspor CSV. |
 | [public/garden.js](public/garden.js) dan [public/garden.css](public/garden.css) | Profil, daftar tanaman, galeri, formulir perawatan, contoh kebun dan transfer data. |
+| [public/model-core.js](public/model-core.js) dan [public/model-data.js](public/model-data.js) | Regresi, uji silang per tanaman, seleksi foto baru, inferensi dan ekspor parameter. |
+| [public/model-view.js](public/model-view.js) dan [public/model.css](public/model.css) | Halaman pelatihan, grafik, rincian uji, masukan luas dan simulasi. |
+| [test/model.test.js](test/model.test.js), [test/model-data.test.js](test/model-data.test.js) dan [scripts/model.js](scripts/model.js) | Uji perhitungan, pemisahan tanaman, batas model, tampilan dan ekspor. |
 | [public/weights.js](public/weights.js) dan [public/weights.css](public/weights.css) | Pencatatan berat, panen akhir, pemilihan pasangan foto dan tampilan laporan. |
 | [public/dataset-core.js](public/dataset-core.js) dan [public/dataset-view.js](public/dataset-view.js) | Pemeriksaan foto, pembentukan fitur, filter, grafik berat, simulasi dan ekspor CSV. |
 | [test/dataset.test.js](test/dataset.test.js) dan [scripts/weights.js](scripts/weights.js) | Uji pasangan penimbangan, CSV, penyaringan dan pemulihan data. |
@@ -548,10 +599,11 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 
 ## 8. Pengujian dan pemecahan masalah
 
-### Hasil verifikasi 0.8.0 di Windows
+### Hasil verifikasi 0.9.0 di Windows
 
-- `npm test` menjalankan 86 tes Node.js, terdiri dari 9 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 10 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto serta 5 tes dataset berat. Semuanya lulus dengan Node.js 22.15.0.
+- `npm test` menjalankan 96 tes Node.js, terdiri dari 9 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 10 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat dan 10 tes estimasi berat. Semuanya lulus dengan Node.js 22.15.0.
 - `npm run test:ui` menjalankan [skrip Playwright](scripts/ui.js) dengan profil terpisah. Pengujian di Chrome dan Edge mencakup server lokal 1.366 px, demo HTML luring 390 px dan pemeriksaan lebar halaman 320 px. Uji kamera memakai lebar 375 px. Ukuran tersebut merupakan emulasi tata letak.
+- Uji model menggunakan contoh dengan hubungan luas dan berat yang diketahui. Tes memeriksa pengelompokan seluruh tanggal milik satu tanaman, pembanding, model lemah, pemilihan foto baru, batas luas, navigasi keyboard dan ekspor JSON. Tes ini tidak mengukur akurasi di lapangan.
 - Uji berat dengan data sintetis mencakup dua tanaman bernama sama, penggantian tanggal dan pasangan foto, filter, panen akhir, penyuntingan, ekspor CSV, pemulihan cadangan, pelepasan foto dan pemisahan data simulasi.
 - Tes timelapse mencakup foto dengan tanggal sama, pemindaian yang terlambat ditambahkan, foto hilang, pemisahan sudut, putar dan jeda, navigasi keyboard serta pembatalan dan pengunduhan WebM pada browser yang mendukung. Dimensi video diverifikasi setelah dekode.
 - Uji Kebun mencakup dua tanaman sejenis, pengingat, catatan perawatan, pemindaian dari profil, tautan foto, grafik lintas tanggal, perubahan dari tab lain, ekspor dan impor data.
@@ -616,7 +668,7 @@ surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3
 
 ## 9. Prioritas menuju versi 1.0
 
-Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 0.8.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 0.9.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
 
 | Urutan | Pekerjaan | Status |
 |---|---|---|
@@ -646,7 +698,7 @@ Estimasi merupakan perkiraan awal pengerjaan prototipe oleh satu pengembang deng
 | 06 | Pengelolaan tanaman | 3.0 | 4/10 | 2–4 | Profil, foto, perawatan dan jadwal lokal tersedia sejak 0.6.0 |
 | 07 | Pemantauan pertumbuhan | 3.0 | 5/10 | 3–5 | Grafik sejak 0.6.0. Timelapse, perbandingan foto dan penanda perlambatan sejak 0.7.0. Uji lapangan masih diperlukan |
 | 08 | Persiapan dataset | 4.0 | 7/10 | 3–7 | Pencatatan berat, pemeriksaan pasangan foto dan CSV sejak 0.8.0. Pengumpulan dan evaluasi data lapangan masih diperlukan |
-| 09 | Estimasi berat | 4.0 | 9/10 | 7–14 | Rencana |
+| 09 | Estimasi berat | 4.0 | 9/10 | 7–14 | Regresi luas, uji silang dan ekspor JSON sejak 0.9.0. Evaluasi lapangan dan pembandingan model lanjutan masih terbuka |
 | 10 | Prediksi pertumbuhan dan panen | 4.0 | 8/10 | 5–10 | Rencana |
 | 11 | Analisis kesehatan visual | 5.0 | 9/10 | 10–20 | Rencana |
 | 12 | Smart garden dan IoT | 6.0 | 9/10 | 14–30 | Rencana |
@@ -729,7 +781,7 @@ berat_segar_g = β0 + β1 × H + β2 × D + β3 × A + β4 × N
 
 [Dataset Wageningen University & Research](https://research.wur.nl/en/datasets/3rd-autonomous-greenhouse-challenge-online-challenge-lettuce-imag/) dari *3rd Autonomous Greenhouse Challenge* mendeskripsikan 388 citra RGB, 388 citra kedalaman, dan data acuan dalam JSON. [DOI dataset](https://doi.org/10.4121/15023088) dapat dipakai untuk menemukan rilisnya. Inventarisasi label, satuan, lisensi, pasangan ID dan kondisi kamera sebelum menggabungkannya dengan data lokal.
 
-Sebagai pembanding, [studi pada empat kultivar selada di Scientific Reports](https://www.nature.com/articles/s41598-026-74684-0) melaporkan RMSE berat segar 30,65 g dengan R² 0,935 dan RMSE diameter 2,17 cm dengan R² 0,892 pada konfigurasi terbaiknya. Studi tersebut juga mencatat akurasi klasifikasi kultivar 96,55–98,28%. **FLORA AI belum memiliki angka performa model sendiri.** Klasifikasi kultivar selada dan pengenalan spesies umum adalah tugas yang berbeda.
+Sebagai pembanding, [studi pada empat kultivar selada di Scientific Reports](https://www.nature.com/articles/s41598-026-74684-0) melaporkan RMSE berat segar 30,65 g dengan R² 0,935 dan RMSE diameter 2,17 cm dengan R² 0,892 pada konfigurasi terbaiknya. Studi tersebut juga mencatat akurasi klasifikasi kultivar 96,55–98,28%. **FLORA AI belum memiliki hasil evaluasi independen di lapangan.** Klasifikasi kultivar selada dan pengenalan spesies umum adalah tugas yang berbeda.
 
 Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
@@ -744,7 +796,7 @@ Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
 ## 12. Pengembangan arsitektur dan data
 
-Pilihan di bawah berasal dari rencana produk. Implementasi 0.8.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+Pilihan di bawah berasal dari rencana produk. Implementasi 0.9.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
 
 | Lapisan | Arah pengembangan | Kapan dievaluasi |
 |---|---|---|

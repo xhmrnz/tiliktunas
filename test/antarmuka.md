@@ -57,3 +57,12 @@ Gunakan browser dengan ukuran desktop dan HP.
 39. Saring bagian, spesies, tahap dan status. Bandingkan grafik, total berat panen dan jumlah baris CSV. Pastikan foto menyentuh tepi, tanpa kalibrasi, hilang atau tanpa pasangan tidak masuk CSV. Periksa bahwa tinggi kosong tanpa foto samping dan tidak ada foto, lokasi atau catatan pribadi dalam CSV.
 40. Ekspor kedua cadangan. Pulihkan Kebun dahulu dalam profil browser kosong. Status foto hilang harus berubah sesudah Riwayat diimpor. Ubah sudut foto yang dipakai dan batalkan konfirmasi, lalu ulangi dan setujui. Pastikan angka timbangan tidak hilang dan ekspor mengikuti status terbaru.
 41. Ulangi alur pada layar sempit dan HTML luring. Periksa bahwa formulir dapat digulir dan tombol simpan dapat dijangkau. Gunakan timbangan fisik dan bandingkan beberapa nilai asli dengan ekspor sebelum memulai pengumpulan data lapangan.
+
+### Estimasi berat
+
+42. Buka Estimasi berat dari Dataset berat. Coba simulasi tanpa tanaman pribadi. Pilih titik dengan Tab dan bandingkan regresi dengan rata-rata. Periksa kelengkapan delapan baris tabel dan pastikan simulasi tidak memiliki ekspor model.
+43. Siapkan sekurangnya lima tanaman berbeda dengan spesies dan bagian yang sama. Ulangi dengan empat tanaman dan banyak tanggal. Pastikan tombol pelatihan hanya aktif saat minimal lima individu memenuhi syarat.
+44. Latih model, ubah spesies dan bagian, lalu periksa bahwa metrik dan prediksi lama hilang. Uji data dengan luas konstan, berat konstan dan tren menurun. Model yang belum layak tidak boleh menyediakan perkiraan atau ekspor.
+45. Pilih foto atas tanaman baru dan bandingkan hasil dengan rumus. Coba angka desimal koma, nilai nol, huruf, kedua batas luas dan nilai di luar rentang. Periksa bahwa perubahan luas membatalkan pilihan foto dan menghapus perkiraan sebelumnya.
+46. Unduh JSON dan periksa koefisien, satuan, batas luas, metrik dan spesies. Pastikan tidak ada ID tanaman, foto, lokasi atau catatan. Tutup dan buka kembali halaman. Kebun dan Riwayat tidak berubah akibat pelatihan.
+47. Ulangi di HTML luring serta layar kecil. Untuk uji lapangan, sisihkan tanaman baru, catat prediksinya dahulu lalu bandingkan dengan timbangan asli pada hari yang sama.

@@ -26,7 +26,8 @@ globalThis.FloraDatasetView=(()=>{
   root.innerHTML='<div class="gardenBar">'+button('datasetBack','Kebun saya','ArrowRight')+
    (demo?button('exitDatasetDemo','Tutup contoh','X'):button('datasetDemo','Lihat contoh','Eye'))+'</div>'+
    '<div class="dsHeader"><div><h1>Dataset berat</h1><p>Pasangan berat segar dan ukuran tanaman pada hari yang sama.</p></div>'+
-   (demo?'':button('datasetCsv','Unduh CSV','Upload','primary'))+'</div>'+
+   '<div class="dsActions">'+button('datasetModel','Estimasi berat','Sprout')+
+   (demo?'':button('datasetCsv','Unduh CSV','Upload','primary'))+'</div></div>'+
    (demo?'<p class="gardenDemoFlag">Contoh simulasi · Semua angka di sini hanya untuk mencoba laporan. Data ini tidak disimpan atau diekspor.</p>':'')+
    (empty?'<div class="dsEmpty"><div>'+icons.Sprout+'<h2>Mulai dari hasil timbangan</h2>'+
     '<p>Di profil tanaman, pilih <b>Catat berat</b>. Masukkan berat segar dalam gram dan pilih foto terukur dari atas pada tanggal yang sama.</p>'+
@@ -44,6 +45,7 @@ globalThis.FloraDatasetView=(()=>{
     '<p class="dsFoot">'+(demo?'Simulasi ini terpisah dari semua data tanaman pribadi.':
      'Pilih catatan untuk mengubah pasangan foto. CSV hanya berisi baris siap ekspor sesuai filter, termasuk ID, spesies, media tanam dan tanggal. Foto, nama tanaman, lokasi dan catatan pribadi tidak disertakan.')+'</p>');
   on('datasetBack',()=>go());
+  on('datasetModel',()=>location.hash=demo?'#model/demo':'#model');
   if(demo)on('exitDatasetDemo',()=>location.hash='#dataset');
   else on('datasetDemo',()=>location.hash='#dataset/demo');
   const download=$('#datasetCsv');
@@ -122,7 +124,9 @@ globalThis.FloraDatasetView=(()=>{
     btn.setAttribute('aria-current','true');
     $('#dsReading').textContent=btn.title;
    }
-   area.onfocusin=area.onclick=area.onpointerover=e=>pick(e.target);
+   const dotsLayer=area.querySelector('.dsDots');
+   dotsLayer.addEventListener('focusin',e=>pick(e.target));
+   dotsLayer.onclick=dotsLayer.onpointerover=e=>pick(e.target);
    pick(area.querySelector('[data-point]'));
   }
   feature.onchange=plot;
@@ -143,5 +147,5 @@ globalThis.FloraDatasetView=(()=>{
   };
   draw();
  }
- return Object.freeze({render});
+ return Object.freeze({render,example});
 })();

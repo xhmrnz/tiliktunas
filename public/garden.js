@@ -355,6 +355,8 @@ function createGarden(library){
   detail.replaceChildren();
   $('#datasetView').hidden=true;
   $('#datasetView').replaceChildren();
+  $('#modelView').hidden=true;
+  $('#modelView').replaceChildren();
   list.hidden=!!saved.issue;
   notice.hidden=!saved.issue&&!historyState.issue;
   notice.className='warning';
@@ -369,6 +371,11 @@ function createGarden(library){
    return;
   }
   if(historyState.issue)notice.innerHTML='Sebagian foto mungkin tidak muncul. <a href="#history">Periksa Riwayat</a>';
+  if(location.hash==='#model'||location.hash==='#model/demo'){
+   list.hidden=add.hidden=$('.heading').hidden=true;
+   const demo=location.hash==='#model/demo';
+   return FloraModelView.render($('#modelView'),demo?null:{data,scans},date);
+  }
   if(location.hash==='#dataset'||location.hash==='#dataset/demo'){
    list.hidden=add.hidden=$('.heading').hidden=true;
    return weighing.report(location.hash==='#dataset/demo');

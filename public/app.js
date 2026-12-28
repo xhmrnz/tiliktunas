@@ -75,6 +75,7 @@ on('guide',()=>modal('<h2>Panduan pemindai</h2>'+
  '<h3>6. Kebun digital</h3><p>Tambah tanaman di Kebun, lalu tautkan foto dari Riwayat dengan tanggal pengamatan. Gunakan foto atas untuk lebar, panjang dan luas. Untuk tinggi, pilih foto samping dan tandai jarak pangkal ke pucuk. Jadwal penyiraman dan pemupukan akan ditampilkan di Kebun sesuai interval yang kamu isi.</p>'+
  '<h3>7. Perubahan dari foto</h3><p>Di profil tanaman, buka Timelapse untuk memutar dua foto atau lebih, atau pilih Bandingkan foto untuk meninjau dua tanggal dengan sudut yang sama. Pertahankan posisi kamera dan arah acuan. Grafik memberi tanda jika laju pertumbuhan terukur melambat. Periksa kembali foto dan kalibrasi sebelum mengambil kesimpulan.</p>'+
  '<h3>8. Berat dan panen</h3><p>Di profil tanaman, pilih Catat berat. Masukkan hasil timbangan dalam gram dan pilih foto atas dari tanggal yang sama. Gunakan Panen akhir setelah panen terakhir untuk menghentikan pengingat. Tinjau data atau ekspor CSV lewat Kebun → Dataset berat.</p>'+
+ '<h3>9. Estimasi berat</h3><p>Buka Kebun → Dataset berat → Estimasi berat. Pilih satu spesies dan bagian tanaman yang sama dari sedikitnya lima tanaman berbeda. Pilih Latih model untuk menguji regresi linear. Gunakan luas foto atas yang terkalibrasi dalam rentang latih. Estimasi bersifat percobaan dan tidak masuk ke catatan timbangan.</p>'+
  '<h3>Riwayat pribadi</h3><p>Hasil dan pratinjau kecil disimpan di browser ini. Buka Riwayat untuk mencari hasil, mengekspor cadangan atau mengimpor kembali file JSON. Simpan cadangan di tempat pribadi.</p>'+
  '<a href="https://my.plantnet.org/" rel="noopener" target="_blank">Pl@ntNet · layanan identifikasi</a>'));
 
@@ -443,7 +444,7 @@ function route(){
  dialog.close();
  enlarge(false);
  const saved=location.hash==='#saved',validate=location.hash==='#validation';
- const isGarden=['#garden','#dataset','#dataset/demo'].includes(location.hash)||location.hash.startsWith('#garden/');
+ const isGarden=['#garden','#dataset','#dataset/demo','#model','#model/demo'].includes(location.hash)||location.hash.startsWith('#garden/');
  const scan=!saved&&!validate&&!isGarden&&location.hash!=='#history';
  document.querySelectorAll('nav a').forEach(a=>{
   const active=a.hash===(scan?'#scan':isGarden?'#garden':location.hash);
