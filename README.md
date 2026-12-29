@@ -18,9 +18,9 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Download the source code as a ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.2.0"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.2.1"></a>
   <a href="#getting-started"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 or later"></a>
-  <a href="#testing-and-documentation"><img src="docs/images/badges/tests.svg" alt="114 Node.js tests passed"></a>
+  <a href="#testing-and-documentation"><img src="docs/images/badges/tests.svg" alt="115 Node.js tests passed"></a>
 </p>
 
 <p align="center">
@@ -85,7 +85,7 @@ Flora AI is now TilikTunas. The app still reads your existing history, garden re
 
 ### Identify a plant
 
-On the [website](https://xhmrnz.me/tiliktunas/), select **Identify plant**, point the camera at one leaf or flower, and take the photo. The app sends it to Pl@ntNet and shows up to three likely species. To identify a photo you already have, upload it and select **Identify plant**.
+On the [website](https://xhmrnz.me/tiliktunas/), select **Identify plant**, point the camera at one leaf or flower, and take the photo. The app sends it to Pl@ntNet and shows up to three likely species. If the best score is below 5%, the app reports that it found no match instead of naming a plant. Your photo stays in place so you can crop it or try again. To identify a photo you already have, upload it and select **Identify plant**.
 
 To use identification on your own server:
 
@@ -197,7 +197,7 @@ npm test
 npm run test:ui
 ```
 
-Version 1.2.0 passed 114 Node.js tests and interface tests in Chrome and Edge on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. Mobile layout tests emulate phone screen widths.
+Version 1.2.1 passed 115 Node.js tests and interface tests in Chrome on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. The live website was also checked against the real Pl@ntNet service using the three sample images. Identification with a physical phone camera has yet to be tested. Mobile layout tests emulate phone screen widths.
 
 - The [technical guide](docs/panduan-teknis.md) (in Indonesian) covers the project structure, API contract, backup formats, formulas, and roadmap.
 - The [manual test scenarios](test/antarmuka.md) (in Indonesian) cover physical devices and field validation.

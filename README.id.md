@@ -18,9 +18,9 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Unduh kode sumber dalam format ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.2.0"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.2.1"></a>
   <a href="#cara-menjalankan"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 atau lebih baru"></a>
-  <a href="#pengujian-dan-dokumentasi"><img src="docs/images/badges/tests.svg" alt="114 tes Node.js lulus"></a>
+  <a href="#pengujian-dan-dokumentasi"><img src="docs/images/badges/tests.svg" alt="115 tes Node.js lulus"></a>
 </p>
 
 <p align="center">
@@ -85,7 +85,7 @@ Flora AI kini bernama TilikTunas. Aplikasi tetap bisa membaca Riwayat, Kebun, da
 
 ### Kenali tanaman
 
-Di [situs web](https://xhmrnz.me/tiliktunas/), pilih **Kenali tanaman**, arahkan kamera ke satu daun atau bunga, lalu ambil foto. Aplikasi mengirimnya ke Pl@ntNet dan menampilkan hingga tiga kandidat spesies. Untuk foto yang sudah ada, unggah lalu pilih **Kenali tanaman**.
+Di [situs web](https://xhmrnz.me/tiliktunas/), pilih **Kenali tanaman**, arahkan kamera ke satu daun atau bunga, lalu ambil foto. Aplikasi mengirimnya ke Pl@ntNet dan menampilkan hingga tiga kandidat spesies. Jika skor tertinggi di bawah 5%, aplikasi menampilkan **Tanaman belum dikenali** tanpa menyebut nama. Foto tetap ada, jadi bisa dipotong atau dicoba lagi. Untuk foto yang sudah ada, unggah lalu pilih **Kenali tanaman**.
 
 Untuk memakainya di server sendiri:
 
@@ -196,7 +196,7 @@ npm test
 npm run test:ui
 ```
 
-Versi 1.2.0 diuji dengan 114 tes Node.js dan pengujian antarmuka Chrome serta Edge di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Pengujian ponsel menggunakan emulasi lebar layar.
+Versi 1.2.1 diuji dengan 115 tes Node.js dan pengujian antarmuka Chrome di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Situs web juga sudah diperiksa dengan layanan Pl@ntNet asli memakai tiga gambar contoh. Identifikasi dengan kamera HP fisik belum diuji. Pengujian ponsel menggunakan emulasi lebar layar.
 
 - [Panduan teknis lengkap](docs/panduan-teknis.md) memuat struktur proyek, kontrak API, format cadangan, rumus dan roadmap.
 - [Skenario uji manual](test/antarmuka.md) mencakup perangkat fisik dan validasi lapangan.

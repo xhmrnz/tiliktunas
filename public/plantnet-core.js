@@ -2,6 +2,8 @@
 // the browser calls Pl@ntNet itself, with a key limited to authorized domains.
 globalThis.FloraPlantNet=(()=>{
  const clean=value=>typeof value==='string'?value.trim():'';
+ // Pl@ntNet also names photos without a plant, with scores around 1%.
+ const minScore=.05;
  const failures={
   NO_MATCH:[422,'Tanaman belum dikenali. Coba foto daun yang lebih jelas.','No match found. Try a clearer photo of the leaves.'],
   BAD_RESPONSE:[502,'Data dari Pl@ntNet tidak valid. Coba lagi nanti.','Invalid response from Pl@ntNet. Try again later.'],
@@ -87,6 +89,7 @@ globalThis.FloraPlantNet=(()=>{
    if(!payload.results.length)return failure('NO_MATCH');
    const results=candidates(payload.results);
    if(!results.length)return failure('BAD_RESPONSE');
+   if(results[0].score<minScore)return failure('NO_MATCH');
    if(!results[0].id)results[0].id=await findGbifId(results[0].latin,client);
    client.throwIfAborted();
    return {results};

@@ -20,6 +20,7 @@ export async function testIdentify(page,key){
  const cors={'Access-Control-Allow-Origin':'*'},calls=[];
  const reply=[
   {status:429,json:{}},
+  {status:200,json:{results:[{score:.006,species:{scientificNameWithoutAuthor:'Epipremnum aureum',commonNames:['Sirih Gading']}}]}},
   {status:200,json:{results:[
    {score:.18,species:{scientificNameWithoutAuthor:'Plumeria rubra',commonNames:['Kamboja'],family:{scientificNameWithoutAuthor:'Apocynaceae'}},gbif:{id:'3169690'}},
    {score:.07,species:{scientificNameWithoutAuthor:'Plumeria alba'}}
@@ -45,6 +46,9 @@ export async function testIdentify(page,key){
  await page.click('#snap');
  await page.locator('#scanError').filter({hasText:'Kuota'}).waitFor();
  assert.equal(calls.length,1);
+ await page.click('#identify');
+ await page.locator('#scanError').filter({hasText:'belum dikenali'}).waitFor();
+ assert.equal(await page.locator('#save').count(),0);
  await page.click('#identify');
  await page.waitForSelector('#save');
  assert.equal(await page.textContent('#panel h2'),'Kamboja');

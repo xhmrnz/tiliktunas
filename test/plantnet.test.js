@@ -18,6 +18,16 @@ test('an unsupported common name language is retried without the language', asyn
   assert.equal(fetch.mock.callCount(), 2);
 });
 
+test('a best score below 5% counts as no match', async t => {
+  let score;
+  t.mock.method(globalThis, 'fetch', async () => Response.json({results:[{...match.results[0], score}]}));
+  const run = () => identify({key:'mock', photo, signal:new AbortController().signal});
+  score = .049;
+  assert.equal((await run()).code, 'NO_MATCH');
+  score = .05;
+  assert.equal((await run()).results[0].latin, 'Aloe vera');
+});
+
 test('failures carry both languages, and caller cancellation rejects', async t => {
   t.mock.method(globalThis, 'fetch', async () => { throw TypeError('Failed to fetch') });
   const answer = await identify({key:'mock', photo, signal:new AbortController().signal});

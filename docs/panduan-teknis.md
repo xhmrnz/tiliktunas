@@ -2,11 +2,13 @@
 
 [Kembali ke ringkasan proyek](../README.id.md) · [Proyeksi panen dan hasil pindai](#proyeksi-panen-dan-hasil-pindai)
 
-**Pemindai tanaman berbasis web · Prototipe 1.2.0 · 29 Desember 2026**
+**Pemindai tanaman berbasis web · Prototipe 1.2.1 · 29 Desember 2026**
 
 TilikTunas membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
 
 **Mulai di Windows** dengan [Jalankan-TilikTunas.cmd](../Jalankan-TilikTunas.cmd) dan buka [TilikTunas lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `TilikTunas.html` setelah [membuat demo](#membuat-demo-satu-file).
+
+**Baru di 1.2.1** — Hasil dengan skor tertinggi di bawah 5% ditampilkan sebagai **Tanaman belum dikenali**. Sebelumnya gambar tanpa tanaman tetap diberi nama.
 
 **Baru di 1.2.0** — Pilih **Kenali tanaman**, ambil satu foto, dan aplikasi langsung mencari jenisnya. Fitur ini juga tersedia di situs web lewat [kunci Pl@ntNet yang dibatasi per domain](#kunci-plntnet-untuk-situs-web).
 
@@ -370,7 +372,7 @@ flowchart TD
 
 | Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
 |---|---|
-| [package.json](../package.json) | `tiliktunas` versi 1.2.0. Skrip `start`, `build`, `build:web`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [package.json](../package.json) | `tiliktunas` versi 1.2.1. Skrip `start`, `build`, `build:web`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
 | [server.js](../server.js) | Membaca konfigurasi, menyediakan aset dan API, memeriksa JPEG dan meneruskannya ke `plantnet-core.js`. Mengekspor `server` agar tes bisa memilih porta sementara. |
 | [build.js](../build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
 | [build-web.js](../build-web.js) | Membuat situs statis di `dist/` dengan pustaka lokal, penanda PDF dan lisensi. |
@@ -580,7 +582,7 @@ Contoh satu objek di dalam array respons, dengan skor fiktif dan tanpa ID GBIF.
 
 1. Server memeriksa header, ketersediaan kunci, ukuran, serta struktur JPEG termasuk penanda awal dan akhir, panjang segmen, dimensi positif dan data pemindaian. Server tidak mendekode seluruh piksel.
 2. Server membungkus gambar sebagai multipart dengan `images=photo.jpg` dan `organs=auto` serta `lang` sesuai bahasa antarmuka untuk [Pl@ntNet single-species identification](https://my.plantnet.org/doc/api/identify). Endpoint upstream adalah `POST /v2/identify/all` pada `my-api.plantnet.org`, dengan batas waktu 25 detik. Versi aplikasi ini mengirim satu foto. API penyedia mendukung hingga lima foto dari individu yang sama.
-3. Nama umum pertama dipakai bila ada. Jika kosong, aplikasi menggunakan nama ilmiah tanpa nama penulis. Nama umum bisa tetap berbahasa lain jika Pl@ntNet tidak memilikinya dalam bahasa antarmuka. Skor dari 0 hingga 1 ditampilkan dalam persen dengan satu angka desimal.
+3. Nama umum pertama dipakai bila ada. Jika kosong, aplikasi menggunakan nama ilmiah tanpa nama penulis. Nama umum bisa tetap berbahasa lain jika Pl@ntNet tidak memilikinya dalam bahasa antarmuka. Skor dari 0 hingga 1 ditampilkan dalam persen dengan satu angka desimal. Jika skor tertinggi di bawah 5%, hasil dianggap `NO_MATCH` karena Pl@ntNet juga memberi nama pada foto tanpa tanaman.
 4. Jika kandidat tertinggi belum memiliki ID GBIF, server mengirim nama ilmiah ke [GBIF Species API](https://techdocs.gbif.org/en/openapi/v1/species) melalui `GET /v1/species/match?name=...`, dengan batas waktu 3,5 detik. Hanya kecocokan `EXACT` yang diambil dari pencarian ini. Kegagalan GBIF tidak membatalkan hasil utama. ID untuk tautan harus berupa angka.
 5. Data identifikasi disimpan di browser setelah respons sukses dan masih relevan dengan sesi tinjau.
 
@@ -593,7 +595,7 @@ Jika bahasa pertama di `Accept-Language` adalah `en` atau variannya seperti `en-
 | 400 | `INVALID_HEADERS`, `INVALID_JPEG` | Header atau struktur gambar tidak sesuai |
 | 405 | `METHOD_NOT_ALLOWED` | Gunakan POST |
 | 413 | `IMAGE_TOO_LARGE` | Ukuran melebihi 6.000.000 byte |
-| 422 | `NO_MATCH`, `IMAGE_REJECTED` | Tidak ada kandidat atau penyedia menolak foto |
+| 422 | `NO_MATCH`, `IMAGE_REJECTED` | Tidak ada kandidat, skor tertinggi di bawah 5%, atau penyedia menolak foto |
 | 429 | `QUOTA_EXCEEDED` | Kuota habis |
 | 500 | `INTERNAL_ERROR` | Gangguan pemrosesan internal |
 | 502 | `BAD_RESPONSE`, `PROVIDER_ERROR` | Respons tidak valid atau penyedia tidak dapat dihubungi |
@@ -675,9 +677,10 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 
 ## 8. Pengujian dan pemecahan masalah
 
-### Hasil verifikasi 1.2.0 di Windows
+### Hasil verifikasi 1.2.1 di Windows
 
-- `npm test` menjalankan 114 tes Node.js, terdiri dari 11 tes API, 3 tes Pl@ntNet dan build web, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 13 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat, 10 tes regresi berat, 4 tes estimasi di hasil pindai dan 6 tes proyeksi. Semuanya lulus dengan Node.js 22.15.0.
+- Pada 29 Desember 2026, situs web versi 1.2.0 diperiksa dengan kunci dan layanan Pl@ntNet asli memakai gambar contoh. Selada mendapat 94,0%, Monstera 44,1% dan Tomat 27,1%, semuanya kandidat teratas yang benar. Pola hijau tanpa tanaman mendapat 0,6%, yang menjadi alasan batas 5% di 1.2.1. Gambar contoh adalah ilustrasi, jadi angka ini bukan ukuran akurasi di lapangan.
+- `npm test` menjalankan 115 tes Node.js, terdiri dari 11 tes API, 4 tes Pl@ntNet dan build web, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 13 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat, 10 tes regresi berat, 4 tes estimasi di hasil pindai dan 6 tes proyeksi. Semuanya lulus dengan Node.js 22.15.0.
 - Uji API tanpa kunci memeriksa respons `503 KEY_MISSING` dalam bahasa Indonesia dan Inggris. Pesan dan `Content-Language` mengikuti bahasa permintaan, kode kesalahan tetap sama dan penyedia tidak dihubungi.
 - [Uji manual bahasa dan tema](../test/antarmuka.md#bahasa-dan-tema) mencakup pergantian bahasa, pemindaian yang belum disimpan, perubahan tema perangkat, penyimpanan preferensi dan tampilan di layar kecil.
 - `npm run test:ui` menjalankan [skrip Playwright](../scripts/ui.js) dengan profil terpisah. Pengujian di Chrome dan Edge mencakup server lokal 1.366 px, demo HTML luring 390 px dan pemeriksaan lebar halaman 320 px. Uji kamera memakai lebar 375 px. Ukuran tersebut merupakan emulasi tata letak.
@@ -690,7 +693,7 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 - Uji segmentasi mencakup dua daun sintetis dengan lubang, bintik pengganggu, latar tanpa hijau, sensitivitas, kategori warna, kontur dan pelepasan memori. Uji browser membandingkan jumlah piksel dalam kedua file PNG dengan luas di panel, menguji penutupan worker dan memeriksa ringkasan di riwayat. Akurasi lapangan belum diukur.
 - WebGL 2 berhasil menggambar pada server dan demo luring. Setelah konteks WebGL sengaja dilepas, Canvas 2D menggantikan tampilan. Pengujian ini tidak menentukan apakah akselerasi GPU fisik aktif.
 - Alur contoh, favorit, hapus, file rusak atau terlalu besar, crop, pembatalan crop, sorotan hijau, pencarian, ekspor, impor dan pemulihan diuji. Tes tambahan mencakup tab kedua dan simulasi penyimpanan penuh.
-- Pengujian memakai video dari Canvas, respons Pl@ntNet dan GBIF simulasi, serta foto bawaan. Kamera fisik, pemilih layar sistem, HP asli dan layanan identifikasi langsung masih memerlukan uji terpisah. Lihat [daftar manual](../test/antarmuka.md).
+- Pengujian memakai video dari Canvas, respons Pl@ntNet dan GBIF simulasi, serta foto bawaan. Kamera fisik, pemilih layar sistem, HP asli dan identifikasi foto tanaman lapangan masih memerlukan uji terpisah. Lihat [daftar manual](../test/antarmuka.md).
 
 Tanpa opsi lain, pengujian UI mencari Chrome, Edge lalu Chromium yang sudah tersedia. Untuk memilih Edge secara khusus di PowerShell, jalankan perintah berikut.
 
@@ -748,7 +751,7 @@ surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3
 
 ## 9. Prioritas menuju versi 1.0
 
-Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.2.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.2.1** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
 
 | Urutan | Pekerjaan | Status |
 |---|---|---|
@@ -772,7 +775,7 @@ Estimasi merupakan perkiraan awal pengerjaan prototipe oleh satu pengembang deng
 |---|---|---|---|---|---|
 | 01 | Inisialisasi proyek | 1.0 | 2/10 | 1–2 | Fondasi web dan server tersedia |
 | 02 | Kamera dan akuisisi gambar | 1.0 | 3/10 | 2–3 | Implementasi tersedia, perlu uji perangkat |
-| 03 | Identifikasi tanaman | 1.0 | 4/10 | 2–3 | Integrasi tersedia, uji penyedia masih simulasi |
+| 03 | Identifikasi tanaman | 1.0 | 4/10 | 2–3 | Tersedia di situs web, uji foto lapangan belum dilakukan |
 | 04 | Pemrosesan dan segmentasi | 2.0 | 6/10 | 3–5 | Masker warna, kontur dan kotak batas tersedia di 0.3.0 |
 | 05 | Pengukuran fisik | 2.0 | 7/10 | 5–10 | Estimasi tersedia sejak 0.4.0 dan laporan validasi sejak 0.5.0. Uji lapangan masih diperlukan |
 | 06 | Pengelolaan tanaman | 3.0 | 4/10 | 2–4 | Profil, foto, perawatan dan jadwal lokal tersedia sejak 0.6.0 |
@@ -876,7 +879,7 @@ Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
 ## 12. Pengembangan arsitektur dan data
 
-Pilihan di bawah berasal dari rencana produk. Implementasi 1.2.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+Pilihan di bawah berasal dari rencana produk. Implementasi 1.2.1 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
 
 | Lapisan | Arah pengembangan | Kapan dievaluasi |
 |---|---|---|
