@@ -2,11 +2,13 @@
 
 [Kembali ke ringkasan proyek](../README.id.md) · [Proyeksi panen dan hasil pindai](#proyeksi-panen-dan-hasil-pindai)
 
-**Pemindai tanaman berbasis web · Prototipe 1.0.1 · 28 Desember 2026**
+**Pemindai tanaman berbasis web · Prototipe 1.1.0 · 29 Desember 2026**
 
 TilikTunas membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
 
 **Mulai di Windows** dengan [Jalankan-TilikTunas.cmd](../Jalankan-TilikTunas.cmd) dan buka [TilikTunas lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `TilikTunas.html` setelah [membuat demo](#membuat-demo-satu-file).
+
+**Baru di 1.1.0** — Atur [bahasa dan tema](#bahasa-dan-tema) di bilah atas. Pilih Bahasa Indonesia atau English, lalu gunakan tema Sistem, Terang atau Gelap. Pilihan ini tersedia di situs web, server lokal dan HTML mandiri.
 
 **Baru di 1.0.1** — Nama aplikasi kini TilikTunas. Kunci penyimpanan dan format cadangan tetap sama. Ikuti [panduan beralih ke TilikTunas](../README.id.md#beralih-ke-tiliktunas) jika memakai versi sebelumnya.
 
@@ -60,7 +62,7 @@ Paket berisi sumber aplikasi, aset, pengujian, contoh konfigurasi, serta dokumen
 
 ### Keputusan produk yang perlu dijaga
 
-- Platform utama adalah **web** untuk komputer dan HP. Antarmuka menggunakan bahasa Indonesia dengan interaksi yang tetap mudah melalui sentuhan.
+- Platform utama adalah **web** untuk komputer dan HP. Bahasa Indonesia menjadi pilihan awal dan pengguna bisa beralih ke bahasa Inggris. Kedua bahasa perlu tetap mudah digunakan lewat layar sentuh.
 - Gunakan **Three.js** untuk visualisasi interaktif. Pertahankan jalur Canvas ketika modul atau WebGL tidak tersedia.
 - Mulai dari satu individu tanaman per pemindaian. Identifikasi spesies, pengukuran individu, dan prediksi pertumbuhan memerlukan data yang berbeda.
 - Tampilkan sumber hasil secara jelas. Foto contoh memiliki label bawaan, persentase hijau merupakan perhitungan gambar, dan hasil Pl@ntNet merupakan kandidat spesies.
@@ -72,6 +74,7 @@ Paket berisi sumber aplikasi, aset, pengujian, contoh konfigurasi, serta dokumen
 
 | Kemampuan | HTML mandiri | Server tanpa kunci | Server dengan kunci valid |
 |---|---|---|---|
+| Bahasa Indonesia atau Inggris, tema Sistem, Terang atau Gelap | Ya | Ya | Ya |
 | Contoh, unggah, crop, analisis warna | Ya | Ya | Ya |
 | Kamera dan tangkap layar | Tergantung izin browser untuk file lokal | Tergantung perangkat dan izin | Tergantung perangkat dan izin |
 | Riwayat lokal | Jika penyimpanan file lokal diizinkan | Ya | Ya |
@@ -82,7 +85,7 @@ Paket berisi sumber aplikasi, aset, pengujian, contoh konfigurasi, serta dokumen
 
 ### Server lokal untuk pengembangan
 
-Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 1.0.1.
+Gunakan [Node.js](https://nodejs.org/en/download) **22.13 atau lebih baru** dan npm. Kode menggunakan ES modules, `fetch`, `FormData`, `Blob`, `process.loadEnvFile`, serta `node:test`. PHP, XAMPP, database, Python, GPU khusus, dan kunci OpenAI tidak dibutuhkan untuk versi 1.1.0.
 
 Buka terminal di folder proyek dan jalankan perintah berikut.
 
@@ -154,6 +157,14 @@ Build menanam PDF marker sehingga bisa diunduh saat luring. Saat dependensi ters
 
 ## 3. Alur pengguna dan status fitur
 
+### Bahasa dan tema
+
+- **Bahasa** — Buka ikon bola dunia berlabel **ID** atau **EN**. Pilih **Bahasa Indonesia** (bawaan) atau **English**. Halaman dimuat ulang pada rute yang sama. Misalnya, jika sedang membuka `#model/demo`, Anda tetap berada di simulasi model. Label, format angka dan tanggal mengikuti bahasa yang dipilih. Nama tanaman, catatan dan nilai pengukuran yang sudah disimpan tetap utuh.
+- **Saat memindai** — Jika peringatan muncul, batalkan pergantian bahasa untuk melanjutkan pemindaian. Simpan hasilnya dahulu. Jika Anda melanjutkan pergantian bahasa, pemindaian yang belum disimpan akan hilang.
+- **Tema** — Buka ikon monitor, matahari atau bulan. **Sistem** (*System*, bawaan) langsung mengikuti perubahan tampilan perangkat. **Terang** (*Light*) dan **Gelap** (*Dark*) mempertahankan pilihan Anda meskipun tema perangkat berubah. Mengganti tema tidak memuat ulang halaman.
+
+Browser menyimpan pilihan di perangkat bila penyimpanan situs diizinkan. Lihat [penyimpanan preferensi](#penyimpanan-preferensi) untuk rincian. Langkah berikut menggunakan label Bahasa Indonesia.
+
 ### Uji cepat tanpa API
 
 1. Buka **Pemindai**. Pratinjau awal menampilkan Monstera. Pilih **Visual 3D**, seret untuk memutar, perbesar tampilan, lalu kembali ke **Foto 2D**.
@@ -174,6 +185,7 @@ Build menanam PDF marker sehingga bisa diunduh saat luring. Saat dependensi ters
 
 | Area | Perilaku saat ini |
 |---|---|
+| Bilah atas | Pilihan bahasa (`#language`) dan tema (`#theme`) dapat diakses dengan sentuhan atau keyboard. |
 | Pemindai · `#scan` | Pratinjau, panel sumber, tiga contoh, garis pindai dekoratif dan tombol perbesar. Escape menutup tampilan yang diperbesar. |
 | Kamera | Meminta akses video tanpa audio, mengutamakan kamera belakang, mencoba lebar 1.920 px. Penggantian kamera bergantung pada perangkat. |
 | Tangkap layar | Meminta sumber melalui dialog browser dan mengambil satu frame setelah tombol ditekan. Sumber dapat dihentikan oleh pengguna. |
@@ -346,12 +358,16 @@ flowchart TD
 
 | Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
 |---|---|
-| [package.json](../package.json) | `tiliktunas` versi 1.0.1. Skrip `start`, `build`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [package.json](../package.json) | `tiliktunas` versi 1.1.0. Skrip `start`, `build`, `build:web`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
 | [server.js](../server.js) | Membaca konfigurasi, menyediakan aset dan API, memanggil Pl@ntNet melalui `identify()` dan mencari ID GBIF. Mengekspor `server` agar tes bisa memilih porta sementara. |
 | [build.js](../build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
+| [build-web.js](../build-web.js) | Membuat situs statis di `dist/` dengan pustaka lokal, penanda PDF dan lisensi. |
 | [Jalankan-TilikTunas.cmd](../Jalankan-TilikTunas.cmd) | Peluncur Windows untuk instalasi dependensi dan server. |
 | [.env.example](../.env.example) dan [.gitignore](../.gitignore) | Contoh konfigurasi tanpa kunci. Pengecualian awal mencakup `node_modules/`, `.env`, serta hasil `TilikTunas.html`. |
 | [public/index.html](../public/index.html) | Navigasi, tampilan foto/video, wadah visual 3D, panel dinamis, daftar, dialog, input file dan notifikasi. |
+| [public/preferences.js](../public/preferences.js) | Membaca preferensi awal, menerapkan tema dan menyediakan `tr()` serta `uiLocale()` untuk teks dinamis, angka dan tanggal. |
+| [public/interface.js](../public/interface.js) | Mengatur teks dan atribut dwibahasa, pilihan bahasa dan tema serta konfirmasi sebelum pemuatan ulang saat memindai. |
+| [public/appearance.css](../public/appearance.css) | Mengatur tampilan kontrol di bilah atas dan warna komponen pada tema gelap. |
 | [public/style.css](../public/style.css) | Tata letak dua kolom desktop, penyesuaian pada 960 px, satu kolom hingga 760 px, dan animasi dengan dukungan pengurangan gerak. |
 | [public/app.js](../public/app.js) | `route`, `home`, `live`, `read`, `scale`, `review`, `identify`, `add`, `show` dan pengendalian kamera. |
 | [public/history.js](../public/history.js) | Validasi catatan lama, cadangan JSON, penggabungan, penyimpanan dan pemulihan. |
@@ -394,7 +410,7 @@ flowchart TD
 | [test/validation.test.js](../test/validation.test.js) dan [scripts/validation.js](../scripts/validation.js) | Statistik, penyaringan, formulir pembanding, data simulasi dan isi unduhan. |
 | [test/antarmuka.md](../test/antarmuka.md) | Langkah uji manual antarmuka. |
 
-Urutan skrip di HTML adalah `icons.js`, `cloud.js`, `crop.js`, `history.js`, `library.js`, `measure-core.js`, `measure.js`, `segment.js`, lalu `app.js`. Fungsi dan variabel digunakan lintas skrip di halaman yang sama. `window.inlineAssets` menandai mode HTML mandiri. Pertahankan urutan ini ketika mengubah pemuatan aset.
+`preferences.js` berjalan sebelum CSS agar warna dan atribut `lang` sesuai sejak tampilan pertama. Setelah elemen halaman tersedia, `interface.js` menerapkan teks `data-en` dan atribut seperti `data-en-aria-label` sebelum ikon dan data pengguna dimasukkan. Muat modul fitur sesuai urutan dependensinya di `index.html`, lalu `app.js`. `window.inlineAssets` menandai HTML mandiri dan `window.tilikWeb` menandai situs statis.
 
 ### Perpindahan halaman dan sumber daya
 
@@ -402,7 +418,7 @@ Urutan skrip di HTML adalah `icons.js`, `cloud.js`, `crop.js`, `history.js`, `li
 
 ### Arah desain
 
-Antarmuka menggunakan latar terang bernuansa hijau, teks hijau tua, panel putih, sudut membulat, ilustrasi tanaman dan tombol utama yang jelas. Warna utama `#146441` dan teks `#152f24`. Pertahankan label sumber serta hasil yang mudah dibaca di layar kecil.
+Tema terang memakai panel putih dan teks hijau tua. Tema gelap memakai latar `#0d1915`, panel `#152720` dan teks `#eff8f0`. Atribut `data-appearance` pada elemen `<html>` menyatakan pilihan pengguna dan `data-theme` menyatakan tema yang sedang tampil. Mode Sistem mengikuti `prefers-color-scheme`. Pertahankan warna asli foto dan masker serta keterbacaan grafik, label sumber dan fokus keyboard pada layar kecil.
 
 ## 5. Pengolahan foto dan visualisasi 3D
 
@@ -530,6 +546,7 @@ Basis lokal bawaan adalah [http://127.0.0.1:3000](http://127.0.0.1:3000). Semua 
 |---|---|
 | `Content-Type` | `image/jpeg` |
 | `X-Flora` | `scan` |
+| `Accept-Language` | Aplikasi mengirim `id-ID` atau `en-US` sesuai bahasa antarmuka. |
 | Body | Byte JPEG secara langsung, maksimum 6.000.000 byte |
 | Sukses | Array hingga tiga kandidat, mengikuti urutan Pl@ntNet |
 | Gagal | Status HTTP 4xx atau 5xx dengan objek JSON `{"error":"Pesan untuk pengguna","code":"KODE"}` |
@@ -550,11 +567,13 @@ Contoh satu objek di dalam array respons, dengan skor fiktif dan tanpa ID GBIF.
 
 1. Server memeriksa header, ketersediaan kunci, ukuran, serta struktur JPEG termasuk penanda awal dan akhir, panjang segmen, dimensi positif dan data pemindaian. Server tidak mendekode seluruh piksel.
 2. Server membungkus gambar sebagai multipart dengan `images=photo.jpg` dan `organs=auto` untuk [Pl@ntNet single-species identification](https://my.plantnet.org/doc/api/identify). Endpoint upstream adalah `POST /v2/identify/all` pada `my-api.plantnet.org`, dengan batas waktu 25 detik. Versi aplikasi ini mengirim satu foto. API penyedia mendukung hingga lima foto dari individu yang sama.
-3. Nama umum pertama dipakai bila ada. Jika kosong, aplikasi menggunakan nama ilmiah tanpa nama penulis. Nama umum belum dijamin berbahasa Indonesia. Skor dari 0 hingga 1 ditampilkan dalam persen dengan satu angka desimal.
+3. Nama umum pertama dipakai bila ada. Jika kosong, aplikasi menggunakan nama ilmiah tanpa nama penulis. Bahasa nama umum mengikuti data dari penyedia dan bisa berbeda dari bahasa antarmuka. Skor dari 0 hingga 1 ditampilkan dalam persen dengan satu angka desimal.
 4. Jika kandidat tertinggi belum memiliki ID GBIF, server mengirim nama ilmiah ke [GBIF Species API](https://techdocs.gbif.org/en/openapi/v1/species) melalui `GET /v1/species/match?name=...`, dengan batas waktu 3,5 detik. Hanya kecocokan `EXACT` yang diambil dari pencarian ini. Kegagalan GBIF tidak membatalkan hasil utama. ID untuk tautan harus berupa angka.
 5. Data identifikasi disimpan di browser setelah respons sukses dan masih relevan dengan sesi tinjau.
 
 ### Perilaku kesalahan saat ini
+
+Jika bahasa pertama di `Accept-Language` adalah `en` atau variannya seperti `en-US`, server mengirim pesan `error` dalam bahasa Inggris dengan `Content-Language: en`. Selain itu, server memakai bahasa Indonesia dengan `Content-Language: id`. Status HTTP dan nilai `code` tetap sama untuk kedua bahasa. Gunakan `code` untuk membedakan jenis kesalahan.
 
 | HTTP | Kode | Arti |
 |---|---|---|
@@ -571,6 +590,17 @@ Contoh satu objek di dalam array respons, dengan skor fiktif dan tanpa ID GBIF.
 Klien lama yang mengharapkan HTTP 200 saat layanan gagal perlu menangani status baru. Jika identifikasi gagal, pengguna masih bisa memotong foto dan menyimpan analisis warna. Label **Kunci Pl@ntNet terpasang** hanya melaporkan konfigurasi. **Pl@ntNet terhubung** muncul setelah permintaan berhasil pada sesi halaman itu. Hindari mencatat URL lengkap yang memuat kunci.
 
 ## 7. Data dan privasi
+
+### Penyimpanan preferensi
+
+Kedua preferensi memakai kunci `localStorage` sendiri. Mengubahnya tidak mengonversi data Riwayat (`flora-v1`) atau Kebun (`flora-garden-v1`). Cadangan JSON Riwayat dan Kebun tidak menyertakan preferensi tampilan.
+
+| Kunci | Nilai | Perilaku |
+|---|---|---|
+| `tiliktunas-language` | `id` (bawaan), `en` | Menentukan bahasa dan format lokal `id-ID` atau `en-US` saat halaman dimuat. |
+| `tiliktunas-theme` | `system` (bawaan), `light`, `dark` | Perubahan tema berlaku langsung dan tersinkron di tab lain yang berbagi penyimpanan. |
+
+Parameter `?lang=id` atau `?lang=en` di alamat halaman mendahului preferensi yang tersimpan. Letakkan parameter sebelum bagian rute, misalnya `?lang=en#forecast/demo`. Bila browser menolak penyimpanan, pemilih bahasa memakai parameter tersebut agar pilihan bertahan saat halaman dimuat ulang. Tema tetap dapat diubah untuk halaman yang sedang dibuka.
 
 ### Bentuk catatan saat ini
 
@@ -632,9 +662,11 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 
 ## 8. Pengujian dan pemecahan masalah
 
-### Hasil verifikasi 1.0.1 di Windows
+### Hasil verifikasi 1.1.0 di Windows
 
-- `npm test` menjalankan 110 tes Node.js, terdiri dari 10 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 13 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat, 10 tes regresi berat, 4 tes estimasi di hasil pindai dan 6 tes proyeksi. Semuanya lulus dengan Node.js 22.15.0.
+- `npm test` menjalankan 111 tes Node.js, terdiri dari 11 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 13 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat, 10 tes regresi berat, 4 tes estimasi di hasil pindai dan 6 tes proyeksi. Semuanya lulus dengan Node.js 22.15.0.
+- Uji API tanpa kunci memeriksa respons `503 KEY_MISSING` dalam bahasa Indonesia dan Inggris. Pesan dan `Content-Language` mengikuti bahasa permintaan, kode kesalahan tetap sama dan penyedia tidak dihubungi.
+- [Uji manual bahasa dan tema](../test/antarmuka.md#bahasa-dan-tema) mencakup pergantian bahasa, pemindaian yang belum disimpan, perubahan tema perangkat, penyimpanan preferensi dan tampilan di layar kecil.
 - `npm run test:ui` menjalankan [skrip Playwright](../scripts/ui.js) dengan profil terpisah. Pengujian di Chrome dan Edge mencakup server lokal 1.366 px, demo HTML luring 390 px dan pemeriksaan lebar halaman 320 px. Uji kamera memakai lebar 375 px. Ukuran tersebut merupakan emulasi tata letak.
 - Uji model menggunakan contoh dengan hubungan luas dan berat yang diketahui. Tes memeriksa pengelompokan seluruh tanggal milik satu tanaman, pembanding, model lemah, pemilihan foto baru, batas luas, navigasi keyboard dan ekspor JSON. Tes ini tidak mengukur akurasi di lapangan.
 - Uji berat dengan data sintetis mencakup dua tanaman bernama sama, penggantian tanggal dan pasangan foto, filter, panen akhir, penyuntingan, ekspor CSV, pemulihan cadangan, pelepasan foto dan pemisahan data simulasi.
@@ -703,7 +735,7 @@ surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3
 
 ## 9. Prioritas menuju versi 1.0
 
-Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.0.1** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.1.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
 
 | Urutan | Pekerjaan | Status |
 |---|---|---|
@@ -831,7 +863,7 @@ Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
 ## 12. Pengembangan arsitektur dan data
 
-Pilihan di bawah berasal dari rencana produk. Implementasi 1.0.1 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+Pilihan di bawah berasal dari rencana produk. Implementasi 1.1.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
 
 | Lapisan | Arah pengembangan | Kapan dievaluasi |
 |---|---|---|

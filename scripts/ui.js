@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {extname,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
+import {testPreferences} from './preferences.js';
 import {testMedia} from './media.js';
 import {testSegmentation} from './segmentation.js';
 import {testMeasurement} from './measurement.js';
@@ -280,6 +281,11 @@ try{
  await mobile.context().close();
  execFileSync(process.execPath,['build-web.js',site]);
  const web=await startWeb();
+ for(const url of [local,web,pathToFileURL(demo).href]){
+  const preferences=await open(url);
+  await testPreferences(preferences);
+  await preferences.context().close();
+ }
  for(const width of [1366,390]){
   const page=await open(web,width);
   await website(page,width<760);

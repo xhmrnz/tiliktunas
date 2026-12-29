@@ -3,6 +3,7 @@ import {copyFileSync, cpSync, readFileSync, rmSync, writeFileSync} from 'node:fs
 import {join} from 'node:path';
 
 const out = process.argv[2] || 'dist';
+const {version} = JSON.parse(readFileSync('package.json', 'utf8'));
 const site = 'https://xhmrnz.me/tiliktunas/';
 const about = 'Pemindai dan jurnal tanaman di browser. Ukur luas daun dari foto, pantau pertumbuhan, dan perkirakan panen.';
 const opencv = 'node_modules/@techstark/opencv-js/';
@@ -26,6 +27,8 @@ const meta = `<meta name="description" content="${about}">
 <meta property="og:title" content="TilikTunas · Pemindai tanaman"><meta property="og:description" content="${about}">
 </head>`;
 const html = readFileSync('public/index.html', 'utf8')
+  // Keep the page and its translation helpers on the same release.
+  .replace(/(src|href)="([\w-]+\.(?:js|css))"/g, (_, attr, file) => attr + '="' + file + '?v=' + version + '"')
   .replace('</head>', () => meta)
   .replace('<body>', () => '<body><script>window.tilikWeb=true</script>');
 if (!html.includes('tilikWeb') || !html.includes(site)) throw Error('public/index.html tidak sesuai');

@@ -6,7 +6,7 @@ function createSegmentation(){
  const surface=$('.segSurface'),frame=$('#segFrame');
  const slider=$('#segSensitivity'),split=$('#segSplit'),modes=[...view.querySelectorAll('[data-view]')];
  const back=$('#segBack'),apply=$('#segApply'),hint=$('#segHint');
- const number=value=>value.toLocaleString('id-ID');
+ const number=value=>value.toLocaleString(uiLocale());
  const dimensions=({width,height})=>number(width)+' × '+number(height)+' px';
  let worker,url,job=0,deadline,debounce,options,result,mode,previousFocus;
  const meter=createMeasurement(canvas,draw,()=>{if(options)setControls(!!result)});
@@ -47,11 +47,11 @@ function createSegmentation(){
   $('#segLoading').hidden=true;
   $('#segError').hidden=false;
   $('#segErrorText').textContent=window.tilikWeb
-   ?'Periksa koneksi internet, lalu coba lagi. Bila masih gagal, perbarui browser.'
+   ?tr('Periksa koneksi internet, lalu coba lagi. Bila masih gagal, perbarui browser.','Check your internet connection and try again. If the problem persists, update your browser.')
    :window.inlineAssets
-   ?'Buka aplikasi di browser terbaru. Jika perlu, pasang dependensi dan buat ulang demo HTML.'
-   :'Periksa dukungan browser dan instalasi OpenCV.js di server lokal.';
-  hint.textContent='Kamu tetap bisa kembali untuk memindai foto atau memakai Sorot hijau.';
+   ?tr('Buka aplikasi di browser terbaru. Jika perlu, pasang dependensi dan buat ulang demo HTML.','Open the app in an up-to-date browser. If needed, install the dependencies and rebuild the HTML demo.')
+   :tr('Periksa dukungan browser dan instalasi OpenCV.js di server lokal.','Check browser compatibility and the OpenCV.js installation on the local server.');
+  hint.textContent=tr('Kamu tetap bisa kembali untuk memindai foto atau memakai Sorot hijau.','You can still go back to scan a photo or use Highlight green.');
   setControls(false);
  }
  function setControls(ready){
@@ -98,8 +98,8 @@ function createSegmentation(){
   setControls(false);
   $('#segError').hidden=$('#segCompare').hidden=true;
   $('#segLoading').hidden=false;
-  $('#segLoading').textContent='Menyiapkan segmentasi…';
-  hint.textContent='Pemrosesan berlangsung di perangkat ini.';
+  $('#segLoading').textContent=tr('Menyiapkan segmentasi…','Preparing segmentation…');
+  hint.textContent=tr('Pemrosesan berlangsung di perangkat ini.','Processing runs on this device.');
   $('#segResolution').textContent='—';
   $('#segValue').textContent=slider.value;
   try{
@@ -153,11 +153,11 @@ function createSegmentation(){
   clearTimeout(deadline);
   job++;
   $('#segValue').textContent=slider.value;
-  $('#segLoading').textContent='Menyesuaikan…';
+  $('#segLoading').textContent=tr('Menyesuaikan…','Adjusting…');
   $('#segLoading').hidden=false;
   clearSummary();
   setControls(true);
-  hint.textContent='Geser ke kanan untuk memasukkan lebih banyak rona hijau.';
+  hint.textContent=tr('Geser ke kanan untuk memasukkan lebih banyak rona hijau.','Move right to include more shades of green.');
   debounce=setTimeout(()=>processImage(),120);
  }
 
@@ -209,8 +209,8 @@ function createSegmentation(){
   surface.dataset.mode=active;
   for(const btn of modes)btn.setAttribute('aria-pressed',String(active===btn.dataset.view));
   $('#segCompare').hidden=active!=='compare';
-  const labels={measure:'Foto dan garis pengukuran. Gunakan panah, Shift untuk 10 piksel dan Enter untuk menempatkan titik.',original:'Foto asli',cutout:'Area terpilih tanpa latar',mask:'Masker hitam putih',
-   contour:'Kontur dan kotak batas area terpilih',compare:'Foto asli di kiri, hasil tanpa latar di kanan'};
+  const labels={measure:tr('Foto dan garis pengukuran. Gunakan panah, Shift untuk 10 piksel dan Enter untuk menempatkan titik.','Photo with measurement lines. Use the arrow keys to move, hold Shift for 10-pixel steps, and press Enter to place a point.'),original:tr('Foto asli','Original photo'),cutout:tr('Area terpilih tanpa latar','Selected area without background'),mask:tr('Masker hitam putih','Black-and-white mask'),
+   contour:tr('Kontur dan kotak batas area terpilih','Outline and bounding box of the selected area'),compare:tr('Foto asli di kiri, hasil tanpa latar di kanan','Original on the left, background removed on the right')};
   canvas.setAttribute('aria-label',labels[active]);
   ctx.clearRect(0,0,width,height);
   if(active==='original')ctx.drawImage(source,0,0);
@@ -248,22 +248,22 @@ function createSegmentation(){
  function updateSummary(){
   const {area,width,height,box,colors,touchesEdge}=result;
   $('#segArea').textContent=number(area);
-  $('#segCoverage').textContent=percent(100*area/(width*height))+' dari foto';
+  $('#segCoverage').textContent=percent(100*area/(width*height))+tr(' dari foto',' of the photo');
   if(!area){
-   hint.textContent='Belum ada area hijau yang cukup luas. Naikkan sensitivitas atau coba foto daun yang lebih terang.';
+   hint.textContent=tr('Belum ada area hijau yang cukup luas. Naikkan sensitivitas atau coba foto daun yang lebih terang.','No green area is large enough. Increase sensitivity or try a brighter photo of the leaves.');
    return;
   }
   $('#segSize').textContent=dimensions(box);
   const shares=[colors.yellowGreen,colors.green,colors.blueGreen].map(n=>100*n/area);
   view.querySelectorAll('.segBar i').forEach((el,i)=>el.style.width=shares[i]+'%');
   view.querySelectorAll('.segLegend strong').forEach((el,i)=>el.textContent=percent(shares[i]));
-  const edge=touchesEdge?'Seleksi menyentuh tepi foto. ':'';
-  hint.textContent=edge+'Latar hijau bisa ikut terpilih. Daun pucat atau bagian berwarna lain bisa terlewat.';
+  const edge=touchesEdge?tr('Seleksi menyentuh tepi foto. ','Selection touches the edge of the photo. '):'';
+  hint.textContent=edge+tr('Latar hijau bisa ikut terpilih. Daun pucat atau bagian berwarna lain bisa terlewat.','Green backgrounds may be included. Pale leaves or other colors may be missed.');
  }
  function download(layer,name){
   if(!result?.area)return;
   layer.toBlob(blob=>{
-   if(!blob)return toast('Gagal membuat PNG. Coba lagi.');
+   if(!blob)return toast(tr('Gagal membuat PNG. Coba lagi.','Unable to create the PNG. Try again.'));
    const link=document.createElement('a');
    link.href=URL.createObjectURL(blob);
    link.download='tiliktunas-'+name+'-'+Date.now()+'.png';

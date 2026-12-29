@@ -18,9 +18,9 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Unduh kode sumber dalam format ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.0.1"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.1.0"></a>
   <a href="#cara-menjalankan"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 atau lebih baru"></a>
-  <a href="#pengujian-dan-dokumentasi"><img src="docs/images/badges/tests.svg" alt="110 tes Node.js lulus"></a>
+  <a href="#pengujian-dan-dokumentasi"><img src="docs/images/badges/tests.svg" alt="111 tes Node.js lulus"></a>
 </p>
 
 <p align="center">
@@ -49,6 +49,8 @@ Selada menjadi contoh percobaan pertama. Fitur pengukuran dan prediksi masih mem
 ## Cara menjalankan
 
 Buka [xhmrnz.me/tiliktunas](https://xhmrnz.me/tiliktunas/) di komputer atau HP. Tidak perlu memasang apa pun. Semua fitur tersedia di sana kecuali identifikasi spesies, yang memerlukan server sendiri.
+
+Gunakan **ikon bola dunia** di kanan atas untuk memilih **Bahasa Indonesia** atau **English**. Menu **Tema** di sebelahnya menyediakan **Sistem**, **Terang**, dan **Gelap**. Sistem mengikuti pengaturan perangkat. Tema langsung berubah. Mengganti bahasa memuat ulang halaman, jadi simpan dulu pemindaian yang belum selesai. Browser mengingat kedua pilihan jika penyimpanan lokal tersedia.
 
 Untuk menjalankannya di komputer, gunakan **Node.js 22.13 atau lebih baru** dan npm. [Unduh ZIP kode sumber](https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip), ekstrak, lalu buka terminal di folder yang berisi `package.json`.
 
@@ -190,7 +192,7 @@ npm test
 npm run test:ui
 ```
 
-Versi 1.0.1 diuji dengan 110 tes Node.js dan pengujian antarmuka Chrome serta Edge di Windows. Pengujian mencakup server lokal dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Pengujian ponsel menggunakan emulasi lebar layar.
+Versi 1.1.0 diuji dengan 111 tes Node.js dan pengujian antarmuka Chrome serta Edge di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Pengujian ponsel menggunakan emulasi lebar layar.
 
 - [Panduan teknis lengkap](docs/panduan-teknis.md) memuat struktur proyek, kontrak API, format cadangan, rumus dan roadmap.
 - [Skenario uji manual](test/antarmuka.md) mencakup perangkat fisik dan validasi lapangan.

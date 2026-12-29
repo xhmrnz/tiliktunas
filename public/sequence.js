@@ -1,6 +1,7 @@
 // Each frame is an observation from one profile. Capture day is assigned
 // explicitly, so a late import must not change playback order.
 globalThis.FloraSequence=(()=>{
+ const tr=globalThis.tr||(id=>id);
  const views=['top','side','other'];
  function order(photos,plantId){
   return photos.filter(({entry,link})=>entry?.pic&&entry.type!=='Contoh'&&
@@ -21,8 +22,8 @@ globalThis.FloraSequence=(()=>{
   const m=entry?.segment?.measurement;
   if(!m||entry.type==='Contoh')return [];
   const values=link.view==='top'?[
-   ['Lebar',m.widthCm,'cm'],['Panjang',m.lengthCm,'cm'],['Luas proyeksi',m.areaCm2,'cm²']
-  ]:link.view==='side'&&link.height?[['Tinggi',m.ruler?.distanceCm,'cm']]:[];
+   [tr('Lebar','Width'),m.widthCm,'cm'],[tr('Panjang','Length'),m.lengthCm,'cm'],[tr('Luas proyeksi','Projected area'),m.areaCm2,'cm²']
+  ]:link.view==='side'&&link.height?[[tr('Tinggi','Height'),m.ruler?.distanceCm,'cm']]:[];
   return values.filter(([,v])=>Number.isFinite(v)&&v>0);
  }
  function compare(a,b){

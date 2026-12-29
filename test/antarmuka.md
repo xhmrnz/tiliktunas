@@ -79,3 +79,14 @@ Gunakan browser dengan ukuran desktop dan HP.
 
 53. Siapkan Riwayat dan Kebun di versi lama dengan profil browser khusus pengujian. Buka TilikTunas pada protokol, host dan port yang sama. Pastikan foto, tautan ke profil dan catatan perawatan tetap tersedia tanpa impor.
 54. Ikuti [langkah pembaruan HTML luring](../README.id.md#beralih-ke-tiliktunas) di profil uji. Periksa nama aplikasi di tab dan halaman awal, nama berkas ekspor berawalan `tiliktunas-` serta isi kedua cadangan setelah dipulihkan. Unduh `Marker-TilikTunas.pdf` dan pastikan dapat dibuka.
+
+## Bahasa dan tema
+
+Untuk versi 1.1.0, gunakan profil browser khusus pengujian. Uji situs statis dan server lokal. Ulangi pemeriksaan pada `TilikTunas.html` tanpa koneksi internet. Bandingkan hasil pada layar desktop dan lebar 320–390 px. Setiap alamat dapat memiliki penyimpanan tersendiri.
+
+55. Buka halaman awal tanpa parameter bahasa dan tanpa preferensi tersimpan. Periksa ikon bola dunia **ID**, judul **Pemindai tanaman** dan pilihan **Sistem**. Coba kedua pemilih dengan tombol Tab, panah dan Enter. Pastikan indikator fokus terlihat dan bilah atas tidak terpotong.
+56. Ubah tema perangkat saat halaman terbuka. Pada **Sistem**, tampilan harus mengikuti perubahan tanpa memuat ulang. Coba **Terang** lalu **Gelap**. Pada masing-masing pilihan, ganti kembali tema perangkat dan pastikan aplikasi mempertahankan tema pilihan. Periksa teks, grafik, formulir dan dialog. Foto dan warna masker harus tetap sama.
+57. Dari `#model/demo`, pilih **English** pada ikon bola dunia. Setelah halaman dimuat ulang, periksa rute, kode **EN**, judul tab, tombol dan pilihan **System**, **Light**, **Dark**. Bandingkan angka desimal dan format tanggal dengan Bahasa Indonesia di simulasi model dan proyeksi panen. Nilai dan satuan harus tetap sama.
+58. Unggah `public/sample0.webp`, lalu ganti bahasa saat meninjau foto. Batalkan pada peringatan dan pastikan foto serta bahasa awal bertahan. Coba lagi dan setujui peringatan. Periksa bahwa pemindaian yang belum disimpan hilang tanpa menambah entri Riwayat. Ulangi dari tampilan segmentasi.
+59. Simpan contoh di Riwayat serta profil dan catatan perawatan di Kebun. Pilih **English** dan **Dark**. Tutup dan buka lagi alamat yang sama di profil yang sama. Periksa bahwa pilihan bertahan dan data asli tetap utuh. Di penyimpanan browser, pastikan `tiliktunas-language` berisi `en` dan `tiliktunas-theme` berisi `dark`. Uji perubahan tema dari tab kedua yang berbagi penyimpanan.
+60. Coba alamat dengan akhiran `?lang=id#forecast/demo` saat preferensi bahasa berisi `en`. Periksa bahwa simulasi terbuka dalam Bahasa Indonesia. Di profil uji yang memblokir penyimpanan situs, ganti bahasa dan pastikan parameter `lang` mempertahankan bahasa yang dipilih setelah pemuatan ulang. Pastikan tema tetap dapat diganti pada halaman aktif.

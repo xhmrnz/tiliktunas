@@ -1,11 +1,11 @@
 // Use image coordinates for the selection, regardless of screen size.
 function openCrop(image, done) {
  const w=image.naturalWidth, h=image.naturalHeight;
- modal('<h2>Potong foto</h2><p>Tarik kotak pada foto untuk memilih area. Kamu juga bisa mengatur batasnya di bawah.</p><canvas id="cut"></canvas><div class="bounds"></div><p id="dims"></p>'+button('applyCrop','Gunakan potongan','Check','primary'));
+ modal('<h2>'+tr('Potong foto','Crop photo')+'</h2><p>'+tr('Tarik kotak pada foto untuk memilih area. Kamu juga bisa mengatur batasnya di bawah.','Drag a box on the photo to select an area, or adjust the edges below.')+'</p><canvas id="cut"></canvas><div class="bounds"></div><p id="dims"></p>'+button('applyCrop',tr('Gunakan potongan','Apply crop'),'Check','primary'));
  const canvas=$('#cut');
  canvas.width=w;canvas.height=h;
  const ctx=canvas.getContext('2d');
- const inputs=['Kiri','Atas','Kanan','Bawah'].map((name,i)=>{
+ const inputs=[tr('Kiri','Left'),tr('Atas','Top'),tr('Kanan','Right'),tr('Bawah','Bottom')].map((name,i)=>{
   const label=document.createElement('label');
   label.textContent=name;
   const input=document.createElement('input');
@@ -24,7 +24,7 @@ function openCrop(image, done) {
    ctx.lineWidth=Math.max(w,h)/150;ctx.strokeStyle='#c8ff8f';ctx.strokeRect(x,y,dx,dy)
   }
   $('#applyCrop').disabled=!valid;
-  $('#dims').textContent=valid?dx+' × '+dy+' piksel':'Pilih area yang lebih luas.';
+  $('#dims').textContent=valid?dx+' × '+dy+tr(' piksel',' pixels'):tr('Pilih area yang lebih luas.','Select a larger area.');
  }
  function locationOf(e){
   const box=canvas.getBoundingClientRect();

@@ -1,5 +1,7 @@
 // Capture only decoded, embedded stills. The camera, microphone and DOM are never recorded.
 globalThis.FloraVideo=(()=>{
+ const tr=globalThis.tr||(id=>id);
+ const uiLocale=globalThis.uiLocale||(()=>'id-ID');
  const formats=['video/webm;codecs=vp8','video/webm'];
  const mime=()=>formats.find(type=>MediaRecorder.isTypeSupported(type));
  function supported(){
@@ -7,9 +9,9 @@ globalThis.FloraVideo=(()=>{
    return typeof MediaRecorder==='function'&&typeof HTMLCanvasElement.prototype.captureStream==='function'&&!!mime();
   }catch{return false}
  }
- const dates=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
- const views={top:'Tampak atas',side:'Tampak samping',other:'Sudut lainnya'};
- const failure='Video tidak dapat dibuat. Coba lagi di tab yang aktif.';
+ const dates=new Intl.DateTimeFormat(uiLocale(),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ const views={top:tr('Tampak atas','Overhead view'),side:tr('Tampak samping','Side view'),other:tr('Sudut lainnya','Other angle')};
+ const failure=tr('Video tidak dapat dibuat. Coba lagi di tab yang aktif.','Could not create the video. Try again with this tab active.');
 
  function draw(ctx,img,link,index,count,demo){
   const w=960,h=626,scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);
@@ -26,7 +28,7 @@ globalThis.FloraVideo=(()=>{
   ctx.fillText('TilikTunas · Timelapse',30,654,310);
   ctx.font='20px DM, Arial, sans-serif';
   ctx.fillStyle='#c5e3cf';
-  ctx.fillText((demo?'Simulasi · ':'')+(views[link.view]||views.other),30,686,300);
+  ctx.fillText((demo?tr('Simulasi · ','Demo · '):'')+(views[link.view]||views.other),30,686,300);
   ctx.font='700 27px DM, Arial, sans-serif';
   ctx.fillStyle='#fff';
   ctx.textAlign='center';
@@ -41,15 +43,15 @@ globalThis.FloraVideo=(()=>{
  }
 
  async function record(frames,{fps=1,signal,onProgress,demo=false}={}){
-  const aborted=()=>new DOMException('Ekspor video dibatalkan.','AbortError');
+  const aborted=()=>new DOMException(tr('Ekspor video dibatalkan.','Video export canceled.'),'AbortError');
   if(signal?.aborted)throw aborted();
-  if(!supported())throw Error('Perekaman WebM tidak didukung browser ini.');
+  if(!supported())throw Error(tr('Perekaman WebM tidak didukung browser ini.','This browser does not support WebM recording.'));
   if(![.5,1,2,4].includes(fps)||!Array.isArray(frames)||!frames.length)
-   throw Error('Periksa kecepatan dan foto timelapse.');
+   throw Error(tr('Periksa kecepatan dan foto timelapse.','Check the timelapse speed and photos.'));
   frames=frames.map(f=>{
    if(typeof f?.entry?.pic!=='string'||!f.entry.pic.startsWith('data:image/jpeg;base64,/9j/')||
       !/^\d{4}-\d{2}-\d{2}$/.test(f.link?.date)||!Number.isFinite(Date.parse(f.link.date)))
-    throw Error('Foto atau tanggal tidak valid untuk timelapse.');
+    throw Error(tr('Foto atau tanggal tidak valid untuk timelapse.','Invalid timelapse photo or date.'));
    return {pic:f.entry.pic,link:{date:f.link.date,view:f.link.view}};
   });
   const canvas=document.createElement('canvas');
@@ -64,7 +66,7 @@ globalThis.FloraVideo=(()=>{
    const cancel=()=>finish(aborted());
    const fail=()=>finish(Error(failure));
    const visible=()=>{
-    if(document.hidden)finish(Error('Ekspor dihentikan. Biarkan tab TilikTunas aktif selama ekspor.'));
+    if(document.hidden)finish(Error(tr('Ekspor dihentikan. Biarkan tab TilikTunas aktif selama ekspor.','Export stopped. Keep the TilikTunas tab active during export.')));
    };
    function finish(error){
     if(done)return;
@@ -93,7 +95,7 @@ globalThis.FloraVideo=(()=>{
    // Keep only the next image decoded. Never skip a late frame to catch up.
    function preload(i){
     img=new Image();
-    img.onerror=()=>finish(Error('Foto ke-'+(i+1)+' tidak dapat dibaca.'));
+    img.onerror=()=>finish(Error(tr('Foto ke-','Photo ')+(i+1)+tr(' tidak dapat dibaca.',' could not be read.')));
     if(i===0)img.onload=start;
     img.src=frames[i].pic;
    }

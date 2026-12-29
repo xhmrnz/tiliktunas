@@ -1,7 +1,8 @@
 // Pure planar geometry. Image coordinates describe pixel edges, with (0, 0)
 // at the upper left. No canvas resampling is needed to measure the mask.
 globalThis.FloraMeasure = (() => {
-  const unstable = 'Perspektif terlalu miring. Ambil ulang foto tegak lurus bidang penanda.';
+  const tr = globalThis.tr || (id => id);
+  const unstable = tr('Perspektif terlalu miring. Ambil ulang foto tegak lurus bidang penanda.','The angle is too steep. Retake the photo perpendicular to the marker.');
   const length = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const cross = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
   const rectangle = (x, y, right, bottom) => [
@@ -11,7 +12,7 @@ globalThis.FloraMeasure = (() => {
   function checkPoint(point, width, height) {
     if (!Number.isFinite(point?.x) || !Number.isFinite(point.y) ||
         point.x < 0 || point.x > width || point.y < 0 || point.y > height) {
-      throw Error('Pilih titik di dalam gambar.');
+      throw Error(tr('Pilih titik di dalam gambar.','Select a point inside the image.'));
     }
   }
 
@@ -30,7 +31,7 @@ globalThis.FloraMeasure = (() => {
   // canonical marker order. The image y-axis points down, so turns are positive.
   function markerMap(points) {
     const sides = points.map((p, i) => length(p, points[(i+1)%4]));
-    if (Math.min(...sides) < 32) throw Error('Perbesar penanda ArUco agar setiap sisi mencapai 32 piksel.');
+    if (Math.min(...sides) < 32) throw Error(tr('Perbesar penanda ArUco agar setiap sisi mencapai 32 piksel.','Enlarge the ArUco marker so each side is at least 32 pixels.'));
     if (Math.max(...sides) > 4 * Math.min(...sides)) throw Error(unstable);
     for (let i = 0; i < 4; i++) {
       const turn = cross(points[i], points[(i+1)%4], points[(i+2)%4]);
@@ -69,20 +70,20 @@ globalThis.FloraMeasure = (() => {
 
   function calibration(input, width, height) {
     if (![width, height].every(n => Number.isSafeInteger(n) && n > 0)) {
-      throw Error('Ukuran gambar tidak valid.');
+      throw Error(tr('Ukuran gambar tidak valid.','Invalid image dimensions.'));
     }
     const {method, cm, points} = input || {};
     if (!Number.isFinite(cm) || cm < .1 || cm > 1000) {
-      throw Error('Masukkan panjang acuan antara 0,1 dan 1.000 cm.');
+      throw Error(tr('Masukkan panjang acuan antara 0,1 dan 1.000 cm.','Enter a reference length between 0.1 and 1,000 cm.'));
     }
     if (!['manual','aruco'].includes(method) || !Array.isArray(points) ||
         points.length !== (method === 'manual' ? 2 : 4)) {
-      throw Error('Lengkapi titik kalibrasi pada gambar.');
+      throw Error(tr('Lengkapi titik kalibrasi pada gambar.','Complete the calibration points in the image.'));
     }
     for (const p of points) checkPoint(p, width, height);
     if (method === 'manual') {
       const pixels = length(points[0], points[1]);
-      if (pixels < 20) throw Error('Pisahkan kedua titik acuan setidaknya 20 piksel.');
+      if (pixels < 20) throw Error(tr('Pisahkan kedua titik acuan setidaknya 20 piksel.','Place the reference points at least 20 pixels apart.'));
       const identity = [1,0,0, 0,1,0, 0,0,1];
       return {scale:cm/pixels, toPlane:identity, toImage:identity};
     }
@@ -97,14 +98,14 @@ globalThis.FloraMeasure = (() => {
     checkPoint(a, width, height);
     checkPoint(b, width, height);
     const cm = scale * length(project(toPlane, a.x, a.y), project(toPlane, b.x, b.y));
-    if (!Number.isFinite(cm) || cm <= 0) throw Error('Pilih dua titik ukur yang berbeda.');
+    if (!Number.isFinite(cm) || cm <= 0) throw Error(tr('Pilih dua titik ukur yang berbeda.','Select two different measurement points.'));
     return cm;
   }
 
   function analyze(mask, width, height, input) {
     const {scale, toPlane, toImage} = calibration(input, width, height);
     if (!(mask instanceof Uint8Array) || mask.length !== width * height) {
-      throw Error('Masker tidak sesuai dengan ukuran gambar.');
+      throw Error(tr('Masker tidak sesuai dengan ukuran gambar.','The mask dimensions do not match the image.'));
     }
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity, area = 0;
     // Each horizontal run of selected pixels is a rectangle. Its projected
@@ -113,7 +114,7 @@ globalThis.FloraMeasure = (() => {
       const offset = y * width;
       for (let x = 0; x < width;) {
         if (mask[offset+x] === 0) { x++; continue; }
-        if (mask[offset+x] !== 255) throw Error('Gunakan masker hitam putih.');
+        if (mask[offset+x] !== 255) throw Error(tr('Gunakan masker hitam putih.','Use a black-and-white mask.'));
         const start = x;
         while (x < width && mask[offset+x] === 255) x++;
         const a = project(toPlane, start, y);
@@ -127,7 +128,7 @@ globalThis.FloraMeasure = (() => {
         area += (cross(a,b,c) + cross(a,c,d)) / 2;
       }
     }
-    if (!area) throw Error('Belum ada area terpilih untuk diukur.');
+    if (!area) throw Error(tr('Belum ada area terpilih untuk diukur.','No area selected for measurement.'));
     const bounds = rectangle(left, top, right, bottom);
     checkPlane(toImage, bounds);
     return {

@@ -1,8 +1,8 @@
 // Display rounded lengths only at the UI boundary. Keep full precision in history.
 function physicalValue(value,unit='cm'){
  if(!Number.isFinite(value)||value<=0)return '—';
- if(value<.01)return '< 0,01 '+unit;
- return value.toLocaleString('id-ID',{maximumFractionDigits:value<1?2:1})+' '+unit;
+ if(value<.01)return tr('< 0,01 ','< 0.01 ')+unit;
+ return value.toLocaleString(uiLocale(),{maximumFractionDigits:value<1?2:1})+' '+unit;
 }
 
 function measurementDifference(measurement){
@@ -10,7 +10,7 @@ function measurementDifference(measurement){
  const estimate=axis==='ruler'?measurement.ruler.distanceCm:axis==='length'?measurement.lengthCm:measurement.widthCm;
  const error=Math.abs(estimate-actualCm);
  const ratio=100*error/actualCm;
- const rounded=ratio>0&&ratio<.05?'< 0,05%':percent(ratio);
+ const rounded=ratio>0&&ratio<.05?tr('< 0,05%','< 0.05%'):percent(ratio);
  return (error?physicalValue(error):'0 cm')+' ('+rounded+')';
 }
 
@@ -88,14 +88,14 @@ function createMeasurement(canvas,redraw,refreshButtons){
   config=options;
   const saved=config.previous;
   axis.value=saved?.validation?.axis||'width';
-  actual.value=saved?.validation?String(saved.validation.actualCm).replace('.',','):'';
+  actual.value=saved?.validation?String(saved.validation.actualCm).replace('.',tr(',','.')):'';
   comparison.open=false;
   // A history thumbnail uses different coordinates. Retain its real reference
   // length, but re-detect the marker or request new points on this image.
   const scale=saved||config.previewScale;
   method=scale?.method||'aruco';
   values={aruco:'5',manual:''};
-  if(scale)values[method]=String(scale.cm).replace('.',',');
+  if(scale)values[method]=String(scale.cm).replace('.',tr(',','.'));
   manual=saved?.method==='manual'?copy(saved.points):[];
   ruler=saved?.ruler?copy(saved.ruler.points):[];
   tool='reference';
@@ -105,7 +105,7 @@ function createMeasurement(canvas,redraw,refreshButtons){
  function setMode(show){
   panel.hidden=tools.hidden=!show;
   $('#pixelPanel').hidden=$('.segModes').hidden=$('.segDownloads').hidden=show;
-  $('#segTitle').textContent=show?'Ukur tanaman':'Segmentasi tanaman';
+  $('#segTitle').textContent=show?tr('Ukur tanaman','Measure plant'):tr('Segmentasi tanaman','Plant segmentation');
   pressed($('#segMeasure'),show);
   pressed($('#segPixels'),!show);
   overlay.toggleAttribute('hidden',!show);
@@ -122,9 +122,9 @@ function createMeasurement(canvas,redraw,refreshButtons){
   lengthInput.disabled=reference.disabled=rulerButton.disabled=$('#clearPoints').disabled=true;
   $('#calAuto').disabled=$('#calManual').disabled=true;
   comparison.hidden=true;
-  prompt.textContent='Memproses foto…';
+  prompt.textContent=tr('Memproses foto…','Processing photo…');
   status.textContent='';
-  help.textContent='Gunakan acuan yang berada pada bidang yang sama dengan tanaman.';
+  help.textContent=tr('Gunakan acuan yang berada pada bidang yang sama dengan tanaman.','Place the reference in the same plane as the plant.');
  }
  function receive(data){
   mask=data.mask;
@@ -151,10 +151,10 @@ function createMeasurement(canvas,redraw,refreshButtons){
   const raw=values[method].trim().replace(',','.');
   const cm=/^(?:\d+\.?\d*|\.\d+)$/.test(raw)?Number(raw):NaN;
   pressed($('#calAuto'),auto);pressed($('#calManual'),!auto);
-  $('#refLabel').textContent=auto?'Sisi hitam marker':'Panjang acuan';
+  $('#refLabel').textContent=auto?tr('Sisi hitam marker','Black square side'):tr('Panjang acuan','Reference length');
   const missing={
-   missing:'Marker tidak ditemukan.',multiple:'Ada lebih dari satu marker TilikTunas.',
-   unsupported:'Deteksi ArUco tidak tersedia.'
+   missing:tr('Marker tidak ditemukan.','Marker not found.'),multiple:tr('Ada lebih dari satu marker TilikTunas.','More than one TilikTunas marker detected.'),
+   unsupported:tr('Deteksi ArUco tidak tersedia.','ArUco detection unavailable.')
   }[marker.status]||'';
   blank();
   frame=null;
@@ -164,12 +164,12 @@ function createMeasurement(canvas,redraw,refreshButtons){
   if(enabled){
    const input={method,points:copy(points),cm};
    if(auto&&marker.status!=='found'){
-    notice=missing+' Gunakan satu marker TilikTunas atau pilih Dua titik.';
+    notice=missing+tr(' Gunakan satu marker TilikTunas atau pilih Dua titik.',' Use one TilikTunas marker or choose Two points.');
     problem=true;
    }else if(!auto&&points.length<2){
-    notice=(missing?missing+' ':'')+'Tandai dua ujung acuan, lalu isi panjang aslinya.';
+    notice=(missing?missing+' ':'')+tr('Tandai dua ujung acuan, lalu isi panjang aslinya.','Mark both ends of the reference and enter its actual length.');
    }else if(!summary.area){
-    notice='Belum ada area hijau. Atur sensitivitas atau gunakan gambar lain.';
+    notice=tr('Belum ada area hijau. Atur sensitivitas atau gunakan gambar lain.','No green area detected. Adjust sensitivity or try another image.');
    }else{
     try{
      const size=FloraMeasure.analyze(mask,summary.width,summary.height,input);
@@ -179,8 +179,8 @@ function createMeasurement(canvas,redraw,refreshButtons){
      wide.textContent=physicalValue(size.widthCm);
      long.textContent=physicalValue(size.lengthCm);
      area.textContent=physicalValue(size.areaCm2,'cm²');
-     notice=auto?'ArUco ID 0 terdeteksi. Pastikan panjang sisi sesuai hasil cetak.':
-      'Acuan '+physicalValue(cm)+' sepanjang '+Math.round(pointDistance(...points))+' px. Foto harus tegak lurus.';
+     notice=auto?tr('ArUco ID 0 terdeteksi. Pastikan panjang sisi sesuai hasil cetak.','ArUco ID 0 detected. Check that the side length matches your printout.'):
+      tr('Acuan ','Reference · ')+physicalValue(cm)+tr(' sepanjang ',' across ')+Math.round(pointDistance(...points))+tr(' px. Foto harus tegak lurus.',' px. Take the photo straight on.');
      if(ruler.length===2){
       const distanceCm=FloraMeasure.distance(...ruler,input,summary.width,summary.height);
       summary.measurement.ruler={points:copy(ruler),distanceCm};
@@ -201,12 +201,12 @@ function createMeasurement(canvas,redraw,refreshButtons){
   pressed(reference,!drawingRuler);pressed(rulerButton,drawingRuler);
   status.textContent=notice;
   status.classList.toggle('issue',problem);
-  prompt.textContent=editable?(selected.length===0?'Pilih titik awal':selected.length===1?'Pilih titik akhir':'Geser titik untuk menyesuaikan'):
-   valid?'Skala dari empat sudut marker':'Periksa acuan';
-  const edge=summary.touchesEdge?'Seleksi menyentuh tepi foto. ':'';
-  help.textContent=(config.simulation?'Simulasi dengan marker 5 cm. ':'')+edge+
-   (drawingRuler?'Untuk tinggi pada foto samping, tandai pangkal hingga pucuk. Letakkan acuan pada bidang yang sama.':
-    'Foto dari atas dengan acuan setinggi tajuk. Hasil mengikuti area hijau yang terlihat.');
+  prompt.textContent=editable?(selected.length===0?tr('Pilih titik awal','Select a start point'):selected.length===1?tr('Pilih titik akhir','Select an end point'):tr('Geser titik untuk menyesuaikan','Drag a point to adjust')):
+   valid?tr('Skala dari empat sudut marker','Scale from four marker corners'):tr('Periksa acuan','Check the reference');
+  const edge=summary.touchesEdge?tr('Seleksi menyentuh tepi foto. ','Selection touches the edge of the photo. '):'';
+  help.textContent=(config.simulation?tr('Simulasi dengan marker 5 cm. ','Demo with a 5 cm marker. '):'')+edge+
+   (drawingRuler?tr('Untuk tinggi pada foto samping, tandai pangkal hingga pucuk. Letakkan acuan pada bidang yang sama.','For height in a side view, mark the base and tip. Place the reference in the same plane.'):
+    tr('Foto dari atas dengan acuan setinggi tajuk. Hasil mengikuti area hijau yang terlihat.','Take an overhead photo with the reference at canopy height. Results reflect the visible green area.'));
   canvas.classList.toggle('pointSelection',active()&&editable);
   refreshButtons();
   render();
@@ -221,14 +221,14 @@ function createMeasurement(canvas,redraw,refreshButtons){
   const raw=actual.value.trim().replace(',','.');
   const actualCm=Number(raw);
   if(axis.value==='ruler'&&!measurement.ruler){
-   checkResult.textContent='Tandai kedua titik penggaris untuk membandingkan jarak.';
+   checkResult.textContent=tr('Tandai kedua titik penggaris untuk membandingkan jarak.','Mark both ruler points to compare distances.');
   }else if(!raw){
-   checkResult.textContent='Masukkan ukuran sebenarnya dalam cm pada arah yang sama.';
+   checkResult.textContent=tr('Masukkan ukuran sebenarnya dalam cm pada arah yang sama.','Enter the actual measurement in cm in the same direction.');
   }else if(!/^(?:\d+\.?\d*|\.\d+)$/.test(raw)||actualCm<=0||actualCm>10000){
-   checkResult.textContent='Pembanding harus lebih dari 0 dan maksimal 10.000 cm. Nilai ini belum disimpan.';
+   checkResult.textContent=tr('Pembanding harus lebih dari 0 dan maksimal 10.000 cm. Nilai ini belum disimpan.','Enter a measurement above 0 and up to 10,000 cm. This value has not been saved.');
   }else{
    measurement.validation={axis:axis.value,actualCm};
-   checkResult.textContent='Selisih absolut '+measurementDifference(measurement);
+   checkResult.textContent=tr('Selisih absolut ','Absolute error · ')+measurementDifference(measurement);
   }
  }
  actual.oninput=()=>{updateComparison();refreshButtons()};
@@ -236,10 +236,10 @@ function createMeasurement(canvas,redraw,refreshButtons){
  function incomplete(){
   if(!summary)return '';
   if(!summary.measurement){
-   return config.previous?'Lengkapi kalibrasi di Ukur dalam cm agar hasil lama tetap tersimpan.':'';
+   return config.previous?tr('Lengkapi kalibrasi di Ukur dalam cm agar hasil lama tetap tersimpan.','Complete calibration in Measure in cm to keep previous results.'):'';
   }
-  if(ruler.length&&!summary.measurement.ruler)return 'Lengkapi dua titik penggaris atau hapus keduanya.';
-  if(actual.value.trim()&&!summary.measurement.validation)return 'Perbaiki atau kosongkan nilai pembanding pada Ukur dalam cm.';
+  if(ruler.length&&!summary.measurement.ruler)return tr('Lengkapi dua titik penggaris atau hapus keduanya.','Set both ruler points or clear them.');
+  if(actual.value.trim()&&!summary.measurement.validation)return tr('Perbaiki atau kosongkan nilai pembanding pada Ukur dalam cm.','Correct or clear the comparison value in Measure in cm.');
   return '';
  }
  function render(){

@@ -2,7 +2,8 @@
 function createLibrary(){
  const search=$('#search'),filter=$('#filter'),backup=$('#backup'),entries=$('#entries');
  const warning=$('#storageWarning'),transfer=$('.transfer');
- const date=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ const resultCount=n=>n+tr(' hasil',n===1?' result':' results');
+ const date=new Intl.DateTimeFormat(uiLocale(),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
  let state=FloraHistory.read(),savedOnly=false;
 
  function write(records){
@@ -24,7 +25,7 @@ function createLibrary(){
   if(!update)state=FloraHistory.read();
   const exists=state.records.some(row=>row.id===entry.id);
   if(exists!==update){
-   toast('Riwayat sudah berubah. Buka kembali Riwayat untuk melihat hasil terbaru.');
+   toast(tr('Riwayat sudah berubah. Buka kembali Riwayat untuk melihat hasil terbaru.','History has changed. Reopen History to see the latest results.'));
    return false;
   }
   return write([entry,...state.records.filter(row=>row.id!==entry.id)]);
@@ -39,17 +40,17 @@ function createLibrary(){
   const term=search.value.trim().toLowerCase();
   const all=state.records.filter(row=>!savedOnly||row.saved);
   const list=all.filter(row=>(!filter.value||row.type===filter.value)&&
-   (!term||row.results.some(item=>[item.name,item.latin,item.family].some(text=>text?.toLowerCase().includes(term)))));
-  $('#count').textContent=(list.length===all.length?list.length:list.length+' dari '+all.length)+' hasil';
+   (!term||[scanDisplay(row),...row.results].some(item=>[item.name,item.latin,item.family].some(text=>text?.toLowerCase().includes(term)))));
+  $('#count').textContent=(list.length===all.length?'':list.length+tr(' dari ',' of '))+resultCount(all.length);
   if(!list.length){
-   const title=all.length?'Tidak ada hasil yang cocok':savedOnly?'Belum ada tanaman tersimpan':'Belum ada pemindaian';
+   const title=all.length?tr('Tidak ada hasil yang cocok','No matching results'):savedOnly?tr('Belum ada tanaman tersimpan','No saved plants yet'):tr('Belum ada pemindaian','No scans yet');
    entries.innerHTML='<div class="empty">'+icons.Sprout+'<h2>'+title+'</h2>'+
-    (all.length?button('reset','Hapus filter','RotateCcw'):button('first','Buka pemindai','ScanLine','primary'))+'</div>';
+    (all.length?button('reset',tr('Hapus filter','Clear filters'),'RotateCcw'):button('first',tr('Buka pemindai','Open scanner'),'ScanLine','primary'))+'</div>';
    if(all.length)on('reset',reset);
    else on('first',()=>location.hash='#scan');
    return;
   }
-  entries.innerHTML=list.map(x=>card(x.results[0],photoFor(x),x.type+' · '+date.format(x.id),x.saved)).join('');
+  entries.innerHTML=list.map(x=>card(scanDisplay(x),photoFor(x),scanType(x.type)+' · '+date.format(x.id),x.saved)).join('');
   entries.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
    history.pushState(null,'','#scan');
    route();
@@ -67,15 +68,16 @@ function createLibrary(){
  }
  function recover(){
   const {raw,records}=state;
-  modal('<h2>Pulihkan riwayat?</h2><p>TilikTunas dapat membaca '+records.length+' hasil. Pemulihan akan mengganti data lama dengan hasil yang terbaca dan menghapus bagian yang rusak. Unduh salinan asli terlebih dahulu jika ingin menyimpannya.</p>'+
-   button('downloadOriginal','Unduh data asli','Upload')+button('repair','Pulihkan '+records.length+' hasil','RotateCcw','primary'));
+  modal('<h2>'+tr('Pulihkan riwayat?','Recover history?')+'</h2><p>'+tr('TilikTunas dapat membaca ','TilikTunas can read ')+resultCount(records.length)+
+   tr('. Pemulihan akan mengganti data lama dengan hasil yang terbaca dan menghapus bagian yang rusak. Unduh salinan asli terlebih dahulu jika ingin menyimpannya.','. Recovery replaces the old data with readable results and removes damaged records. Download a copy first to keep the original data.')+'</p>'+
+   button('downloadOriginal',tr('Unduh data asli','Download original data'),'Upload')+button('repair',tr('Pulihkan ','Recover ')+resultCount(records.length),'RotateCcw','primary'));
   on('downloadOriginal',()=>download(raw,'asli'));
   on('repair',()=>{
    dialog.close();
    try{
     FloraHistory.repair(raw,records);
     open(false);
-    toast('Riwayat dipulihkan.');
+    toast(tr('Riwayat dipulihkan.','History recovered.'));
    }catch(e){toast(e.message)}
   });
  }
@@ -91,10 +93,10 @@ function createLibrary(){
   $('#exportHistory').disabled=!state.records.length;
   $('#importHistory').disabled=!!state.issue;
   if(state.issue==='blocked'){
-   warning.textContent='Penyimpanan browser diblokir. Izinkan penyimpanan situs untuk membuka dan menyimpan hasil.';
+   warning.textContent=tr('Penyimpanan browser diblokir. Izinkan penyimpanan situs untuk membuka dan menyimpan hasil.','Browser storage is blocked. Allow site storage to open and save results.');
   }else if(state.issue){
-   warning.innerHTML='<p>Sebagian riwayat tidak dapat dibaca. Data asli tetap disimpan sampai kamu memilih pemulihan.</p>'+
-    (saved?'<a href="#history">Buka Riwayat</a>':button('recover','Tinjau pemulihan','RotateCcw'));
+   warning.innerHTML='<p>'+tr('Sebagian riwayat tidak dapat dibaca. Data asli tetap disimpan sampai kamu memilih pemulihan.','Part of your history cannot be read. Your original data stays in place until you choose to recover it.')+'</p>'+
+    (saved?'<a href="#history">'+tr('Buka Riwayat','Open History')+'</a>':button('recover',tr('Tinjau pemulihan','Review recovery'),'RotateCcw'));
    if(!saved)on('recover',recover);
   }
   reset();
@@ -103,8 +105,9 @@ function createLibrary(){
  search.oninput=filter.onchange=render;
  on('exportHistory',()=>{
   const {records}=state;
-  modal('<h2>Ekspor riwayat</h2><p>File JSON berisi seluruh '+records.length+' hasil yang terbaca, termasuk pratinjau foto pribadi dan penanda Tersimpan. Jaga kerahasiaan file ini.</p>'+
-   button('download','Unduh cadangan','Upload','primary'));
+  modal('<h2>'+tr('Ekspor riwayat','Export history')+'</h2><p>'+tr('File JSON berisi seluruh ','The JSON file contains ')+resultCount(records.length)+
+   tr(' yang terbaca, termasuk pratinjau foto pribadi dan penanda Tersimpan. Jaga kerahasiaan file ini.',', including personal photo previews and bookmarks. Keep this file private.')+'</p>'+
+   button('download',tr('Unduh cadangan','Download backup'),'Upload','primary'));
   on('download',()=>{
    dialog.close();
    try{download(FloraHistory.exportJSON(records),'riwayat')}catch(e){toast(e.message)}
@@ -115,38 +118,40 @@ function createLibrary(){
   const file=backup.files[0];
   backup.value='';
   if(!file)return;
-  if(file.size>FloraHistory.maxBytes)return toast('Pilih file JSON hingga 12 MiB.');
+  if(file.size>FloraHistory.maxBytes)return toast(tr('Pilih file JSON hingga 12 MiB.','Select a JSON file up to 12 MiB.'));
   const id=generation;
   try{
    const text=await file.text();
    if(generation!==id||dialog.open)return;
    const original=state;
    const merged=FloraHistory.merge(state.records,text);
-   if(!merged.added)return toast('Tidak ada hasil baru. '+merged.skipped+' duplikat dilewati.');
-   modal('<h2>Impor riwayat?</h2><p>'+merged.added+' hasil baru akan ditambahkan. '+merged.skipped+' duplikat dilewati. Semua hasil lama tetap ada.</p>'+
-    button('acceptImport','Tambahkan hasil','Check','primary'));
+   const skipped=merged.skipped+tr(' duplikat dilewati.',merged.skipped===1?' duplicate skipped.':' duplicates skipped.');
+   if(!merged.added)return toast(tr('Tidak ada hasil baru. ','No new results. ')+skipped);
+   modal('<h2>'+tr('Impor riwayat?','Import history?')+'</h2><p>'+merged.added+tr(' hasil baru akan ditambahkan. ',merged.added===1?' new result will be added. ':' new results will be added. ')+
+    skipped+tr(' Semua hasil lama tetap ada.',' Your existing results will be kept.')+'</p>'+
+    button('acceptImport',tr('Tambahkan hasil','Add results'),'Check','primary'));
    on('acceptImport',()=>{
     dialog.close();
-    if(original!==state)return toast('Riwayat sudah berubah. Ulangi impor.');
+    if(original!==state)return toast(tr('Riwayat sudah berubah. Ulangi impor.','History has changed. Import the file again.'));
     if(write(merged.records)){
      open(false);
-     toast(merged.added+' hasil ditambahkan.');
+     toast(resultCount(merged.added)+tr(' ditambahkan.',' added.'));
     }
    });
-  }catch(e){toast(e.message||'Cadangan tidak dapat dibaca.')}
+  }catch(e){toast(e.message||tr('Cadangan tidak dapat dibaca.','Unable to read the backup.'))}
  };
  addEventListener('storage',e=>{
   if(e.key!==null&&e.key!=='flora-v1')return;
   if(!$('#validation').hidden){
    if(dialog.open)dialog.close();
    trials.refresh();
-   toast('Riwayat diperbarui dari tab lain.');
+   toast(tr('Riwayat diperbarui dari tab lain.','History updated from another tab.'));
    return;
   }
   if($('#library').hidden)return;
   if(dialog.open)dialog.close();
   open(savedOnly);
-  toast('Riwayat diperbarui dari tab lain.');
+  toast(tr('Riwayat diperbarui dari tab lain.','History updated from another tab.'));
  });
  function exportEntry(entry){
   try{download(FloraHistory.exportJSON([entry]),'hasil')}catch(e){toast(e.message)}

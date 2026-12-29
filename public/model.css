@@ -1,11 +1,11 @@
 /* Estimation shares the dataset chart and summary styles. */
 .dsActions,.modelPages{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-#datasetModel{color:var(--green);border-color:#bcd5bf}
+#datasetModel{color:var(--green);border-color:var(--strong-line,#bcd5bf)}
 #modelView .gardenBar{justify-content:space-between}
 #modelView .gardenBar button{font-size:14px}
 #modelBack svg,#modelExport svg,#prevModel svg{transform:rotate(180deg)}
 #modelView label{display:block;font-size:14px;font-weight:700;min-width:0}
-#modelView input,#modelView select{display:block;min-width:0;max-width:100%;width:100%;margin-top:7px;border:1px solid #ccdbce;border-radius:12px;background:white;padding:11px;color:var(--ink);font:400 16px DM,Arial,sans-serif;text-overflow:ellipsis;min-height:46px}
+#modelView input,#modelView select{display:block;min-width:0;max-width:100%;width:100%;margin-top:7px;border:1px solid var(--subtle-line,#ccdbce);border-radius:12px;background:var(--surface);padding:11px;color:var(--ink);font:400 16px DM,Arial,sans-serif;text-overflow:ellipsis;min-height:46px}
 #modelView select{cursor:pointer}
 #modelView #modelSeries{width:auto;font-size:14px;padding:8px;min-height:38px;margin:0}
 .modelSetup{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(140px,.65fr) auto;align-items:end;gap:20px;padding:20px 24px}
@@ -14,24 +14,24 @@
 #modelTrain{min-height:46px}
 #modelView .modelHint,#modelView .modelFine,#modelView .modelGraph p{font-size:14px;margin:11px 0 0;line-height:1.55}
 #modelResult{margin-top:18px;overflow-wrap:anywhere}
-#modelView p.modelWarning{padding:14px 16px;background:#fff0d6;color:#754709;border-radius:14px;margin-top:16px;font-size:15px}
+#modelView p.modelWarning{padding:14px 16px;background:var(--warn,#fff0d6);color:var(--warn-text,#754709);border-radius:14px;margin-top:16px;font-size:15px}
 .modelReview{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:20px;margin:20px 0}
 #modelPlot{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 #modelPlot .dsDots>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #modelPlot .dsGraph{grid-template-rows:210px auto}
-#modelPlot .dsXTicks span{white-space:nowrap;overflow-wrap:normal}
+#modelPlot .dsXTicks span{var(--surface)-space:nowrap;overflow-wrap:normal}
 #modelReading{min-height:43px}
 #modelTry label{margin-top:16px}
 #modelTry #modelLimits{display:block;margin:6px 0 16px}
 #modelPreview{margin-top:10px;display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.55}
-#modelPreview img{width:76px;height:60px;object-fit:contain;border-radius:10px;background:#f0f5ec}
+#modelPreview img{width:76px;height:60px;object-fit:contain;border-radius:10px;background:var(--soft,#f0f5ec)}
 #modelPredict{width:100%}
-#modelEstimate{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#e7f5dc;color:#174c2d;border-radius:15px;padding:16px;margin-top:16px;font-size:14px;font-weight:700}
+#modelEstimate{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--tint,#e7f5dc);color:var(--accent-text,#174c2d);border-radius:15px;padding:16px;margin-top:16px;font-size:14px;font-weight:700}
 #modelEstimate strong{font-size:28px;letter-spacing:-1px;line-height:1.25}
 .modelNotes p{max-width:95ch;font-size:15px}
 #modelDetails{margin-top:16px;border-top:1px solid var(--line);padding:18px 0 0}
 #modelDetails summary{font-weight:700;color:var(--green);cursor:pointer}
-.modelFormula{margin:14px 0;padding:14px;background:#f2f7ef;border-radius:12px;font-weight:700}
+.modelFormula{margin:14px 0;padding:14px;background:var(--soft,#f2f7ef);border-radius:12px;font-weight:700}
 #modelTable table{width:100%;border-spacing:0;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;table-layout:fixed}
 #modelTable th,#modelTable td{border-bottom:1px solid var(--line);padding:10px 5px;vertical-align:top}
 #modelTable tr>:first-child{text-align:left;width:40%}

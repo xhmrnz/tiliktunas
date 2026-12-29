@@ -51,7 +51,7 @@ async function checkError(response, status, code) {
 test('static assets, local mode and private config', async t => {
   const {request, identify, provider} = await start(t, '   ');
   assert.equal((await (await request('/api/status')).json()).ready, false);
-  for (const path of ['/','/dm400.woff','/plant.webp','/cloud.js','/history.js','/library.js','/aruco.js','/measure-core.js','/measure.js','/app.js','/crop.js','/style.css','/icons.js','/sample1.webp']) {
+  for (const path of ['/','/dm400.woff','/plant.webp','/cloud.js','/history.js','/library.js','/aruco.js','/measure-core.js','/measure.js','/app.js','/crop.js','/style.css','/appearance.css','/preferences.js','/interface.js','/icons.js','/sample1.webp']) {
     assert.equal((await request(path)).status, 200);
   }
   for (const path of ['/.env','/../.env','/server.js','/package.json']) {
@@ -64,6 +64,16 @@ test('static assets, local mode and private config', async t => {
   assert.equal((await request('/output/pdf/Marker-TilikTunas.pdf')).status,404);
   await checkError(await identify(), 503, 'KEY_MISSING');
   assert.equal(provider.mock.callCount(), 0);
+});
+
+test('identification localizes error messages without changing error codes', async t => {
+  const {identify, provider} = await start(t, '');
+  for (const [locale, expected] of [['en-US','PLANTNET_API_KEY is not configured.'],['id-ID','PLANTNET_API_KEY belum diatur.']]) {
+    const response = await identify({headers:{...jpeg.headers, 'Accept-Language':locale}});
+    assert.equal(response.headers.get('content-language'),locale.slice(0,2));
+    assert.equal(await checkError(response,503,'KEY_MISSING'),expected);
+  }
+  assert.equal(provider.mock.callCount(),0);
 });
 
 test('old marker links deliver the same current printable TilikTunas PDF', async t => {

@@ -1,19 +1,19 @@
 // Weights belong to an individual, on an observation day. The scale reading is
 // independent of its optional image links and must survive losing either photo.
 function createWeights({state,save,form,field,select,dayField,confirmAction,date,renderPlant,go}){
- const parts={shoot:'Tajuk tanpa akar',whole:'Tanaman beserta akar',other:'Bagian lain'};
- const status={ready:'Siap ekspor',unpaired:'Belum dipasangkan',missing:'Foto tidak tersedia',
-  mismatch:'Periksa pasangan',uncalibrated:'Tanpa kalibrasi',edge:'Area menyentuh tepi'};
+ const parts={shoot:tr('Tajuk tanpa akar','Shoots without roots'),whole:tr('Tanaman beserta akar','Whole plant with roots'),other:tr('Bagian lain','Other part')};
+ const status={ready:tr('Siap ekspor','Ready to export'),unpaired:tr('Belum dipasangkan','Unpaired'),missing:tr('Foto tidak tersedia','Photo unavailable'),
+  mismatch:tr('Periksa pasangan','Check pairing'),uncalibrated:tr('Tanpa kalibrasi','Uncalibrated'),edge:tr('Area menyentuh tepi','Touches edge')};
  const hints={
-  ready:'Ukuran foto dan berat ini siap diekspor.',
-  unpaired:'Pilih foto atas dari galeri pada tanggal timbang. Kamu dapat menyimpan berat dulu.',
-  missing:'Pulihkan foto lewat impor Riwayat atau pilih foto lain.',
-  mismatch:'Periksa kembali tanaman, tanggal, dan sudut foto.',
-  uncalibrated:'Gunakan hasil terukur dalam cm. Foto samping perlu garis tinggi yang dikonfirmasi.',
-  edge:'Gunakan foto dengan seluruh tanaman di dalam bingkai.'
+  ready:tr('Ukuran foto dan berat ini siap diekspor.','The photo measurements and weight are ready to export.'),
+  unpaired:tr('Pilih foto atas dari galeri pada tanggal timbang. Kamu dapat menyimpan berat dulu.','Choose an overhead photo from the gallery taken on the weighing date. You can save the weight first.'),
+  missing:tr('Pulihkan foto lewat impor Riwayat atau pilih foto lain.','Import a History backup to restore the photo or choose another one.'),
+  mismatch:tr('Periksa kembali tanaman, tanggal, dan sudut foto.','Check the plant, date and photo angle.'),
+  uncalibrated:tr('Gunakan hasil terukur dalam cm. Foto samping perlu garis tinggi yang dikonfirmasi.','Use measurements in cm. For side photos, confirm the height line.'),
+  edge:tr('Gunakan foto dengan seluruh tanaman di dalam bingkai.','Use a photo with the entire plant in the frame.')
  };
- const fmt=new Intl.NumberFormat('id-ID',{maximumFractionDigits:3});
- const grams=n=>(n<.001?'< 0,001':fmt.format(n))+' g';
+ const fmt=new Intl.NumberFormat(uiLocale(),{maximumFractionDigits:3});
+ const grams=n=>(n<.001?tr('< 0,001','< 0.001'):fmt.format(n))+' g';
  const badge=key=>'<span class="sampleBadge '+key+'">'+status[key]+'</span>';
  const readId=el=>el.value===''?null:Number(el.value);
  const value=id=>$('#'+id).value.trim();
@@ -44,35 +44,35 @@ function createWeights({state,save,form,field,select,dayField,confirmAction,date
   const labels=weights.filter(w=>w.plantId===plant.id);
   const dateValue=old?.date||availableDay(plant,labels);
   const part=old?.part||labels[0]?.part||'shoot';
-  const dateControl=dayField('weightDate','Tanggal timbang',dateValue,plant.planted);
-  const weightText=old?old.grams.toLocaleString('id-ID',{useGrouping:false,maximumSignificantDigits:17}):'';
+  const dateControl=dayField('weightDate',tr('Tanggal timbang','Weighing date'),dateValue,plant.planted);
+  const weightText=old?old.grams.toLocaleString(uiLocale(),{useGrouping:false,maximumSignificantDigits:17}):'';
   const body='<p class="weightPlant">'+heading(plant)+'</p>'+
-   '<div class="gardenFields">'+dateControl+field('weightTime','Jam lokal (opsional)',old?.time||'','type="time"')+'</div>'+
-   '<div class="gardenFields">'+field('weightGrams','Berat segar (g)',weightText,'inputmode="decimal" required maxlength="22" autocomplete="off" placeholder="Contoh 125,5"')+
-    select('weightPart','Bagian yang ditimbang',Object.entries(parts),part)+'</div>'+
-   '<p class="weightHelp">Timbang tanpa pot, media tanam, atau air bebas.</p>'+
+   '<div class="gardenFields">'+dateControl+field('weightTime',tr('Jam lokal (opsional)','Local time (optional)'),old?.time||'','type="time"')+'</div>'+
+   '<div class="gardenFields">'+field('weightGrams',tr('Berat segar (g)','Fresh weight (g)'),weightText,'inputmode="decimal" required maxlength="22" autocomplete="off" placeholder="'+tr('Contoh 125,5','e.g. 125.5')+'"')+
+    select('weightPart',tr('Bagian yang ditimbang','Plant part weighed'),Object.entries(parts),part)+'</div>'+
+   '<p class="weightHelp">'+tr('Timbang tanpa pot, media tanam, atau air bebas.','Weigh without the pot, growing medium or excess water.')+'</p>'+
    '<label class="gardenCheck"><input type="checkbox" id="weightHarvest"'+(old?.harvest?' checked':'')+
-    '>Panen akhir · hentikan pengingat perawatan</label>'+
-   '<h3>Foto pengukuran</h3><p class="weightHelp">Pilih foto tanaman ini yang diambil pada hari timbang, sebelum dipanen.</p>'+
-   '<div class="gardenFields">'+select('weightTop','Foto atas',[])+select('weightSide','Foto samping (opsional)',[])+'</div>'+
+    '>'+tr('Panen akhir · hentikan pengingat perawatan','Final harvest · stop care reminders')+'</label>'+
+   '<h3>'+tr('Foto pengukuran','Measurement photos')+'</h3><p class="weightHelp">'+tr('Pilih foto tanaman ini yang diambil pada hari timbang, sebelum dipanen.','Choose photos of this plant taken on the weighing date before harvest.')+'</p>'+
+   '<div class="gardenFields">'+select('weightTop',tr('Foto atas','Overhead photo'),[])+select('weightSide',tr('Foto samping (opsional)','Side photo (optional)'),[])+'</div>'+
    '<div id="weightPair" role="status"></div>'+
-   field('weightNote','Catatan (opsional)',old?.note||'','maxlength="180" placeholder="Misalnya, bagian yang ditimbang"');
-  form(old?'Ubah berat':'Catat berat',body,'weightSubmit',old?'Simpan perubahan':'Simpan berat',()=>{
+   field('weightNote',tr('Catatan (opsional)','Notes (optional)'),old?.note||'','maxlength="180" placeholder="'+tr('Misalnya, bagian yang ditimbang','e.g. which part you weighed')+'"');
+  form(old?tr('Ubah berat','Edit weight'):tr('Catat berat','Record weight'),body,'weightSubmit',old?tr('Simpan perubahan','Save changes'):tr('Simpan berat','Save weight'),()=>{
    const raw=value('weightGrams').replace(',','.');
    if(!/^(?:\d+\.?\d*|\.\d+)$/.test(raw)||!(Number(raw)>0&&Number(raw)<=1000000)){
-    throw Error('Masukkan berat lebih dari 0 hingga 1.000.000 g. Gunakan koma atau titik sebagai tanda desimal.');
+    throw Error(tr('Masukkan berat lebih dari 0 hingga 1.000.000 g. Gunakan koma atau titik sebagai tanda desimal.','Enter a weight greater than 0 and up to 1,000,000 g. Use a period or comma as the decimal separator.'));
    }
    const w={...draft(),id:old?.id||crypto.randomUUID(),grams:Number(raw),time:value('weightTime'),
     part:value('weightPart'),harvest:$('#weightHarvest').checked,note:value('weightNote')};
    save({...data,weights:[w,...weights.filter(item=>item.id!==w.id)]});
    after();
-   toast(w.harvest?'Panen akhir disimpan. Pengingat perawatan dihentikan.':'Berat aktual disimpan.');
+   toast(w.harvest?tr('Panen akhir disimpan. Pengingat perawatan dihentikan.','Final harvest saved. Care reminders stopped.'):tr('Berat aktual disimpan.','Measured weight saved.'));
   });
   const day=$('#weightDate'),top=$('#weightTop'),side=$('#weightSide');
   if(last){
    day.max=FloraDays.shift(last.date,-1);
    $('#weightHarvest').disabled=true;
-   $('#weightHarvest').nextSibling.textContent='Panen akhir sudah dicatat pada '+date(last.date)+'.';
+   $('#weightHarvest').nextSibling.textContent=tr('Panen akhir sudah dicatat pada ','Final harvest was already recorded on ')+date(last.date)+'.';
   }
   function draft(){
    return {plantId:plant.id,date:day.value,topId:readId(top),sideId:readId(side)};
@@ -82,7 +82,7 @@ function createWeights({state,save,form,field,select,dayField,confirmAction,date
    links.forEach(({scanId},i)=>{
     const entry=scans.get(scanId),m=entry?.segment?.measurement;
     const size=el===top?m?.areaCm2:m?.ruler?.distanceCm;
-    const label=!entry?'Foto hilang':size?physicalValue(size,el===top?'cm²':'cm'):'Tanpa ukuran';
+    const label=!entry?tr('Foto hilang','Missing photo'):size?physicalValue(size,el===top?'cm²':'cm'):tr('Tanpa ukuran','No measurements');
     const opt=new Option('#'+(i+1)+' · '+label,String(scanId));
     opt.disabled=!entry&&scanId!==original;
     options.push(opt);
@@ -96,9 +96,9 @@ function createWeights({state,save,form,field,select,dayField,confirmAction,date
    const linkable=top.options.length>1;
    const images=[w.topId,w.sideId].map(id=>id==null?null:scans.get(id)).filter(Boolean);
    const issue=FloraDataset.pairStatus(w,data.links,scans);
-   const text=!linkable?'Belum ada foto atas di galeri pada tanggal ini. Berat tetap bisa disimpan.':hints[issue];
-   info.innerHTML=images.map(o=>'<img alt="Pratinjau foto terpilih" src="'+esc(o.pic)+'">').join('')+
-    '<span>'+esc(text)+(old?.topId!=null&&w.topId===null?' Tautan lama akan dilepas.':'')+'</span>';
+   const text=!linkable?tr('Belum ada foto atas di galeri pada tanggal ini. Berat tetap bisa disimpan.','No overhead photo in the gallery for this date. You can still save the weight.'):hints[issue];
+   info.innerHTML=images.map(o=>'<img alt="'+tr('Pratinjau foto terpilih','Selected photo preview')+'" src="'+esc(o.pic)+'">').join('')+
+    '<span>'+esc(text)+(old?.topId!=null&&w.topId===null?tr(' Tautan lama akan dilepas.',' The previous photo will be unlinked.'):'')+'</span>';
   }
   function updateSide(){
    side.disabled=top.value===''||side.options.length===1;
@@ -107,8 +107,8 @@ function createWeights({state,save,form,field,select,dayField,confirmAction,date
   }
   function refresh(){
    const links=data.links.filter(l=>l.plantId===plant.id&&l.date===day.value);
-   choices(top,links.filter(l=>l.view==='top'),'Tanpa foto',old?.topId);
-   choices(side,links.filter(l=>l.view==='side'&&l.height),'Tanpa tinggi',old?.sideId);
+   choices(top,links.filter(l=>l.view==='top'),tr('Tanpa foto','No photo'),old?.topId);
+   choices(side,links.filter(l=>l.view==='side'&&l.height),tr('Tanpa tinggi','No height'),old?.sideId);
    updateSide();
   }
   day.oninput=refresh;
@@ -116,13 +116,13 @@ function createWeights({state,save,form,field,select,dayField,confirmAction,date
   side.onchange=showPair;
   refresh();
   if(old){
-   $('#details').insertAdjacentHTML('beforeend',button('weightRemove','Hapus penimbangan','Trash2','gardenDanger'));
-   on('weightRemove',()=>confirmAction('Hapus penimbangan?',grams(old.grams)+' pada '+date(old.date)+
-    ' akan dihapus. Foto tetap di galeri.'+(old.harvest?' Jadwal perawatan diaktifkan kembali.':''),
-    'confirmWeightRemove','Hapus penimbangan',()=>{
+   $('#details').insertAdjacentHTML('beforeend',button('weightRemove',tr('Hapus penimbangan','Delete weight'),'Trash2','gardenDanger'));
+   on('weightRemove',()=>confirmAction(tr('Hapus penimbangan?','Delete weight?'),grams(old.grams)+tr(' pada ',' on ')+date(old.date)+
+    tr(' akan dihapus. Foto tetap di galeri.',' will be deleted. Photos will stay in the gallery.')+(old.harvest?tr(' Jadwal perawatan diaktifkan kembali.',' Care reminders will resume.'):''),
+    'confirmWeightRemove',tr('Hapus penimbangan','Delete weight'),()=>{
      save({...data,weights:weights.filter(w=>w.id!==old.id)});
      after();
-     toast('Penimbangan dihapus.');
+     toast(tr('Penimbangan dihapus.','Weight deleted.'));
     }));
   }
  }
@@ -131,14 +131,14 @@ function createWeights({state,save,form,field,select,dayField,confirmAction,date
   const records=preview?[]:FloraDataset.rows(data,scans).filter(r=>r.plant.id===plant.id);
   const labels=records.map(r=>r.weight);
   const settled=labels.some(w=>w.harvest);
-  const btn=button('weightAdd',settled?'Catat berat sebelumnya':'Catat berat','Bookmark','primary');
+  const btn=button('weightAdd',settled?tr('Catat berat sebelumnya','Record earlier weight'):tr('Catat berat','Record weight'),'Bookmark','primary');
   const list=records.map(({weight:w,status:key})=>'<button type="button" data-weight="'+w.id+'">'+
     '<span><b>'+grams(w.grams)+'</b><small>'+date(w.date)+(w.time?' · '+w.time:'')+'</small></span>'+
-    '<span class="weightPartName">'+parts[w.part]+(w.harvest?' · Panen akhir':'')+'</span>'+badge(key)+icons.ChevronRight+'</button>').join('');
-  const intro=preview?'Buka contoh dataset untuk melihat pasangan foto dan berat simulasi.':
-   'Masukkan berat hasil timbangan, lalu pasangkan dengan foto dari hari yang sama.';
-  $('#weightPanel').innerHTML='<div class="gardenSubhead"><h2>Berat dan panen</h2><div class="weightActions">'+
-    button('plantDataset',preview?'Contoh dataset':'Dataset berat','Grid2X2')+(preview||!availableDay(plant,labels)?'':btn)+'</div></div>'+
+    '<span class="weightPartName">'+parts[w.part]+(w.harvest?tr(' · Panen akhir',' · Final harvest'):'')+'</span>'+badge(key)+icons.ChevronRight+'</button>').join('');
+  const intro=preview?tr('Buka contoh dataset untuk melihat pasangan foto dan berat simulasi.','Open the sample dataset to see simulated photos paired with weights.'):
+   tr('Masukkan berat hasil timbangan, lalu pasangkan dengan foto dari hari yang sama.','Enter a measured weight and pair it with a photo from the same day.');
+  $('#weightPanel').innerHTML='<div class="gardenSubhead"><h2>'+tr('Berat dan panen','Weight and harvest')+'</h2><div class="weightActions">'+
+    button('plantDataset',preview?tr('Contoh dataset','Sample dataset'):tr('Dataset berat','Weight dataset'),'Grid2X2')+(preview||!availableDay(plant,labels)?'':btn)+'</div></div>'+
     (list?'':'<p>'+intro+'</p>')+'<div id="weightRows">'+list+'</div>';
   on('plantDataset',()=>location.hash=preview?'#dataset/demo':'#dataset');
   if(preview)return;

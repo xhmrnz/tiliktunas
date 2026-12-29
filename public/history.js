@@ -1,7 +1,8 @@
 // Keep the original array on disk. Only portable backups have a version envelope.
 globalThis.FloraHistory=(()=>{
+ const tr=globalThis.tr||(id=>id);
  const key='flora-v1',maxBytes=12*1024*1024;
- const blocked='Penyimpanan browser diblokir. Periksa izin situs.';
+ const blocked=tr('Penyimpanan browser diblokir. Periksa izin situs.','Browser storage blocked. Check site permissions.');
  let snapshot;
 
  function label(value){
@@ -163,11 +164,11 @@ globalThis.FloraHistory=(()=>{
  }
 
  function collect(input,existing=[],salvage=false){
-  if(!Array.isArray(input))throw Error('Format riwayat tidak sesuai.');
+  if(!Array.isArray(input))throw Error(tr('Format riwayat tidak sesuai.','Invalid history format.'));
   const rows=new Map(existing.map(row=>[row.id,row]));
   for(const value of input){
    const row=normalize(value);
-   if(!row&&!salvage)throw Error('Ada catatan riwayat yang tidak valid.');
+   if(!row&&!salvage)throw Error(tr('Ada catatan riwayat yang tidak valid.','The history contains an invalid record.'));
    if(row&&!rows.has(row.id))rows.set(row.id,row);
   }
   const records=Array.from(rows.values()).sort((a,b)=>b.id-a.id);
@@ -176,7 +177,7 @@ globalThis.FloraHistory=(()=>{
  }
  function validate(input){
   const {records,skipped}=collect(input);
-  if(skipped)throw Error('Ada ID pemindaian ganda dalam riwayat.');
+  if(skipped)throw Error(tr('Ada ID pemindaian ganda dalam riwayat.','The history contains duplicate scan IDs.'));
   return records;
  }
 
@@ -198,16 +199,16 @@ globalThis.FloraHistory=(()=>{
   const previous=snapshot||read();
   if(previous.issue==='blocked')throw Error(blocked);
   if(previous.issue==='damaged'&&repairRaw!==previous.raw){
-   throw Error('Pulihkan data di menu Riwayat sebelum menyimpan.');
+   throw Error(tr('Pulihkan data di menu Riwayat sebelum menyimpan.','Recover your data in History before saving.'));
   }
-  if(repairRaw!==undefined&&previous.issue!=='damaged')throw Error('Riwayat sudah berubah. Muat ulang halaman.');
+  if(repairRaw!==undefined&&previous.issue!=='damaged')throw Error(tr('Riwayat sudah berubah. Muat ulang halaman.','History has changed. Reload the page.'));
   const records=validate(input),raw=JSON.stringify(records);
   let current;
   try{current=localStorage.getItem(key)}catch{throw Error(blocked)}
-  if(current!==previous.raw)throw Error('Riwayat sudah berubah. Muat ulang halaman.');
+  if(current!==previous.raw)throw Error(tr('Riwayat sudah berubah. Muat ulang halaman.','History has changed. Reload the page.'));
   try{localStorage.setItem(key,raw)}
   catch(e){
-   if(e.name==='QuotaExceededError')throw Error('Penyimpanan browser penuh. Ekspor riwayat lalu hapus hasil lama.');
+   if(e.name==='QuotaExceededError')throw Error(tr('Penyimpanan browser penuh. Ekspor riwayat lalu hapus hasil lama.','Browser storage is full. Export your history, then delete old results.'));
    throw Error(blocked);
   }
   snapshot={raw,issue:null};
@@ -218,11 +219,11 @@ globalThis.FloraHistory=(()=>{
   return JSON.stringify({version:1,records:validate(records)});
  }
  function merge(records,text){
-  if(typeof text!=='string'||new Blob([text]).size>maxBytes)throw Error('Pilih file JSON hingga 12 MiB.');
+  if(typeof text!=='string'||new Blob([text]).size>maxBytes)throw Error(tr('Pilih file JSON hingga 12 MiB.','Select a JSON file up to 12 MiB.'));
   let data;
-  try{data=JSON.parse(text)}catch{throw Error('File JSON tidak dapat dibaca.')}
+  try{data=JSON.parse(text)}catch{throw Error(tr('File JSON tidak dapat dibaca.','Unable to read the JSON file.'))}
   if(!Array.isArray(data)){
-   if(data?.version!==1)throw Error('Versi cadangan TilikTunas tidak didukung.');
+   if(data?.version!==1)throw Error(tr('Versi cadangan TilikTunas tidak didukung.','Unsupported TilikTunas backup version.'));
    data=data.records;
   }
   return collect(data,validate(records));

@@ -18,9 +18,9 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Download the source code as a ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.0.1"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.1.0"></a>
   <a href="#getting-started"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 or later"></a>
-  <a href="#testing-and-documentation"><img src="docs/images/badges/tests.svg" alt="110 Node.js tests passed"></a>
+  <a href="#testing-and-documentation"><img src="docs/images/badges/tests.svg" alt="111 Node.js tests passed"></a>
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@
   <sub>Formerly Flora AI. <a href="#switching-to-tiliktunas">What changes for you</a></sub>
 </p>
 
-![TilikTunas home screen with the scanner, photo sources, and sample plants](docs/images/pemindai.png)
+![TilikTunas home screen with the scanner, photo sources, and sample plants](docs/images/scanner-dark.png)
 
 <p align="center">
   <a href="#getting-started">Get started</a> ·
@@ -50,6 +50,8 @@ Lettuce is the first test crop. Measurements and predictions still need field va
 
 Open [xhmrnz.me/tiliktunas](https://xhmrnz.me/tiliktunas/) on a computer or phone. There is nothing to install. Everything works there except species identification, which needs your own server.
 
+Use the **globe** in the top bar to switch from Bahasa Indonesia to **English**. The adjacent **Theme** menu offers **System**, **Light**, and **Dark**. System follows your device. A theme change takes effect immediately. Switching languages reloads the page, so save any unfinished scan first. Your browser remembers both preferences when local storage is available.
+
 To run it on your computer, install **Node.js 22.13 or later** and npm. [Download the source ZIP](https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip), extract it, and open a terminal in the folder containing `package.json`.
 
 ```sh
@@ -59,12 +61,10 @@ npm start
 
 Open [TilikTunas on this computer](http://127.0.0.1:3000/). On Windows, you can also run [Jalankan-TilikTunas.cmd](Jalankan-TilikTunas.cmd) to install dependencies and start the local server.
 
-The interface is in Indonesian. This guide uses the labels you’ll see on screen.
-
 | Try it | Steps |
 |---|---|
-| Measure without a camera | On the home page, select **Simulasi pengukuran** (measurement demo). Adjust the sensitivity and inspect the selected area. |
-| Explore growth and harvest | Open the [harvest demo](http://127.0.0.1:3000/#forecast/demo), change the target from 280 to 260 cm², and select **Coba target** (try target). |
+| Measure without a camera | On the home page, select **Measurement demo**. Adjust the sensitivity and inspect the selected area. |
+| Explore growth and harvest | Open the [harvest demo](http://127.0.0.1:3000/#forecast/demo), change the target from 280 to 260 cm², and select **Try target**. |
 | Estimate weight | Open the [regression demo](http://127.0.0.1:3000/#model/demo), enter an area of 180 cm², and compare the model’s performance with the mean-weight baseline. |
 | Work offline | After installation, run `npm run build`. Open `TilikTunas.html` without a server. Your browser may keep data for this file separate from data for the local server. |
 
@@ -74,12 +74,12 @@ The demo links above require a running local server. In the offline version, use
 
 Flora AI is now TilikTunas. The app still reads your existing history, garden records, and JSON backups.
 
-**Local server.** Open the same address in your usual browser profile. TilikTunas can read **Riwayat** (history) and **Kebun** (garden) as long as the protocol, host, and port stay the same and the browser still has your site data.
+**Local server.** Open the same address in your usual browser profile. TilikTunas can read **History** and **Garden** as long as the protocol, host, and port stay the same and the browser still has your site data.
 
 **Offline HTML.** Browsers may store data separately for each HTML file. Before moving or deleting the old file, follow these steps.
 
 1. Open the old HTML file in its original location using your usual browser profile.
-2. Save two JSON backups using **Riwayat → Ekspor** (export history) and **Kebun → Ekspor kebun** (export garden).
+2. Save two JSON backups using **History → Export** and **Garden → Export garden**.
 3. Open `TilikTunas.html`. If your data is missing, import each backup from its corresponding menu.
 4. Check your photos, plant profiles, and care records before deleting the old HTML file. Keep both backups somewhere safe.
 
@@ -87,7 +87,7 @@ Flora AI is now TilikTunas. The app still reads your existing history, garden re
 
 Measurements, journal entries, charts, and regression all work locally without an API key. To identify possible species from your own photos, copy [.env.example](.env.example) to `.env`, set `PLANTNET_API_KEY` using a key from [Pl@ntNet](https://my.plantnet.org/), and restart the server. Keep the key on the server.
 
-When you select **Identifikasi tanaman** (identify plant), the server sends a JPEG prepared by the app to Pl@ntNet. It may also send a scientific name to GBIF to match the taxon. Review the suggested species and photos before relying on a match. The labeled examples and green pixel counts in local mode do not identify species.
+When you select **Identify plant**, the server sends a JPEG prepared by the app to Pl@ntNet. It may also send a scientific name to GBIF to match the taxon. Review the suggested species and photos before relying on a match. The labeled examples and green pixel counts in local mode do not identify species.
 
 ## Features
 
@@ -104,13 +104,13 @@ When you select **Identifikasi tanaman** (identify plant), the server sends a JP
 
 ### From one pot to a forecast
 
-1. Open **Kebun → Tambah tanaman** (garden → add plant). Create a separate profile for each pot, even if the plants share a name and species.
-2. Select **Pindai tanaman ini** (scan this plant). Take an overhead photo with the size reference in the same plane as the part you want to measure. Check the mask, calibrate the scale, and save the photo. Link it to the profile with the correct observation date.
+1. Open **Garden → Add plant**. Create a separate profile for each pot, even if the plants share a name and species.
+2. Select **Scan this plant**. Take an overhead photo with the size reference in the same plane as the part you want to measure. Check the mask, calibrate the scale, and save the photo. Link it to the profile with the correct observation date.
 3. Repeat with a consistent camera position and calibration. Review the chart after several observations. Measurements from five qualifying dates unlock a short-term forecast.
-4. To collect weight data, photograph the plant before cutting, then weigh it without the pot, growing medium, or excess water. In **Catat berat** (record weight), choose the part you weighed and the overhead photo from that day. Avoid assigning a harvest weight to older photos.
-5. Once you have enough plants, open **Dataset berat → Estimasi berat** (weight dataset → weight estimation). Record predictions first, then compare them with scale readings for plants you excluded from training.
+4. To collect weight data, photograph the plant before cutting, then weigh it without the pot, growing medium, or excess water. In **Record weight**, choose the part you weighed and the overhead photo from that day. Avoid assigning a harvest weight to older photos.
+5. Once you have enough plants, open **Weight dataset → Weight estimate**. Record predictions first, then compare them with scale readings for plants you excluded from training.
 
-![Lettuce forecast showing measured points, the projected trend, and the target canopy area](docs/images/panen.png)
+![Lettuce forecast showing measured points, the projected trend, and the target canopy area](docs/images/forecast-dark.png)
 
 *The demo uses dates relative to today. The forecast date estimates when a plant will reach the target size. Check the plant itself for maturity and harvest readiness.*
 
@@ -155,7 +155,7 @@ TilikTunas requires at least five distinct plants, a positive slope, a lower MAE
 <details>
 <summary>View cross-validation results for the simulated dataset</summary>
 
-![Evaluation metrics and a comparison chart for the simulated weight model](docs/images/model.png)
+![Evaluation metrics and a comparison chart for the simulated weight model](docs/images/model-dark.png)
 
 </details>
 
@@ -182,7 +182,7 @@ These references explain the methods behind TilikTunas and describe other approa
 
 ## Privacy and backups
 
-Your history and garden records stay in the browser you use. The website does not upload your photos. Records belong to one web address, so export them before moving between the website and a local copy. Before switching devices or clearing browser storage, export **two JSON files**, one from **Riwayat** (history) and one from **Kebun** (garden). The history backup contains photo previews. The garden backup contains profiles, locations, care records, photo links, weights, and targets. Keep the original photos separately if you need them for research.
+Your history and garden records stay in the browser you use. The website does not upload your photos. Records belong to one web address, so export them before moving between the website and a local copy. Before switching devices or clearing browser storage, export **two JSON files**, one from **History** and one from **Garden**. The history backup contains photo previews. The garden backup contains profiles, locations, care records, photo links, weights, and targets. Keep the original photos separately if you need them for research.
 
 The weight CSV omits photos and personal notes but includes IDs, species, and dates. Review it before sharing. Keep `.env`, personal photos, and exports out of Git. The server is intended for local use.
 
@@ -193,7 +193,7 @@ npm test
 npm run test:ui
 ```
 
-Version 1.0.1 passed 110 Node.js tests and interface tests in Chrome and Edge on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. Mobile layout tests emulate phone screen widths.
+Version 1.1.0 passed 111 Node.js tests and interface tests in Chrome and Edge on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. Mobile layout tests emulate phone screen widths.
 
 - The [technical guide](docs/panduan-teknis.md) (in Indonesian) covers the project structure, API contract, backup formats, formulas, and roadmap.
 - The [manual test scenarios](test/antarmuka.md) (in Indonesian) cover physical devices and field validation.
