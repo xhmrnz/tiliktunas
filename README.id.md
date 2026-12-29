@@ -13,6 +13,10 @@
 </p>
 
 <p align="center">
+  <a href="https://xhmrnz.me/tiliktunas/"><strong>Buka TilikTunas ↗</strong></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Unduh kode sumber dalam format ZIP"></a>
   <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.0.1"></a>
   <a href="#cara-menjalankan"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 atau lebih baru"></a>
@@ -44,7 +48,9 @@ Selada menjadi contoh percobaan pertama. Fitur pengukuran dan prediksi masih mem
 
 ## Cara menjalankan
 
-Gunakan **Node.js 22.13 atau lebih baru** dan npm. [Unduh ZIP kode sumber](https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip), ekstrak, lalu buka terminal di folder yang berisi `package.json`.
+Buka [xhmrnz.me/tiliktunas](https://xhmrnz.me/tiliktunas/) di komputer atau HP. Tidak perlu memasang apa pun. Semua fitur tersedia di sana kecuali identifikasi spesies, yang memerlukan server sendiri.
+
+Untuk menjalankannya di komputer, gunakan **Node.js 22.13 atau lebih baru** dan npm. [Unduh ZIP kode sumber](https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip), ekstrak, lalu buka terminal di folder yang berisi `package.json`.
 
 ```sh
 npm ci

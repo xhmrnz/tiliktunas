@@ -13,6 +13,10 @@
 </p>
 
 <p align="center">
+  <a href="https://xhmrnz.me/tiliktunas/"><strong>Open TilikTunas ↗</strong></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Download the source code as a ZIP"></a>
   <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.0.1"></a>
   <a href="#getting-started"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 or later"></a>
@@ -44,7 +48,9 @@ Lettuce is the first test crop. Measurements and predictions still need field va
 
 ## Getting started
 
-Install **Node.js 22.13 or later** and npm. [Download the source ZIP](https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip), extract it, and open a terminal in the folder containing `package.json`.
+Open [xhmrnz.me/tiliktunas](https://xhmrnz.me/tiliktunas/) on a computer or phone. There is nothing to install. Everything works there except species identification, which needs your own server.
+
+To run it on your computer, install **Node.js 22.13 or later** and npm. [Download the source ZIP](https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip), extract it, and open a terminal in the folder containing `package.json`.
 
 ```sh
 npm ci
@@ -112,6 +118,7 @@ When you select **Identifikasi tanaman** (identify plant), the server sends a JP
 
 | Component | Technology and role |
 |---|---|
+| Website | Static files built by [build-web.js](build-web.js) and published with GitHub Pages. |
 | Interface | HTML, responsive CSS, and JavaScript. Canvas, SVG, and keyboard controls support scanning, measurement, and charts. |
 | Media | MediaDevices for camera and screen capture. Canvas and MediaRecorder for time-lapse videos. |
 | Image processing | [OpenCV.js](https://github.com/TechStark/opencv-js) via `@techstark/opencv-js` 5.0.0-release.1 and a Web Worker for segmentation and marker detection. |
@@ -175,7 +182,7 @@ These references explain the methods behind TilikTunas and describe other approa
 
 ## Privacy and backups
 
-Your history and garden records stay in the browser you use. Before switching devices or clearing browser storage, export **two JSON files**, one from **Riwayat** (history) and one from **Kebun** (garden). The history backup contains photo previews. The garden backup contains profiles, locations, care records, photo links, weights, and targets. Keep the original photos separately if you need them for research.
+Your history and garden records stay in the browser you use. The website does not upload your photos. Records belong to one web address, so export them before moving between the website and a local copy. Before switching devices or clearing browser storage, export **two JSON files**, one from **Riwayat** (history) and one from **Kebun** (garden). The history backup contains photo previews. The garden backup contains profiles, locations, care records, photo links, weights, and targets. Keep the original photos separately if you need them for research.
 
 The weight CSV omits photos and personal notes but includes IDs, species, and dates. Review it before sharing. Keep `.env`, personal photos, and exports out of Git. The server is intended for local use.
 
@@ -186,7 +193,7 @@ npm test
 npm run test:ui
 ```
 
-Version 1.0.1 passed 110 Node.js tests and interface tests in Chrome and Edge on Windows. The tests cover both the local server and the offline HTML file. They use simulated camera input, identification services, and plant data. Mobile layout tests emulate phone screen widths.
+Version 1.0.1 passed 110 Node.js tests and interface tests in Chrome and Edge on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. Mobile layout tests emulate phone screen widths.
 
 - The [technical guide](docs/panduan-teknis.md) (in Indonesian) covers the project structure, API contract, backup formats, formulas, and roadmap.
 - The [manual test scenarios](test/antarmuka.md) (in Indonesian) cover physical devices and field validation.

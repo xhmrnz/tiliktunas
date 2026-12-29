@@ -46,7 +46,9 @@ function createSegmentation(){
   release();
   $('#segLoading').hidden=true;
   $('#segError').hidden=false;
-  $('#segErrorText').textContent=window.inlineAssets
+  $('#segErrorText').textContent=window.tilikWeb
+   ?'Periksa koneksi internet, lalu coba lagi. Bila masih gagal, perbarui browser.'
+   :window.inlineAssets
    ?'Buka aplikasi di browser terbaru. Jika perlu, pasang dependensi dan buat ulang demo HTML.'
    :'Periksa dukungan browser dan instalasi OpenCV.js di server lokal.';
   hint.textContent='Kamu tetap bisa kembali untuk memindai foto atau memakai Sorot hijau.';
@@ -142,7 +144,8 @@ function createSegmentation(){
   const message={id:++job,sensitivity:Number(slider.value)};
   if(rgba)Object.assign(message,{rgba,width:source.width,height:source.height});
   clearTimeout(deadline);
-  deadline=setTimeout(fail,25000);
+  // The website downloads OpenCV.js on first use, which takes longer on mobile data.
+  deadline=setTimeout(fail,window.tilikWeb&&!result?120000:25000);
   try{worker.postMessage(message,rgba?[rgba.buffer]:[])}catch{fail()}
  }
  function changeSensitivity(){

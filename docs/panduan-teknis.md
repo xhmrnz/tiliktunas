@@ -132,6 +132,16 @@ PORT=3000
 4. Mulai ulang server dan muat ulang halaman. Jika porta diubah, gunakan alamat yang sesuai. Server membaca konfigurasi saat proses dimulai. Browser membaca status saat halaman dimuat.
 5. Unggah satu foto tanaman. Pilih **Identifikasi tanaman** setelah memeriksa area gambar yang akan dikirim. `ready: true` menunjukkan kunci terisi. Validitas dan kuota baru diketahui saat layanan merespons.
 
+### Membuat versi web
+
+```sh
+npm run build:web
+```
+
+Perintah mengisi folder `dist/` dengan situs statis yang bisa disajikan dari subfolder mana pun. Setiap push ke `main` membangun dan menayangkannya di [xhmrnz.me/tiliktunas](https://xhmrnz.me/tiliktunas/) lewat `.github/workflows/pages.yml`. Versi ini tidak memanggil `/api/status` atau `/api/identify`, sehingga identifikasi spesies tidak tersedia. OpenCV.js baru diunduh saat segmentasi pertama kali dibuka.
+
+Riwayat dan Kebun tersimpan per alamat situs. Ekspor kedua cadangan JSON sebelum pindah ke alamat lain.
+
 ### Membuat demo satu file
 
 ```sh

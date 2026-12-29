@@ -21,7 +21,9 @@ const library=createLibrary();
 const trials=createTrials(library);
 const garden=createGarden(library);
 const segmentation=createSegmentation();
-const api={ready:false,local:false};
+// The static website has no server, so species identification is unavailable there.
+const web=window.tilikWeb===true;
+const api={ready:false,local:web};
 const statusReady=checkServer();
 
 function toast(text){
@@ -39,7 +41,7 @@ function modal(html){
 $('.close').onclick=()=>dialog.close();
 
 async function checkServer(){
- if(!window.inlineAssets&&location.protocol!=='file:'){
+ if(!web&&!window.inlineAssets&&location.protocol!=='file:'){
   try{
    const res=await fetch('/api/status',{signal:AbortSignal.timeout(4000),cache:'no-store'});
    if(!res.ok)throw Error();
@@ -57,12 +59,13 @@ function updateMode(){
  mode.hidden=$('#scanner').hidden;
 }
 function modeText(){
+ if(web)return 'Foto, riwayat dan catatan kebun diproses dan disimpan di browser ini, tidak dikirim ke server. Pengenalan spesies otomatis belum tersedia di versi web.';
  if(api.problem)return api.problem+'. Analisis warna tetap tersedia di perangkat ini.';
  if(api.offline)return 'Status server belum bisa diperiksa. Muat ulang untuk mencoba lagi.';
  if(!api.ready)return 'Analisis warna, segmentasi dan contoh tersedia di perangkat ini. Untuk mengenali spesies, isi PLANTNET_API_KEY di .env, mulai ulang server TilikTunas dan buka aplikasi melalui server.';
  return api.verified?'Pl@ntNet berhasil mengembalikan kandidat untuk foto sebelumnya.':'Kunci API terpasang. Server baru memeriksa kunci dan kuota saat kamu memilih identifikasi.';
 }
-on('mode',()=>modal('<h2>Mode pemindaian</h2><p>'+modeText()+'</p><p>Foto hanya dikirim ke Pl@ntNet jika kamu memilih Identifikasi tanaman. Nama ilmiah bisa diteruskan ke GBIF.</p>'));
+on('mode',()=>modal('<h2>Mode pemindaian</h2><p>'+modeText()+'</p>'+(web?'':'<p>Foto hanya dikirim ke Pl@ntNet jika kamu memilih Identifikasi tanaman. Nama ilmiah bisa diteruskan ke GBIF.</p>')));
 on('guide',()=>modal('<h2>Panduan pemindai</h2>'+
  '<h3>1. Pilih satu tanaman</h3><p>Ambil foto daun atau bunga yang tajam dalam cahaya alami. Hindari latar ramai. Kamera memerlukan HTTPS atau localhost.</p>'+
  '<h3>2. Tinjau gambar</h3><p>Potong foto untuk membuang latar yang mengganggu. Sorot hijau memperlihatkan warna yang ikut dihitung, termasuk latar. Warna saja tidak menentukan kesehatan tanaman.</p>'+
@@ -71,7 +74,7 @@ on('guide',()=>modal('<h2>Panduan pemindai</h2>'+
  '<h3>3. Ukur tanaman</h3><p>Pilih Ukur tanaman setelah mengunggah foto. Letakkan satu marker TilikTunas atau penggaris setinggi tajuk, lalu potret tegak lurus dari atas. Cetak marker pada skala 100% dan periksa panjang sisi hitam dengan penggaris. Masukkan panjang aktual. Tanpa marker, pilih Dua titik dan tandai kedua ujung acuan.</p>'+
  '<p>Lebar dan panjang mengikuti sumbu marker atau sumbu foto untuk metode manual. Luas dihitung dari proyeksi area hijau pada bidang acuan. Untuk tinggi, gunakan Penggaris pada foto samping dengan acuan sebidang dari pangkal sampai pucuk.</p>'+
  '<a id="guideMarker" href="'+asset('Marker-TilikTunas.pdf')+'" download="Marker-TilikTunas.pdf">Unduh marker TilikTunas 5 cm (PDF)</a>'+
- '<h3>4. Identifikasi</h3><p>'+modeText()+'</p><p>Saat kamu memilih identifikasi, foto dikirim ke Pl@ntNet. Nama ilmiah bisa diteruskan ke GBIF. Periksa kembali kandidat yang muncul.</p>'+
+ '<h3>4. Identifikasi</h3><p>'+modeText()+'</p>'+(web?'':'<p>Saat kamu memilih identifikasi, foto dikirim ke Pl@ntNet. Nama ilmiah bisa diteruskan ke GBIF. Periksa kembali kandidat yang muncul.</p>')+
  '<h3>5. Validasi ukuran</h3><p>Simpan analisis dalam cm. Di Validasi, buka foto dan masukkan hasil penggaris asli pada arah yang sama. Beri ID tanaman yang sama saat mengulang foto. Gunakan filter untuk membandingkan sudut dan ukuran yang sejenis. Unduh angka dalam CSV atau cadangkan seluruh riwayat lewat menu Riwayat.</p>'+
  '<h3>6. Kebun digital</h3><p>Tambah tanaman di Kebun, lalu tautkan foto dari Riwayat dengan tanggal pengamatan. Gunakan foto atas untuk lebar, panjang dan luas. Untuk tinggi, pilih foto samping dan tandai jarak pangkal ke pucuk. Jadwal penyiraman dan pemupukan akan ditampilkan di Kebun sesuai interval yang kamu isi.</p>'+
  '<h3>7. Perubahan dari foto</h3><p>Di profil tanaman, buka Timelapse untuk memutar dua foto atau lebih, atau pilih Bandingkan foto untuk meninjau dua tanggal dengan sudut yang sama. Pertahankan posisi kamera dan arah acuan. Grafik memberi tanda jika laju pertumbuhan terukur melambat. Periksa kembali foto dan kalibrasi sebelum mengambil kesimpulan.</p>'+
@@ -288,7 +291,7 @@ async function review(data,original=data){
   row('Resolusi',img.naturalWidth+' × '+img.naturalHeight)+row('Piksel hijau',percent(green))+
   '<div id="segAttached"></div>'+analysisButtons()+
   '<div class="actions">'+button('crop','Potong foto','Focus')+(original!==data?button('undo','Foto awal','RotateCcw'):'')+'</div>'+
-  '<p class="note">'+(api.ready?'Identifikasi akan mengirim foto ini ke Pl@ntNet. Nama ilmiah dapat diteruskan ke GBIF.':'Segmentasi dan analisis warna diproses di perangkat ini. Buka Panduan untuk mengaktifkan identifikasi spesies.')+'</p>'+
+  '<p class="note">'+(api.ready?'Identifikasi akan mengirim foto ini ke Pl@ntNet. Nama ilmiah dapat diteruskan ke GBIF.':'Segmentasi dan analisis warna diproses di perangkat ini.'+(web?'':' Buka Panduan untuk mengaktifkan identifikasi spesies.'))+'</p>'+
   '<p id="scanError" class="warning" role="alert" hidden></p>'+
   (api.ready?button('identify','Identifikasi tanaman','ScanLine','primary'):'')+
   button('local','Simpan analisis warna','Bookmark',api.ready?'':'primary')+cancel();

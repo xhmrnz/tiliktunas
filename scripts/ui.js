@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {once} from 'node:events';
-import {mkdtemp,readFile,unlink,rmdir} from 'node:fs/promises';
+import {mkdtemp,readFile,rm,unlink,rmdir} from 'node:fs/promises';
+import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {extname,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
 import {testMedia} from './media.js';
@@ -20,6 +21,7 @@ import {testForecast} from './forecast.js';
 const errors=[],servers=[];
 const temp=await mkdtemp(join(tmpdir(),'tiliktunas-ui-'));
 const demo=join(temp,'TilikTunas.html');
+const site=join(temp,'web');
 const browser=await launch();
 async function launch(){
  const preferred=process.env.TILIKTUNAS_BROWSER||process.env.FLORA_BROWSER;
@@ -37,6 +39,35 @@ async function start(key){
  server.listen(0,'127.0.0.1');
  await once(server,'listening');
  return 'http://127.0.0.1:'+server.address().port+'/';
+}
+// Serve the static build from a subfolder, as on the public site.
+async function startWeb(){
+ const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.woff':'font/woff','.pdf':'application/pdf'};
+ const server=createServer(async(req,res)=>{
+  const path=req.url.split('?')[0],file=path==='/tiliktunas/'?'index.html':path.match(/^\/tiliktunas\/([\w-]+\.\w+)$/)?.[1];
+  const body=file&&await readFile(join(site,file)).catch(()=>null);
+  if(!body){
+   if(path!=='/favicon.ico')errors.push('Tidak ada di versi web: '+path);
+   res.writeHead(404);
+   return res.end();
+  }
+  res.writeHead(200,{'Content-Type':types[extname(file)]});
+  res.end(body);
+ });
+ servers.push(server);
+ server.listen(0,'127.0.0.1');
+ await once(server,'listening');
+ return 'http://127.0.0.1:'+server.address().port+'/tiliktunas/';
+}
+async function website(page,mobile){
+ await page.click('#mode');
+ assert.match(await page.textContent('#details'),/belum tersedia di versi web/);
+ assert.doesNotMatch(await page.textContent('#details'),/PLANTNET|server TilikTunas/);
+ await page.keyboard.press('Escape');
+ await renderer(page);
+ await scan(page);
+ await fits(page);
+ console.log('Versi web lulus untuk '+(mobile?'layar HP.':'layar lebar.'));
 }
 const useTouch=width=>width<760;
 async function open(url,width=1366){
@@ -247,6 +278,16 @@ try{
  await mobile.setViewportSize({width:320,height:650});
  await fits(mobile);
  await mobile.context().close();
+ execFileSync(process.execPath,['build-web.js',site]);
+ const web=await startWeb();
+ for(const width of [1366,390]){
+  const page=await open(web,width);
+  await website(page,width<760);
+  await page.context().close();
+  const segment=await open(web,width);
+  await testSegmentation(segment,false);
+  await segment.context().close();
+ }
  for(const offline of [false,true]){
   const segment=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
   await testSegmentation(segment,offline);
@@ -287,6 +328,7 @@ try{
 }finally{
  await browser.close();
  for(const server of servers){server.close();server.closeAllConnections()}
+ await rm(site,{recursive:true,force:true});
  await unlink(demo).catch(e=>{if(e.code!=='ENOENT')throw e});
  await rmdir(temp);
 }
