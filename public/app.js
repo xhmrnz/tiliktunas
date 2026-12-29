@@ -38,9 +38,9 @@ const library=createLibrary();
 const trials=createTrials(library);
 const garden=createGarden(library);
 const segmentation=createSegmentation();
-// The static website has no server, so species identification is unavailable there.
-const web=window.tilikWeb===true;
-const api={ready:false,local:web};
+// The static website has no server. It calls Pl@ntNet directly when the build includes a key.
+const web=window.tilikWeb===true,webKey=web&&window.tilikPlantKey||'';
+const api={ready:!!webKey,local:web};
 const statusReady=checkServer();
 
 function toast(text){
@@ -68,21 +68,23 @@ async function checkServer(){
   }catch{api.offline=true}
  }
  updateMode();
+ if(api.ready&&!$('#scanner').hidden&&$('#camera')&&!$('#quick'))home();
 }
 function updateMode(){
  const mode=$('#mode');
- const label=api.problem||(!api.ready?tr('Mode lokal','Local mode'):api.verified?tr('Pl@ntNet terhubung','Pl@ntNet connected'):tr('Kunci Pl@ntNet terpasang','Pl@ntNet key configured'));
+ const label=api.problem||(!api.ready?tr('Mode lokal','Local mode'):api.verified?tr('Pl@ntNet terhubung','Pl@ntNet connected'):web?tr('Siap mengenali','Ready to identify'):tr('Kunci Pl@ntNet terpasang','Pl@ntNet key configured'));
  mode.innerHTML=icons[api.problem?'Info':'Leaf']+esc(label);
  mode.hidden=$('#scanner').hidden;
 }
 function modeText(){
- if(web)return tr('Foto, riwayat dan catatan kebun diproses dan disimpan di browser ini, tidak dikirim ke server. Pengenalan spesies otomatis belum tersedia di versi web.','Photos, history, and garden records are processed and stored in this browser. They stay on your device. Automatic species identification is unavailable on this website.');
+ if(web&&!webKey)return tr('Foto, riwayat dan catatan kebun diproses dan disimpan di browser ini, tidak dikirim ke server. Pengenalan spesies otomatis belum tersedia di versi web.','Photos, history, and garden records are processed and stored in this browser. They stay on your device. Automatic species identification is unavailable on this website.');
  if(api.problem)return api.problem+tr('. Analisis warna tetap tersedia di perangkat ini.','. You can still analyze colors on this device.');
  if(api.offline)return tr('Status server belum bisa diperiksa. Muat ulang untuk mencoba lagi.','Unable to check server status. Reload the page to try again.');
  if(!api.ready)return tr('Analisis warna, segmentasi dan contoh tersedia di perangkat ini. Untuk mengenali spesies, isi PLANTNET_API_KEY di .env, mulai ulang server TilikTunas dan buka aplikasi melalui server.','Color analysis, segmentation, and samples work on this device. To identify species, set PLANTNET_API_KEY in .env, restart the TilikTunas server, and open the app through that server.');
+ if(web)return tr('Pilih Kenali tanaman, lalu foto satu daun atau bunga. Foto itu dikirim ke Pl@ntNet untuk dicari jenisnya. Riwayat dan catatan kebun tetap di browser ini.','Choose Identify plant, then photograph one leaf or flower. That photo is sent to Pl@ntNet to find the species. History and garden records stay in this browser.');
  return api.verified?tr('Pl@ntNet berhasil mengembalikan kandidat untuk foto sebelumnya.','Pl@ntNet returned matches for the previous photo.'):tr('Kunci API terpasang. Server baru memeriksa kunci dan kuota saat kamu memilih identifikasi.','API key configured. The server checks your key and quota when you choose to identify a plant.');
 }
-on('mode',()=>modal('<h2>'+tr('Mode pemindaian','Scan mode')+'</h2><p>'+modeText()+'</p>'+(web?'':'<p>'+tr('Foto hanya dikirim ke Pl@ntNet jika kamu memilih Identifikasi tanaman. Nama ilmiah bisa diteruskan ke GBIF.','Your photo is sent to Pl@ntNet only when you choose Identify plant. The scientific name may be sent to GBIF.')+'</p>')));
+on('mode',()=>modal('<h2>'+tr('Mode pemindaian','Scan mode')+'</h2><p>'+modeText()+'</p>'+(web?'':'<p>'+tr('Foto hanya dikirim ke Pl@ntNet jika kamu memilih Kenali tanaman. Nama ilmiah bisa diteruskan ke GBIF.','Your photo is sent to Pl@ntNet only when you choose Identify plant. The scientific name may be sent to GBIF.')+'</p>')));
 on('guide',()=>modal('<h2>'+tr('Panduan pemindai','Scanner guide')+'</h2>'+
  '<p>'+tr('Di bagian atas, pilih ikon bola dunia untuk mengganti bahasa. Gunakan menu tema di sebelahnya untuk memilih Sistem, Terang, atau Gelap.','Use the globe at the top to switch languages. The theme menu beside it lets you choose System, Light, or Dark.')+'</p>'+
  '<h3>'+tr('1. Pilih satu tanaman','1. Choose one plant')+'</h3><p>'+tr('Ambil foto daun atau bunga yang tajam dalam cahaya alami. Hindari latar ramai. Kamera memerlukan HTTPS atau localhost.','Take a sharp photo of a leaf or flower in natural light. Avoid busy backgrounds. The camera requires HTTPS or localhost.')+'</p>'+
@@ -92,7 +94,7 @@ on('guide',()=>modal('<h2>'+tr('Panduan pemindai','Scanner guide')+'</h2>'+
  '<h3>'+tr('3. Ukur tanaman','3. Measure a plant')+'</h3><p>'+tr('Pilih Ukur tanaman setelah mengunggah foto. Letakkan satu marker TilikTunas atau penggaris setinggi tajuk, lalu potret tegak lurus dari atas. Cetak marker pada skala 100% dan periksa panjang sisi hitam dengan penggaris. Masukkan panjang aktual. Tanpa marker, pilih Dua titik dan tandai kedua ujung acuan.','Select Measure plant after uploading a photo. Place one TilikTunas marker or a ruler at canopy height and take a photo from directly above. Print the marker at 100% scale and measure the side of the black square with a ruler. Enter its actual length. Without a marker, choose Two points and mark both ends of the reference.')+'</p>'+
  '<p>'+tr('Lebar dan panjang mengikuti sumbu marker atau sumbu foto untuk metode manual. Luas dihitung dari proyeksi area hijau pada bidang acuan. Untuk tinggi, gunakan Penggaris pada foto samping dengan acuan sebidang dari pangkal sampai pucuk.','Width and length follow the marker axes or, for manual calibration, the photo axes. Area is the projection of the green region onto the reference plane. For height, use the Ruler in a side view with the reference in the same plane as the plant from base to tip.')+'</p>'+
  '<a id="guideMarker" href="'+asset('Marker-TilikTunas.pdf')+'" download="Marker-TilikTunas.pdf">'+tr('Unduh marker TilikTunas 5 cm (PDF)','Download the 5 cm TilikTunas marker (PDF)')+'</a>'+
- '<h3>'+tr('4. Identifikasi','4. Identify a plant')+'</h3><p>'+modeText()+'</p>'+(web?'':'<p>'+tr('Saat kamu memilih identifikasi, foto dikirim ke Pl@ntNet. Nama ilmiah bisa diteruskan ke GBIF. Periksa kembali kandidat yang muncul.','When you request identification, your photo is sent to Pl@ntNet. The scientific name may be sent to GBIF. Review the suggested matches carefully.')+'</p>')+
+ '<h3>'+tr('4. Kenali tanaman','4. Identify a plant')+'</h3><p>'+modeText()+'</p>'+(web?'':'<p>'+tr('Saat kamu memilih identifikasi, foto dikirim ke Pl@ntNet. Nama ilmiah bisa diteruskan ke GBIF. Periksa kembali kandidat yang muncul.','When you request identification, your photo is sent to Pl@ntNet. The scientific name may be sent to GBIF. Review the suggested matches carefully.')+'</p>')+
  '<h3>'+tr('5. Validasi ukuran','5. Validate measurements')+'</h3><p>'+tr('Simpan analisis dalam cm. Di Validasi, buka foto dan masukkan hasil penggaris asli pada arah yang sama. Beri ID tanaman yang sama saat mengulang foto. Gunakan filter untuk membandingkan sudut dan ukuran yang sejenis. Unduh angka dalam CSV atau cadangkan seluruh riwayat lewat menu Riwayat.','Save your analysis in cm. In Validation, open a photo and enter the ruler measurement taken in the same direction. Use the same plant ID for repeated photos. Filter by angle and measurement type to compare similar observations. Download a CSV or back up all scans in History.')+'</p>'+
  '<h3>'+tr('6. Kebun digital','6. Your digital garden')+'</h3><p>'+tr('Tambah tanaman di Kebun, lalu tautkan foto dari Riwayat dengan tanggal pengamatan. Gunakan foto atas untuk lebar, panjang dan luas. Untuk tinggi, pilih foto samping dan tandai jarak pangkal ke pucuk. Jadwal penyiraman dan pemupukan akan ditampilkan di Kebun sesuai interval yang kamu isi.','Add a plant to Garden. Link photos from History and enter their observation dates. Use overhead photos for width, length, and area. For height, choose a side view and mark the distance from base to tip. Watering and feeding schedules appear in Garden based on the intervals you set.')+'</p>'+
  '<h3>'+tr('7. Perubahan dari foto','7. Track changes in photos')+'</h3><p>'+tr('Di profil tanaman, buka Timelapse untuk memutar dua foto atau lebih, atau pilih Bandingkan foto untuk meninjau dua tanggal dengan sudut yang sama. Pertahankan posisi kamera dan arah acuan. Grafik memberi tanda jika laju pertumbuhan terukur melambat. Periksa kembali foto dan kalibrasi sebelum mengambil kesimpulan.','In the plant profile, open Timelapse to play two or more photos, or select Compare photos to review two dates from the same angle. Keep the camera position and reference orientation consistent. The chart flags a slowdown in measured growth. Check the photos and calibration before drawing conclusions.')+'</p>'+
@@ -174,10 +176,12 @@ function home(){
  img.src=asset('plant.webp');
  img.alt=tr('Contoh tanaman Monstera','Sample Monstera plant');
  tag(tr('Pratinjau','Preview'),'Monstera deliciosa');
- panel.innerHTML='<h2>'+tr('Mulai pemindaian','Start scanning')+'</h2><p>'+tr('Pilih sumber gambar tanamanmu.','Choose a source for your plant photo.')+'</p>'+
-  button('camera',tr('Buka kamera','Open camera'),'Camera','primary')+'<div class="or">'+tr('atau','or')+'</div>'+
+ panel.innerHTML='<h2>'+tr('Mulai pemindaian','Start scanning')+'</h2><p>'+(api.ready?tr('Foto tanaman untuk tahu jenisnya.','Take a photo to find out what plant it is.'):tr('Pilih sumber gambar tanamanmu.','Choose a source for your plant photo.'))+'</p>'+
+  (api.ready?button('quick',tr('Kenali tanaman','Identify plant'),'ScanLine','primary')+button('camera',tr('Foto saja','Photo only'),'Camera'):
+   button('camera',tr('Buka kamera','Open camera'),'Camera','primary'))+'<div class="or">'+tr('atau','or')+'</div>'+
   button('upload','<span>'+tr('Unggah gambar','Upload image')+'</span><small>'+tr('Tarik file ke sini atau klik untuk memilih','Drop a file here or click to browse')+'</small><small>'+tr('JPG, PNG, WebP · Maks. 10 MB','JPG, PNG, WebP · Max. 10 MB')+'</small>','CloudUpload','drop')+
   button('screen',tr('Tangkap layar','Capture screen'),'MonitorUp');
+ if(api.ready)on('quick',()=>live(false,true));
  on('camera',()=>live(false));
  on('screen',()=>live(true));
  on('upload',()=>file.click());
@@ -195,7 +199,8 @@ on('demoSegment',()=>segmentation.open({
  done:()=>file.click()
 }));
 function cancel(){return button('cancel',tr('Kembali','Back'),'RotateCcw')}
-async function live(screen){
+// With quick, the captured photo goes straight to identification.
+async function live(screen,quick=false){
  stop();
  const id=generation;
  panel.innerHTML='<h2>'+tr('Menunggu izin…','Waiting for permission…')+'</h2><p>'+tr('Izinkan akses di browser untuk melanjutkan.','Allow access in your browser to continue.')+'</p>'+cancel();
@@ -213,13 +218,15 @@ async function live(screen){
   tag(screen?tr('Layar aktif','Sharing screen'):tr('Kamera aktif','Camera on'));
   stage.scrollIntoView({block:'nearest'});
   stream.getVideoTracks()[0].onended=()=>{if(id===generation)home()};
-  panel.innerHTML='<h2>'+tr('Ambil gambar','Capture image')+'</h2><p>'+tr('Pastikan hanya satu tanaman yang menjadi fokus.','Keep just one plant in focus.')+'</p>'+
+  panel.innerHTML='<h2>'+(quick?tr('Kenali tanaman','Identify plant'):tr('Ambil gambar','Capture image'))+'</h2><p>'+
+   (quick?tr('Dekatkan ke satu daun atau bunga. Foto dikirim ke Pl@ntNet.','Move close to one leaf or flower. The photo is sent to Pl@ntNet.'):tr('Pastikan hanya satu tanaman yang menjadi fokus.','Keep just one plant in focus.'))+'</p>'+
    button('snap',tr('Ambil foto','Take photo'),'Camera','primary')+(screen?'':button('flip',tr('Ganti kamera','Switch camera'),'SwitchCamera'))+cancel();
   on('cancel',home);
-  if(!screen)on('flip',()=>{facing=facing==='user'?'environment':'user';live(false)});
+  if(!screen)on('flip',()=>{facing=facing==='user'?'environment':'user';live(false,quick)});
   on('snap',()=>{
    if(!video.videoWidth||video.readyState<2)return toast(tr('Tunggu sampai gambar terlihat.','Wait for the image to appear.'));
-   review(scale(video,1920));
+   const photo=scale(video,1920);
+   review(photo,photo,quick);
   });
  }catch(e){
   if(generation!==id)return;
@@ -301,7 +308,7 @@ function segmentInfo(summary){
   row(tr('Sensitivitas warna','Color sensitivity'),summary.sensitivity)+row(tr('Hijau kekuningan','Yellow-green'),share(yellowGreen))+
   row(tr('Hijau','Green'),share(green))+row(tr('Hijau kebiruan','Blue-green'),share(blueGreen))+'</details>';
 }
-async function review(data,original=data){
+async function review(data,original=data,quick=false){
  let attached;
  const green=await prepare(data,tr('Foto dipilih','Selected photo'));
  if(green===undefined)return;
@@ -311,7 +318,7 @@ async function review(data,original=data){
   '<div class="actions">'+button('crop',tr('Potong foto','Crop photo'),'Focus')+(original!==data?button('undo',tr('Foto awal','Original photo'),'RotateCcw'):'')+'</div>'+
   '<p class="note">'+(api.ready?tr('Identifikasi akan mengirim foto ini ke Pl@ntNet. Nama ilmiah dapat diteruskan ke GBIF.','Identification sends this photo to Pl@ntNet. The scientific name may also be sent to GBIF.'):tr('Segmentasi dan analisis warna diproses di perangkat ini.','Segmentation and color analysis run on this device.')+(web?'':tr(' Buka Panduan untuk mengaktifkan identifikasi spesies.',' Open the guide to enable species identification.')))+'</p>'+
   '<p id="scanError" class="warning" role="alert" hidden></p>'+
-  (api.ready?button('identify',tr('Identifikasi tanaman','Identify plant'),'ScanLine','primary'):'')+
+  (api.ready?button('identify',tr('Kenali tanaman','Identify plant'),'ScanLine','primary'):'')+
   button('local',tr('Simpan analisis warna','Save color analysis'),'Bookmark',api.ready?'':'primary')+cancel();
  const analyze=measure=>segmentation.open({
   measure,previous:attached?.measurement,
@@ -331,6 +338,7 @@ async function review(data,original=data){
  on('cancel',home);
  on('local',()=>add([{name:'Analisis warna',latin:'Foto pribadi'}],green,'Lokal',undefined,true,attached));
  if(api.ready)on('identify',()=>identify(data,green,attached));
+ if(quick&&api.ready)identify(data,green);
 }
 
 async function identify(source,green,segment){
@@ -344,8 +352,8 @@ async function identify(source,green,segment){
  const controls=panel.querySelectorAll('button:not(#cancel)');
  function busy(active){
   controls.forEach(el=>el.disabled=active);
-  btn.innerHTML=active?tr('Mengidentifikasi…','Identifying…'):icons.ScanLine+tr('Identifikasi tanaman','Identify plant');
-  $('#cancel').innerHTML=icons.RotateCcw+(active?tr('Batalkan identifikasi','Cancel identification'):tr('Kembali','Back'));
+  btn.innerHTML=active?tr('Mengenali…','Identifying…'):icons.ScanLine+tr('Kenali tanaman','Identify plant');
+  $('#cancel').innerHTML=icons.RotateCcw+(active?tr('Batalkan','Cancel'):tr('Kembali','Back'));
   on('cancel',active?()=>controller.abort():home);
  }
  error.hidden=true;
@@ -353,11 +361,17 @@ async function identify(source,green,segment){
  try{
   const body=await (await fetch(source,{signal})).blob();
   signal.throwIfAborted();
-  const res=await fetch('/api/identify',{method:'POST',body,headers:{'X-Flora':'scan','Accept-Language':uiLocale()},signal});
-  const data=await res.json();
+  let data;
+  if(webKey){
+   const answer=await FloraPlantNet.identify({key:webKey,photo:body,lang:document.documentElement.lang,signal});
+   data=answer.results||{code:answer.code,error:tr(answer.id,answer.en)};
+  }else{
+   const res=await fetch('/api/identify',{method:'POST',body,headers:{'X-Flora':'scan','Accept-Language':uiLocale()},signal});
+   data=await res.json();
+  }
   if(id!==generation)return;
   signal.throwIfAborted();
-  if(!res.ok||!Array.isArray(data)||!data.length){
+  if(!Array.isArray(data)||!data.length){
    api.problem=({KEY_MISSING:tr('Kunci belum terpasang','No API key configured'),KEY_REJECTED:tr('Kunci ditolak','API key rejected'),QUOTA_EXCEEDED:tr('Kuota habis','Quota exhausted'),TIMEOUT:tr('Waktu tunggu habis','Request timed out'),PROVIDER_ERROR:tr('Layanan terganggu','Service unavailable')})[data?.code]||'';
    updateMode();
    error.textContent=typeof data?.error==='string'?data.error:tr('Tidak ada hasil yang dapat ditampilkan. Coba foto lain.','No results available. Try another photo.');
@@ -410,7 +424,7 @@ function show(entry,written=true,keepPhoto=false){
   (written&&entry.type!=='Contoh'?button('gardenEntry',garden.targetLabel(),'Sprout'):'')+
   (entry.type==='Contoh'?'<p class="note">'+tr('Contoh berlabel untuk mencoba alur. Identifikasi AI tidak dijalankan.','This is a labeled example. AI identification was skipped.')+'</p>':
    entry.type==='Lokal'?'<p class="note">'+tr('Warna dihitung dari seluruh gambar, termasuk latar. Hasil disimpan sebagai analisis lokal.','Colors are measured across the entire image, including the background. The result is saved as a local analysis.')+'</p>':
-   '<p class="note">'+tr('Kandidat dari Pl@ntNet. Periksa lagi ciri tanaman untuk memastikan spesiesnya.','Suggested by Pl@ntNet. Check the plant characteristics to confirm the species.')+'</p>')+
+   (first.score<.3?'<p class="warning">'+tr('Skor rendah. Coba foto daun atau bunga lebih dekat.','Low score. Try a closer photo of a leaf or flower.')+'</p>':'')+'<p class="note">'+tr('Kandidat dari Pl@ntNet. Periksa lagi ciri tanaman untuk memastikan spesiesnya.','Suggested by Pl@ntNet. Check the plant characteristics to confirm the species.')+'</p>')+
   (!written?'<p class="warning" role="alert">'+tr('Hasil belum tersimpan. Coba lagi atau unduh salinan JSON berisi hasil dan pratinjau foto sebelum pergi.','Result not saved. Try again or download a JSON copy with the result and photo preview before leaving.')+'</p>':'')+
   '<div class="actions">'+button('save',written&&entry.saved?tr('Tersimpan','Saved'):tr('Simpan','Save'),written&&entry.saved?'Check':'Bookmark')+
   (written?button('delete',tr('Hapus','Delete'),'Trash2'):button('exportEntry',tr('Unduh JSON','Download JSON'),'Upload'))+'</div>'+button('again',tr('Pindai lagi','Scan again'),'ScanLine','primary');

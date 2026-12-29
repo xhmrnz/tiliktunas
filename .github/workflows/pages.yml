@@ -30,6 +30,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build:web
+        env:
+          PLANTNET_API_KEY: ${{ secrets.PLANTNET_API_KEY }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

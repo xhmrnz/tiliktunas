@@ -17,12 +17,14 @@ import {testTimeline} from './timeline.js';
 import {testWeights} from './weights.js';
 import {testModel} from './model.js';
 import {testForecast} from './forecast.js';
+import {testIdentify} from './identify.js';
 
 // Separate profiles, sample files and simulated providers only.
 const errors=[],servers=[];
 const temp=await mkdtemp(join(tmpdir(),'tiliktunas-ui-'));
 const demo=join(temp,'TilikTunas.html');
 const site=join(temp,'web');
+const keyed=join(temp,'web-key');
 const browser=await launch();
 async function launch(){
  const preferred=process.env.TILIKTUNAS_BROWSER||process.env.FLORA_BROWSER;
@@ -42,11 +44,11 @@ async function start(key){
  return 'http://127.0.0.1:'+server.address().port+'/';
 }
 // Serve the static build from a subfolder, as on the public site.
-async function startWeb(){
+async function startWeb(folder=site){
  const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.woff':'font/woff','.pdf':'application/pdf'};
  const server=createServer(async(req,res)=>{
   const path=req.url.split('?')[0],file=path==='/tiliktunas/'?'index.html':path.match(/^\/tiliktunas\/([\w-]+\.\w+)$/)?.[1];
-  const body=file&&await readFile(join(site,file)).catch(()=>null);
+  const body=file&&await readFile(join(folder,file)).catch(()=>null);
   if(!body){
    if(path!=='/favicon.ico')errors.push('Tidak ada di versi web: '+path);
    res.writeHead(404);
@@ -238,6 +240,7 @@ async function provider(page){
   }
   return Response.json({results:[{species:{scientificNameWithoutAuthor:'Lactuca sativa'},score:.92,gbif:{id:123}}]});
  };
+ await page.waitForSelector('#quick');
  await page.setInputFiles('#file','public/sample1.webp');
  await page.waitForSelector('#identify');
  assert.equal(calls,0);
@@ -279,8 +282,11 @@ try{
  await mobile.setViewportSize({width:320,height:650});
  await fits(mobile);
  await mobile.context().close();
- execFileSync(process.execPath,['build-web.js',site]);
+ const buildWeb=(folder,key)=>execFileSync(process.execPath,['build-web.js',folder],{env:{...process.env,PLANTNET_API_KEY:key}});
+ buildWeb(site,'');
  const web=await startWeb();
+ buildWeb(keyed,'web-mock');
+ const webKeyed=await startWeb(keyed);
  for(const url of [local,web,pathToFileURL(demo).href]){
   const preferences=await open(url);
   await testPreferences(preferences);
@@ -293,6 +299,10 @@ try{
   const segment=await open(web,width);
   await testSegmentation(segment,false);
   await segment.context().close();
+  const plant=await open(webKeyed,width);
+  await testIdentify(plant,'web-mock');
+  await fits(plant);
+  await plant.context().close();
  }
  for(const offline of [false,true]){
   const segment=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
@@ -335,6 +345,7 @@ try{
  await browser.close();
  for(const server of servers){server.close();server.closeAllConnections()}
  await rm(site,{recursive:true,force:true});
+ await rm(keyed,{recursive:true,force:true});
  await unlink(demo).catch(e=>{if(e.code!=='ENOENT')throw e});
  await rmdir(temp);
 }

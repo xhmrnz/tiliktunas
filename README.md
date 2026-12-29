@@ -18,9 +18,9 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Download the source code as a ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.1.0"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.2.0"></a>
   <a href="#getting-started"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 or later"></a>
-  <a href="#testing-and-documentation"><img src="docs/images/badges/tests.svg" alt="111 Node.js tests passed"></a>
+  <a href="#testing-and-documentation"><img src="docs/images/badges/tests.svg" alt="114 Node.js tests passed"></a>
 </p>
 
 <p align="center">
@@ -83,11 +83,15 @@ Flora AI is now TilikTunas. The app still reads your existing history, garden re
 3. Open `TilikTunas.html`. If your data is missing, import each backup from its corresponding menu.
 4. Check your photos, plant profiles, and care records before deleting the old HTML file. Keep both backups somewhere safe.
 
-### Optional species identification
+### Identify a plant
+
+On the [website](https://xhmrnz.me/tiliktunas/), select **Identify plant**, point the camera at one leaf or flower, and take the photo. The app sends it to Pl@ntNet and shows up to three likely species. To identify a photo you already have, upload it and select **Identify plant**.
+
+To use identification on your own server:
 
 Measurements, journal entries, charts, and regression all work locally without an API key. To identify possible species from your own photos, copy [.env.example](.env.example) to `.env`, set `PLANTNET_API_KEY` using a key from [Pl@ntNet](https://my.plantnet.org/), and restart the server. Keep the key on the server.
 
-When you select **Identify plant**, the server sends a JPEG prepared by the app to Pl@ntNet. It may also send a scientific name to GBIF to match the taxon. Review the suggested species and photos before relying on a match. The labeled examples and green pixel counts in local mode do not identify species.
+When you select **Identify plant** on your own server, it sends a JPEG prepared by the app to Pl@ntNet. It may also send a scientific name to GBIF to match the taxon. Review the suggested species and photos before relying on a match. The labeled examples and green pixel counts in local mode do not identify species.
 
 ## Features
 
@@ -182,7 +186,7 @@ These references explain the methods behind TilikTunas and describe other approa
 
 ## Privacy and backups
 
-Your history and garden records stay in the browser you use. The website does not upload your photos. Records belong to one web address, so export them before moving between the website and a local copy. Before switching devices or clearing browser storage, export **two JSON files**, one from **History** and one from **Garden**. The history backup contains photo previews. The garden backup contains profiles, locations, care records, photo links, weights, and targets. Keep the original photos separately if you need them for research.
+Your history and garden records stay in the browser you use. The website sends a photo to Pl@ntNet only when you identify a plant. Everything else stays on your device. Records belong to one web address, so export them before moving between the website and a local copy. Before switching devices or clearing browser storage, export **two JSON files**, one from **History** and one from **Garden**. The history backup contains photo previews. The garden backup contains profiles, locations, care records, photo links, weights, and targets. Keep the original photos separately if you need them for research.
 
 The weight CSV omits photos and personal notes but includes IDs, species, and dates. Review it before sharing. Keep `.env`, personal photos, and exports out of Git. The server is intended for local use.
 
@@ -193,7 +197,7 @@ npm test
 npm run test:ui
 ```
 
-Version 1.1.0 passed 111 Node.js tests and interface tests in Chrome and Edge on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. Mobile layout tests emulate phone screen widths.
+Version 1.2.0 passed 114 Node.js tests and interface tests in Chrome and Edge on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. Mobile layout tests emulate phone screen widths.
 
 - The [technical guide](docs/panduan-teknis.md) (in Indonesian) covers the project structure, API contract, backup formats, formulas, and roadmap.
 - The [manual test scenarios](test/antarmuka.md) (in Indonesian) cover physical devices and field validation.

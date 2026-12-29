@@ -2,11 +2,13 @@
 
 [Kembali ke ringkasan proyek](../README.id.md) · [Proyeksi panen dan hasil pindai](#proyeksi-panen-dan-hasil-pindai)
 
-**Pemindai tanaman berbasis web · Prototipe 1.1.0 · 29 Desember 2026**
+**Pemindai tanaman berbasis web · Prototipe 1.2.0 · 29 Desember 2026**
 
 TilikTunas membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
 
 **Mulai di Windows** dengan [Jalankan-TilikTunas.cmd](../Jalankan-TilikTunas.cmd) dan buka [TilikTunas lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `TilikTunas.html` setelah [membuat demo](#membuat-demo-satu-file).
+
+**Baru di 1.2.0** — Pilih **Kenali tanaman**, ambil satu foto, dan aplikasi langsung mencari jenisnya. Fitur ini juga tersedia di situs web lewat [kunci Pl@ntNet yang dibatasi per domain](#kunci-plntnet-untuk-situs-web).
 
 **Baru di 1.1.0** — Atur [bahasa dan tema](#bahasa-dan-tema) di bilah atas. Pilih Bahasa Indonesia atau English, lalu gunakan tema Sistem, Terang atau Gelap. Pilihan ini tersedia di situs web, server lokal dan HTML mandiri.
 
@@ -133,7 +135,7 @@ PORT=3000
 ```
 
 4. Mulai ulang server dan muat ulang halaman. Jika porta diubah, gunakan alamat yang sesuai. Server membaca konfigurasi saat proses dimulai. Browser membaca status saat halaman dimuat.
-5. Unggah satu foto tanaman. Pilih **Identifikasi tanaman** setelah memeriksa area gambar yang akan dikirim. `ready: true` menunjukkan kunci terisi. Validitas dan kuota baru diketahui saat layanan merespons.
+5. Unggah satu foto tanaman. Pilih **Kenali tanaman** setelah memeriksa area gambar yang akan dikirim. `ready: true` menunjukkan kunci terisi. Validitas dan kuota baru diketahui saat layanan merespons.
 
 ### Membuat versi web
 
@@ -141,7 +143,17 @@ PORT=3000
 npm run build:web
 ```
 
-Perintah mengisi folder `dist/` dengan situs statis yang bisa disajikan dari subfolder mana pun. Setiap push ke `main` membangun dan menayangkannya di [xhmrnz.me/tiliktunas](https://xhmrnz.me/tiliktunas/) lewat `.github/workflows/pages.yml`. Versi ini tidak memanggil `/api/status` atau `/api/identify`, sehingga identifikasi spesies tidak tersedia. OpenCV.js baru diunduh saat segmentasi pertama kali dibuka.
+Perintah mengisi folder `dist/` dengan situs statis yang bisa disajikan dari subfolder mana pun. Setiap push ke `main` membangun dan menayangkannya di [xhmrnz.me/tiliktunas](https://xhmrnz.me/tiliktunas/) lewat `.github/workflows/pages.yml`. Versi ini tidak memanggil `/api/status` atau `/api/identify`. OpenCV.js baru diunduh saat segmentasi pertama kali dibuka.
+
+#### Kunci Pl@ntNet untuk situs web
+
+Browser memanggil Pl@ntNet langsung, jadi kunci ikut termuat di halaman dan bisa dibaca pengunjung. Pl@ntNet [mendukung cara ini](https://my.plantnet.org/doc/getting-started/introduction) dengan membatasi asal permintaan.
+
+1. Di [pengaturan kunci API](https://my.plantnet.org/settings/api-key), centang **expose my API key**.
+2. Di **Authorized domains**, isi `https://xhmrnz.me` tanpa path. Tambahkan domain lain jika alamat situs berubah.
+3. Simpan kunci sebagai secret `PLANTNET_API_KEY` di repositori GitHub, lalu jalankan ulang workflow **Publish website**. Tanpa secret ini, situs tetap terbit dan tombol **Kenali tanaman** tidak ditampilkan.
+
+Setelah kunci dibuka, Pl@ntNet menolak permintaan dari server kecuali alamat IPv4 server tercantum di **Authorized IPs**. Ini juga berlaku untuk `npm start` di komputer lokal. Kuota gratis 500 identifikasi per hari dipakai bersama oleh semua pengunjung.
 
 Riwayat dan Kebun tersimpan per alamat situs. Ekspor kedua cadangan JSON sebelum pindah ke alamat lain.
 
@@ -330,7 +342,7 @@ Laju lima tanggal dan laju tiga tanggal terakhir harus sama-sama positif. TilikT
 
 ## 4. Arsitektur dan berkas
 
-Aplikasi memakai HTML, CSS, JavaScript biasa dan server HTTP bawaan Node.js. Server menyajikan aset dan menyimpan kunci Pl@ntNet di sisi server. Browser mengelola kamera, pemotongan, visualisasi, dan riwayat. Tidak ada proses training saat aplikasi dijalankan.
+Aplikasi memakai HTML, CSS, JavaScript biasa dan server HTTP bawaan Node.js. Server menyajikan aset dan menyimpan kunci Pl@ntNet di sisi server. Situs web memanggil Pl@ntNet langsung dari browser. Browser mengelola kamera, pemotongan, visualisasi, dan riwayat. Tidak ada proses training saat aplikasi dijalankan.
 
 ```mermaid
 flowchart TD
@@ -338,7 +350,7 @@ flowchart TD
     B --> C["Tinjau foto dan piksel hijau"]
     C --> D["Simpan analisis lokal"]
     C --> E["Pilih identifikasi"]
-    E --> F["Server Node.js"]
+    E --> F["Server Node.js, atau browser di situs web"]
     F --> G["Pl@ntNet"]
     G --> H{"ID GBIF utama ada?"}
     H -->|Tidak| I["Cocokkan nama di GBIF"]
@@ -358,8 +370,8 @@ flowchart TD
 
 | Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
 |---|---|
-| [package.json](../package.json) | `tiliktunas` versi 1.1.0. Skrip `start`, `build`, `build:web`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
-| [server.js](../server.js) | Membaca konfigurasi, menyediakan aset dan API, memanggil Pl@ntNet melalui `identify()` dan mencari ID GBIF. Mengekspor `server` agar tes bisa memilih porta sementara. |
+| [package.json](../package.json) | `tiliktunas` versi 1.2.0. Skrip `start`, `build`, `build:web`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [server.js](../server.js) | Membaca konfigurasi, menyediakan aset dan API, memeriksa JPEG dan meneruskannya ke `plantnet-core.js`. Mengekspor `server` agar tes bisa memilih porta sementara. |
 | [build.js](../build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
 | [build-web.js](../build-web.js) | Membuat situs statis di `dist/` dengan pustaka lokal, penanda PDF dan lisensi. |
 | [Jalankan-TilikTunas.cmd](../Jalankan-TilikTunas.cmd) | Peluncur Windows untuk instalasi dependensi dan server. |
@@ -372,6 +384,7 @@ flowchart TD
 | [public/app.js](../public/app.js) | `route`, `home`, `live`, `read`, `scale`, `review`, `identify`, `add`, `show` dan pengendalian kamera. |
 | [public/history.js](../public/history.js) | Validasi catatan lama, cadangan JSON, penggabungan, penyimpanan dan pemulihan. |
 | [public/library.js](../public/library.js) | Antarmuka Riwayat dan Tersimpan, pencarian, impor dan ekspor. |
+| [public/plantnet-core.js](../public/plantnet-core.js) | Memanggil Pl@ntNet, menyaring kandidat dan mencari ID GBIF. Dipakai server dan situs web. |
 | [public/crop.js](../public/crop.js) | `openCrop` memetakan koordinat pointer ke piksel gambar. Ada empat slider batas dan validasi luas pilihan positif. |
 | [public/aruco.js](../public/aruco.js) | Deteksi ID 0 dari DICT_4X4_50 pada foto di worker dengan OpenCV.js. |
 | [public/measure-core.js](../public/measure-core.js) | Kalibrasi, transformasi perspektif, luas masker pada bidang acuan dan jarak dua titik. |
@@ -566,8 +579,8 @@ Contoh satu objek di dalam array respons, dengan skor fiktif dan tanpa ID GBIF.
 ```
 
 1. Server memeriksa header, ketersediaan kunci, ukuran, serta struktur JPEG termasuk penanda awal dan akhir, panjang segmen, dimensi positif dan data pemindaian. Server tidak mendekode seluruh piksel.
-2. Server membungkus gambar sebagai multipart dengan `images=photo.jpg` dan `organs=auto` untuk [Pl@ntNet single-species identification](https://my.plantnet.org/doc/api/identify). Endpoint upstream adalah `POST /v2/identify/all` pada `my-api.plantnet.org`, dengan batas waktu 25 detik. Versi aplikasi ini mengirim satu foto. API penyedia mendukung hingga lima foto dari individu yang sama.
-3. Nama umum pertama dipakai bila ada. Jika kosong, aplikasi menggunakan nama ilmiah tanpa nama penulis. Bahasa nama umum mengikuti data dari penyedia dan bisa berbeda dari bahasa antarmuka. Skor dari 0 hingga 1 ditampilkan dalam persen dengan satu angka desimal.
+2. Server membungkus gambar sebagai multipart dengan `images=photo.jpg` dan `organs=auto` serta `lang` sesuai bahasa antarmuka untuk [Pl@ntNet single-species identification](https://my.plantnet.org/doc/api/identify). Endpoint upstream adalah `POST /v2/identify/all` pada `my-api.plantnet.org`, dengan batas waktu 25 detik. Versi aplikasi ini mengirim satu foto. API penyedia mendukung hingga lima foto dari individu yang sama.
+3. Nama umum pertama dipakai bila ada. Jika kosong, aplikasi menggunakan nama ilmiah tanpa nama penulis. Nama umum bisa tetap berbahasa lain jika Pl@ntNet tidak memilikinya dalam bahasa antarmuka. Skor dari 0 hingga 1 ditampilkan dalam persen dengan satu angka desimal.
 4. Jika kandidat tertinggi belum memiliki ID GBIF, server mengirim nama ilmiah ke [GBIF Species API](https://techdocs.gbif.org/en/openapi/v1/species) melalui `GET /v1/species/match?name=...`, dengan batas waktu 3,5 detik. Hanya kecocokan `EXACT` yang diambil dari pencarian ini. Kegagalan GBIF tidak membatalkan hasil utama. ID untuk tautan harus berupa angka.
 5. Data identifikasi disimpan di browser setelah respons sukses dan masih relevan dengan sesi tinjau.
 
@@ -655,16 +668,16 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 ### Batas penyimpanan dan pengiriman data
 
 - Riwayat melekat pada browser, profil dan origin. `localhost`, `127.0.0.1`, porta berbeda, dan file HTML dapat memiliki penyimpanan terpisah. Menyalin kode ke Codex tidak memindahkan riwayat. Gunakan file cadangan untuk memindahkan salinan. Menghapus hasil di aplikasi tidak menghapus file cadangan.
-- Analisis warna, pemotongan, dan perhitungan titik dilakukan di browser. Pemuatan pustaka dari CDN dapat menghubungi jsDelivr. Foto pribadi dikirim untuk pengenalan spesies hanya saat pengguna memilih **Identifikasi tanaman**.
+- Analisis warna, pemotongan, dan perhitungan titik dilakukan di browser. Pemuatan pustaka dari CDN dapat menghubungi jsDelivr. Foto pribadi dikirim untuk pengenalan spesies hanya saat pengguna memilih **Kenali tanaman**.
 - Server TilikTunas versi ini memproses foto di memori. Penyedia luar mempunyai ketentuan sendiri. Menghapus hasil dari browser hanya menghapus salinan lokal. Potong tangkapan layar yang memuat informasi pribadi sebelum identifikasi.
 - Pertahankan kunci di `.env` atau variabel lingkungan server. Jangan menempelkannya ke prompt Codex, frontend, berkas contoh, URL yang dibagikan, log, atau arsip.
 - Prototipe belum memiliki autentikasi pengguna, kontrol kuota per pengguna, atau perlindungan lengkap untuk server publik. Sebelum deployment bersama, rancang HTTPS, pembatasan akses dan permintaan, pemeriksaan isi gambar, serta kebijakan retensi data.
 
 ## 8. Pengujian dan pemecahan masalah
 
-### Hasil verifikasi 1.1.0 di Windows
+### Hasil verifikasi 1.2.0 di Windows
 
-- `npm test` menjalankan 111 tes Node.js, terdiri dari 11 tes API, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 13 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat, 10 tes regresi berat, 4 tes estimasi di hasil pindai dan 6 tes proyeksi. Semuanya lulus dengan Node.js 22.15.0.
+- `npm test` menjalankan 114 tes Node.js, terdiri dari 11 tes API, 3 tes Pl@ntNet dan build web, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 13 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat, 10 tes regresi berat, 4 tes estimasi di hasil pindai dan 6 tes proyeksi. Semuanya lulus dengan Node.js 22.15.0.
 - Uji API tanpa kunci memeriksa respons `503 KEY_MISSING` dalam bahasa Indonesia dan Inggris. Pesan dan `Content-Language` mengikuti bahasa permintaan, kode kesalahan tetap sama dan penyedia tidak dihubungi.
 - [Uji manual bahasa dan tema](../test/antarmuka.md#bahasa-dan-tema) mencakup pergantian bahasa, pemindaian yang belum disimpan, perubahan tema perangkat, penyimpanan preferensi dan tampilan di layar kecil.
 - `npm run test:ui` menjalankan [skrip Playwright](../scripts/ui.js) dengan profil terpisah. Pengujian di Chrome dan Edge mencakup server lokal 1.366 px, demo HTML luring 390 px dan pemeriksaan lebar halaman 320 px. Uji kamera memakai lebar 375 px. Ukuran tersebut merupakan emulasi tata letak.
@@ -735,7 +748,7 @@ surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3
 
 ## 9. Prioritas menuju versi 1.0
 
-Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.1.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.2.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
 
 | Urutan | Pekerjaan | Status |
 |---|---|---|
@@ -863,7 +876,7 @@ Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
 ## 12. Pengembangan arsitektur dan data
 
-Pilihan di bawah berasal dari rencana produk. Implementasi 1.1.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+Pilihan di bawah berasal dari rencana produk. Implementasi 1.2.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
 
 | Lapisan | Arah pengembangan | Kapan dievaluasi |
 |---|---|---|

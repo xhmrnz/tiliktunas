@@ -18,9 +18,9 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Unduh kode sumber dalam format ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.1.0"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.2.0"></a>
   <a href="#cara-menjalankan"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 atau lebih baru"></a>
-  <a href="#pengujian-dan-dokumentasi"><img src="docs/images/badges/tests.svg" alt="111 tes Node.js lulus"></a>
+  <a href="#pengujian-dan-dokumentasi"><img src="docs/images/badges/tests.svg" alt="114 tes Node.js lulus"></a>
 </p>
 
 <p align="center">
@@ -83,11 +83,15 @@ Flora AI kini bernama TilikTunas. Aplikasi tetap bisa membaca Riwayat, Kebun, da
 3. Buka `TilikTunas.html`. Jika data belum muncul, impor kedua cadangan lewat menu masing-masing.
 4. Periksa foto, profil tanaman dan catatan perawatan sebelum menghapus HTML lama. Simpan kedua cadangan di tempat aman.
 
-### Identifikasi spesies opsional
+### Kenali tanaman
+
+Di [situs web](https://xhmrnz.me/tiliktunas/), pilih **Kenali tanaman**, arahkan kamera ke satu daun atau bunga, lalu ambil foto. Aplikasi mengirimnya ke Pl@ntNet dan menampilkan hingga tiga kandidat spesies. Untuk foto yang sudah ada, unggah lalu pilih **Kenali tanaman**.
+
+Untuk memakainya di server sendiri:
 
 Pengukuran, jurnal, grafik dan regresi berjalan lokal tanpa kunci API. Untuk mendapatkan kandidat spesies dari foto sendiri, salin [.env.example](.env.example) menjadi `.env`, isi `PLANTNET_API_KEY` dari [Pl@ntNet](https://my.plantnet.org/), lalu mulai ulang server. Simpan kunci di server.
 
-Saat pengguna memilih **Identifikasi tanaman**, server mengirim JPEG yang disiapkan aplikasi ke Pl@ntNet. Nama ilmiah dapat dikirim ke GBIF untuk mencocokkan takson. Tinjau kandidat dan foto sebelum mengandalkan hasilnya. Contoh berlabel dan hitungan piksel hijau di mode lokal tidak mengidentifikasi spesies.
+Saat pengguna memilih **Kenali tanaman** di server sendiri, server mengirim JPEG yang disiapkan aplikasi ke Pl@ntNet. Nama ilmiah dapat dikirim ke GBIF untuk mencocokkan takson. Tinjau kandidat dan foto sebelum mengandalkan hasilnya. Contoh berlabel dan hitungan piksel hijau di mode lokal tidak mengidentifikasi spesies.
 
 ## Fitur yang tersedia
 
@@ -192,7 +196,7 @@ npm test
 npm run test:ui
 ```
 
-Versi 1.1.0 diuji dengan 111 tes Node.js dan pengujian antarmuka Chrome serta Edge di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Pengujian ponsel menggunakan emulasi lebar layar.
+Versi 1.2.0 diuji dengan 114 tes Node.js dan pengujian antarmuka Chrome serta Edge di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Pengujian ponsel menggunakan emulasi lebar layar.
 
 - [Panduan teknis lengkap](docs/panduan-teknis.md) memuat struktur proyek, kontrak API, format cadangan, rumus dan roadmap.
 - [Skenario uji manual](test/antarmuka.md) mencakup perangkat fisik dan validasi lapangan.

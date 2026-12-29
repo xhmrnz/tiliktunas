@@ -2,6 +2,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import './public/plantnet-core.js';
 
 if (existsSync('.env')) process.loadEnvFile();
 const key = process.env.PLANTNET_API_KEY?.trim();
@@ -66,52 +67,10 @@ function isJpeg(bytes) {
   return false;
 }
 
-function gbifId(value) {
-  if (Number.isSafeInteger(value) && value > 0) return String(value);
-  return typeof value === 'string' && /^[1-9]\d*$/.test(value) ? value : '';
-}
-
-async function findGbifId(latin, clientSignal) {
-  const url = new URL('https://api.gbif.org/v1/species/match');
-  url.searchParams.set('name', latin);
-  try {
-    const signal = AbortSignal.any([clientSignal, AbortSignal.timeout(3500)]);
-    const response = await fetch(url, {signal, redirect:'error'});
-    if (response.ok) {
-      const match = await response.json();
-      if (match?.matchType === 'EXACT') return gbifId(match.usageKey);
-    } else {
-      await response.body?.cancel();
-    }
-  } catch {
-    // GBIF enrichment is optional. The Pl@ntNet result is still useful.
-  }
-  return '';
-}
-
-const clean = value => typeof value === 'string' ? value.trim() : '';
-
-function candidates(results) {
-  const valid = [];
-  for (const item of results) {
-    const species = item?.species;
-    const latin = clean(species?.scientificNameWithoutAuthor);
-    const score = item?.score;
-    if (!latin || !Number.isFinite(score) || score < 0 || score > 1) continue;
-    const names = species.commonNames;
-    valid.push({
-      score, latin,
-      name: (Array.isArray(names) && clean(names[0])) || latin,
-      family: clean(species.family?.scientificNameWithoutAuthor) || '—',
-      id: gbifId(item.gbif?.id)
-    });
-    if (valid.length === 3) break;
-  }
-  return valid;
-}
+const wantsEnglish = req => /^en(?:-|,|;|$)/i.test(req.headers['accept-language'] || '');
 
 function apiError(req, res, status, code, id, en) {
-  const english = /^en(?:-|,|;|$)/i.test(req.headers['accept-language'] || '');
+  const english = wantsEnglish(req);
   if (!res.destroyed && !res.headersSent) res.setHeader('Content-Language', english ? 'en' : 'id');
   json(res, status, {error:english ? en : id, code});
 }
@@ -147,42 +106,16 @@ async function identify(req, res) {
   const bytes = Buffer.concat(chunks);
   if (!isJpeg(bytes)) return fail(400, 'INVALID_JPEG', 'JPEG tidak valid. Pilih foto lain.', 'Invalid JPEG. Choose another photo.');
 
-  const data = new FormData();
-  data.append('images', new Blob([bytes], {type:'image/jpeg'}), 'photo.jpg');
-  data.append('organs', 'auto');
-  const url = new URL('https://my-api.plantnet.org/v2/identify/all');
-  url.searchParams.set('api-key', key);
-
-  const noMatch = () => fail(422, 'NO_MATCH', 'Tanaman belum dikenali. Coba foto daun yang lebih jelas.', 'No match found. Try a clearer photo of the leaves.');
-  const invalid = () => fail(502, 'BAD_RESPONSE', 'Data dari Pl@ntNet tidak valid. Coba lagi nanti.', 'Invalid response from Pl@ntNet. Try again later.');
-  const timeout = () => fail(504, 'TIMEOUT', 'Pl@ntNet terlalu lama merespons. Silakan coba lagi.', 'Pl@ntNet timed out. Try again later.');
-  const signal = AbortSignal.any([client.signal, AbortSignal.timeout(25000)]);
   try {
-    const response = await fetch(url, {method:'POST', body:data, signal, redirect:'error'});
-    if (!response.ok) {
-      await response.body?.cancel();
-      const status = response.status;
-      if (status === 404) return noMatch();
-      if (status === 429) return fail(429, 'QUOTA_EXCEEDED', 'Kuota Pl@ntNet habis. Coba lagi nanti.', 'Pl@ntNet quota exceeded. Try again later.');
-      if (status === 401 || status === 403) return fail(503, 'KEY_REJECTED', 'Periksa kunci dan izin Pl@ntNet di server.', 'Check the API key and permissions on the server.');
-      if (status === 408 || status === 504) return timeout();
-      if ([400,413,415,422].includes(status)) return fail(422, 'IMAGE_REJECTED', 'Pl@ntNet menolak gambar ini. Pilih foto lain.', 'Pl@ntNet rejected this image. Choose another photo.');
-      return fail(502, 'PROVIDER_ERROR', 'Pl@ntNet sedang tidak tersedia. Coba lagi nanti.', 'Pl@ntNet is unavailable. Try again later.');
-    }
-    const payload = await response.json();
-    if (!Array.isArray(payload?.results)) return invalid();
-    if (!payload.results.length) return noMatch();
-    const results = candidates(payload.results);
-    if (!results.length) return invalid();
-    if (!results[0].id && !client.signal.aborted) {
-      results[0].id = await findGbifId(results[0].latin, client.signal);
-    }
-    json(res, 200, results);
+    const answer = await globalThis.FloraPlantNet.identify({
+      key, signal: client.signal,
+      photo: new Blob([bytes], {type:'image/jpeg'}),
+      lang: wantsEnglish(req) ? 'en' : 'id'
+    });
+    if (!answer.results) return fail(answer.status, answer.code, answer.id, answer.en);
+    json(res, 200, answer.results);
   } catch (error) {
-    if (client.signal.aborted) return;
-    if (signal.aborted || error.name === 'TimeoutError') return timeout();
-    if (error instanceof SyntaxError) return invalid();
-    return fail(502, 'PROVIDER_ERROR', 'Pl@ntNet tidak terhubung. Silakan coba lagi.', 'Could not connect to Pl@ntNet. Try again later.');
+    if (!client.signal.aborted) throw error;
   }
 }
 
