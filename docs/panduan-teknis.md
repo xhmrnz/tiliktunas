@@ -145,14 +145,14 @@ PORT=3000
 npm run build:web
 ```
 
-Perintah mengisi folder `dist/` dengan situs statis yang bisa disajikan dari subfolder mana pun. Setiap push ke `main` membangun dan menayangkannya di [xhmrnz.me/tiliktunas](https://xhmrnz.me/tiliktunas/) lewat `.github/workflows/pages.yml`. Versi ini tidak memanggil `/api/status` atau `/api/identify`. OpenCV.js baru diunduh saat segmentasi pertama kali dibuka.
+Perintah mengisi folder `dist/` dengan situs statis yang bisa disajikan dari subfolder mana pun. Setiap push ke `main` membangun dan menayangkannya di [projects.xhmrnz.me/tiliktunas](https://projects.xhmrnz.me/tiliktunas/) lewat `.github/workflows/pages.yml`, yang menyalin `dist/` ke folder `tiliktunas` di repositori [projects](https://github.com/xhmrnz/projects). Versi ini tidak memanggil `/api/status` atau `/api/identify`. OpenCV.js baru diunduh saat segmentasi pertama kali dibuka.
 
 #### Kunci Pl@ntNet untuk situs web
 
 Browser memanggil Pl@ntNet langsung, jadi kunci ikut termuat di halaman dan bisa dibaca pengunjung. Pl@ntNet [mendukung cara ini](https://my.plantnet.org/doc/getting-started/introduction) dengan membatasi asal permintaan.
 
 1. Di [pengaturan kunci API](https://my.plantnet.org/settings/api-key), centang **expose my API key**.
-2. Di **Authorized domains**, isi `https://xhmrnz.me` tanpa path. Tambahkan domain lain jika alamat situs berubah.
+2. Di **Authorized domains**, isi `https://projects.xhmrnz.me` tanpa path. Tambahkan domain lain jika alamat situs berubah.
 3. Simpan kunci sebagai secret `PLANTNET_API_KEY` di repositori GitHub, lalu jalankan ulang workflow **Publish website**. Tanpa secret ini, situs tetap terbit dan tombol **Kenali tanaman** tidak ditampilkan.
 
 Setelah kunci dibuka, Pl@ntNet menolak permintaan dari server kecuali alamat IPv4 server tercantum di **Authorized IPs**. Ini juga berlaku untuk `npm start` di komputer lokal. Kuota gratis 500 identifikasi per hari dipakai bersama oleh semua pengunjung.

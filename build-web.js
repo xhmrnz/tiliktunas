@@ -4,7 +4,7 @@ import {join} from 'node:path';
 
 const out = process.argv[2] || 'dist';
 const {version} = JSON.parse(readFileSync('package.json', 'utf8'));
-const site = 'https://xhmrnz.me/tiliktunas/';
+const site = 'https://projects.xhmrnz.me/tiliktunas/';
 const about = 'Pemindai dan jurnal tanaman di browser. Ukur luas daun dari foto, pantau pertumbuhan, dan perkirakan panen.';
 const opencv = 'node_modules/@techstark/opencv-js/';
 // Visitors can read this key. Pl@ntNet accepts it only from the domains authorized in its account settings.

@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://xhmrnz.me/tiliktunas/"><strong>Buka TilikTunas ↗</strong></a>
+  <a href="https://projects.xhmrnz.me/tiliktunas/"><strong>Buka TilikTunas ↗</strong></a>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ Selada menjadi contoh percobaan pertama. Fitur pengukuran dan prediksi masih mem
 
 ## Cara menjalankan
 
-Buka [xhmrnz.me/tiliktunas](https://xhmrnz.me/tiliktunas/) di komputer atau HP. Tidak perlu memasang apa pun. Semua fitur tersedia di sana kecuali identifikasi spesies, yang memerlukan server sendiri.
+Buka [projects.xhmrnz.me/tiliktunas](https://projects.xhmrnz.me/tiliktunas/) di komputer atau HP. Tidak perlu memasang apa pun. Semua fitur tersedia di sana kecuali identifikasi spesies, yang memerlukan server sendiri.
 
 Gunakan **ikon bola dunia** di kanan atas untuk memilih **Bahasa Indonesia** atau **English**. Menu **Tema** di sebelahnya menyediakan **Sistem**, **Terang**, dan **Gelap**. Sistem mengikuti pengaturan perangkat. Tema langsung berubah. Mengganti bahasa memuat ulang halaman, jadi simpan dulu pemindaian yang belum selesai. Browser mengingat kedua pilihan jika penyimpanan lokal tersedia.
 
@@ -81,7 +81,7 @@ Versi baru tetap bisa membaca Riwayat, Kebun, dan cadangan JSON dari versi sebel
 
 ### Kenali tanaman
 
-Di [situs web](https://xhmrnz.me/tiliktunas/), pilih **Kenali tanaman**, arahkan kamera ke satu daun atau bunga, lalu ambil foto. Aplikasi mengirimnya ke Pl@ntNet dan menampilkan hingga tiga kandidat spesies. Jika skor tertinggi di bawah 5%, aplikasi menampilkan **Tanaman belum dikenali** tanpa menyebut nama. Foto tetap ada, jadi bisa dipotong atau dicoba lagi. Untuk foto yang sudah ada, unggah lalu pilih **Kenali tanaman**.
+Di [situs web](https://projects.xhmrnz.me/tiliktunas/), pilih **Kenali tanaman**, arahkan kamera ke satu daun atau bunga, lalu ambil foto. Aplikasi mengirimnya ke Pl@ntNet dan menampilkan hingga tiga kandidat spesies. Jika skor tertinggi di bawah 5%, aplikasi menampilkan **Tanaman belum dikenali** tanpa menyebut nama. Foto tetap ada, jadi bisa dipotong atau dicoba lagi. Untuk foto yang sudah ada, unggah lalu pilih **Kenali tanaman**.
 
 Untuk memakainya di server sendiri:
 

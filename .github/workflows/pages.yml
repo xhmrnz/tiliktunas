@@ -7,20 +7,14 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: publish
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -32,8 +26,23 @@ jobs:
       - run: npm run build:web
         env:
           PLANTNET_API_KEY: ${{ secrets.PLANTNET_API_KEY }}
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/checkout@v7
         with:
-          path: dist
-      - id: deploy
-        uses: actions/deploy-pages@v5
+          repository: xhmrnz/projects
+          ssh-key: ${{ secrets.PROJECTS_DEPLOY_KEY }}
+          path: projects
+      - name: Publish to projects.xhmrnz.me/tiliktunas
+        run: |
+          rm -rf projects/tiliktunas
+          cp -r dist projects/tiliktunas
+          cd projects
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tiliktunas
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -qm "Publish TilikTunas ${GITHUB_SHA::7}"
+          for attempt in 1 2 3 4 5; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          exit 1

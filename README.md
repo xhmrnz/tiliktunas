@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://xhmrnz.me/tiliktunas/"><strong>Open TilikTunas ↗</strong></a>
+  <a href="https://projects.xhmrnz.me/tiliktunas/"><strong>Open TilikTunas ↗</strong></a>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ Lettuce is the first test crop. Measurements and predictions still need field va
 
 ## Getting started
 
-Open [xhmrnz.me/tiliktunas](https://xhmrnz.me/tiliktunas/) on a computer or phone. There is nothing to install. Everything works there except species identification, which needs your own server.
+Open [projects.xhmrnz.me/tiliktunas](https://projects.xhmrnz.me/tiliktunas/) on a computer or phone. There is nothing to install. Everything works there except species identification, which needs your own server.
 
 Use the **globe** in the top bar to switch from Bahasa Indonesia to **English**. The adjacent **Theme** menu offers **System**, **Light**, and **Dark**. System follows your device. A theme change takes effect immediately. Switching languages reloads the page, so save any unfinished scan first. Your browser remembers both preferences when local storage is available.
 
@@ -81,7 +81,7 @@ New versions still read your existing history, garden records, and JSON backups.
 
 ### Identify a plant
 
-On the [website](https://xhmrnz.me/tiliktunas/), select **Identify plant**, point the camera at one leaf or flower, and take the photo. The app sends it to Pl@ntNet and shows up to three likely species. If the best score is below 5%, the app reports that it found no match instead of naming a plant. Your photo stays in place so you can crop it or try again. To identify a photo you already have, upload it and select **Identify plant**.
+On the [website](https://projects.xhmrnz.me/tiliktunas/), select **Identify plant**, point the camera at one leaf or flower, and take the photo. The app sends it to Pl@ntNet and shows up to three likely species. If the best score is below 5%, the app reports that it found no match instead of naming a plant. Your photo stays in place so you can crop it or try again. To identify a photo you already have, upload it and select **Identify plant**.
 
 To use identification on your own server:
 
