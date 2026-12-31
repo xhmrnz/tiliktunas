@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TilikTunas</title>
+<link rel="canonical" href="https://projects.xhmrnz.me/tiliktunas/">
+<noscript><meta http-equiv="refresh" content="0; url=https://projects.xhmrnz.me/tiliktunas/"></noscript>
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 34rem; margin: 15vh auto; padding: 0 24px; font: 17px/1.6 system-ui, sans-serif; }
+  button { font: inherit; padding: 10px 16px; margin: 0 8px 8px 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<p id="moved">TilikTunas is now at <a href="https://projects.xhmrnz.me/tiliktunas/">projects.xhmrnz.me/tiliktunas</a>.</p>
+<div id="records" hidden>
+<p>This browser still has records saved at the old address. They do not move by themselves.</p>
+<ol>
+<li>Download your backups. <br><button data-key="flora-v1" data-name="riwayat">History</button><button data-key="flora-garden-v1" data-name="kebun">Garden</button></li>
+<li><a id="open" href="https://projects.xhmrnz.me/tiliktunas/">Open TilikTunas at its new address</a>, then import each backup from <b>History</b> and <b>Garden</b>.</li>
+</ol>
+</div>
+<script>
+const go = () => location.replace('https://projects.xhmrnz.me/tiliktunas/' + location.pathname.replace(/^\/tiliktunas\/?/, '') + location.search + location.hash);
+// Records stay with the address they were saved at, so offer a backup before leaving.
+const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const filled = raw => {
+  if (!raw) return false;
+  try {
+    const data = JSON.parse(raw);
+    return Array.isArray(data) ? data.length > 0 : Object.values(data).some(v => Array.isArray(v) && v.length > 0);
+  } catch { return true; }
+};
+const buttons = [...document.querySelectorAll('button')];
+for (const button of buttons) button.hidden = !filled(read(button.dataset.key));
+if (buttons.every(button => button.hidden)) go();
+else {
+  document.documentElement.lang = read('tiliktunas-language') || 'id';
+  if (document.documentElement.lang === 'id') {
+    document.querySelector('#moved').innerHTML = 'TilikTunas sekarang ada di <a href="https://projects.xhmrnz.me/tiliktunas/">projects.xhmrnz.me/tiliktunas</a>.';
+    document.querySelector('#records').innerHTML = document.querySelector('#records').innerHTML
+      .replace('This browser still has records saved at the old address. They do not move by themselves.', 'Browser ini masih menyimpan catatan di alamat lama. Catatan itu tidak pindah sendiri.')
+      .replace('Download your backups.', 'Unduh cadanganmu.').replace('>History</button>', '>Riwayat</button>').replace('>Garden</button>', '>Kebun</button>')
+      .replace('Open TilikTunas at its new address', 'Buka TilikTunas di alamat baru').replace('then import each backup from <b>History</b> and <b>Garden</b>', 'lalu impor tiap cadangan lewat menu <b>Riwayat</b> dan <b>Kebun</b>');
+  }
+  document.querySelector('#records').hidden = false;
+  document.addEventListener('click', event => {
+    const { key, name } = event.target.dataset;
+    if (!key) return;
+    const url = URL.createObjectURL(new Blob([read(key)], { type: 'application/json' }));
+    Object.assign(document.createElement('a'), { href: url, download: `tiliktunas-${name}.json` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  });
+}
+</script>
+</body>
+</html>

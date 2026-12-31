@@ -46,3 +46,24 @@ jobs:
             git pull --rebase
           done
           exit 1
+
+  # The old address, xhmrnz.me/tiliktunas, only forwards visitors.
+  forward:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .github/moved/index.html .github/moved/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .github/moved
+      - id: deploy
+        uses: actions/deploy-pages@v5
