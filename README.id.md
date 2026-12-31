@@ -27,10 +27,6 @@
   <a href="README.md">English</a> · <strong>Bahasa Indonesia</strong>
 </p>
 
-<p align="center">
-  <sub>Sebelumnya bernama Flora AI. <a href="#beralih-ke-tiliktunas">Cara beralih ke TilikTunas</a></sub>
-</p>
-
 ![Halaman awal TilikTunas dengan pemindai, pilihan sumber foto, dan simulasi](docs/images/pemindai.png)
 
 <p align="center">
@@ -70,9 +66,9 @@ Buka [TilikTunas di komputer ini](http://127.0.0.1:3000/). Di Windows, [Jalankan
 
 Tautan simulasi di atas memerlukan server lokal yang sedang berjalan. Di versi luring, gunakan tombol pada halaman awal. Contoh Kebun dan model tidak menambahkan catatan ke kebun pribadi.
 
-### Beralih ke TilikTunas
+### Memperbarui TilikTunas
 
-Flora AI kini bernama TilikTunas. Aplikasi tetap bisa membaca Riwayat, Kebun, dan cadangan JSON dari versi sebelumnya.
+Versi baru tetap bisa membaca Riwayat, Kebun, dan cadangan JSON dari versi sebelumnya.
 
 **Server lokal.** Buka alamat yang sama di profil browser yang biasa dipakai. Jika protokol, nama host dan port tetap sama, TilikTunas dapat membaca Riwayat dan Kebun selama data situs masih tersimpan.
 

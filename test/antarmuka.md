@@ -78,7 +78,7 @@ Gunakan browser dengan ukuran desktop dan HP.
 ## Pembaruan ke TilikTunas
 
 53. Siapkan Riwayat dan Kebun di versi lama dengan profil browser khusus pengujian. Buka TilikTunas pada protokol, host dan port yang sama. Pastikan foto, tautan ke profil dan catatan perawatan tetap tersedia tanpa impor.
-54. Ikuti [langkah pembaruan HTML luring](../README.id.md#beralih-ke-tiliktunas) di profil uji. Periksa nama aplikasi di tab dan halaman awal, nama berkas ekspor berawalan `tiliktunas-` serta isi kedua cadangan setelah dipulihkan. Unduh `Marker-TilikTunas.pdf` dan pastikan dapat dibuka.
+54. Ikuti [langkah pembaruan HTML luring](../README.id.md#memperbarui-tiliktunas) di profil uji. Periksa nama aplikasi di tab dan halaman awal, nama berkas ekspor berawalan `tiliktunas-` serta isi kedua cadangan setelah dipulihkan. Unduh `Marker-TilikTunas.pdf` dan pastikan dapat dibuka.
 
 ## Bahasa dan tema
 

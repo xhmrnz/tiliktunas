@@ -14,7 +14,7 @@ TilikTunas membantu pengguna memotret satu tanaman, meninjau gambar, mengenali k
 
 **Baru di 1.1.0** — Atur [bahasa dan tema](#bahasa-dan-tema) di bilah atas. Pilih Bahasa Indonesia atau English, lalu gunakan tema Sistem, Terang atau Gelap. Pilihan ini tersedia di situs web, server lokal dan HTML mandiri.
 
-**Baru di 1.0.1** — Nama aplikasi kini TilikTunas. Kunci penyimpanan dan format cadangan tetap sama. Ikuti [panduan beralih ke TilikTunas](../README.id.md#beralih-ke-tiliktunas) jika memakai versi sebelumnya.
+**Baru di 1.0.1** — Kunci penyimpanan dan format cadangan tetap sama. Ikuti [panduan memperbarui TilikTunas](../README.id.md#memperbarui-tiliktunas) jika memakai versi sebelumnya.
 
 **Baru di 1.0.0** — Coba [proyeksi panen](http://127.0.0.1:3000/#forecast/demo) dari lima tanggal pengukuran terakhir. Atur target luas atau berat pada tanaman sendiri. Buka hasil foto atas di Riwayat untuk melihat estimasi dari tanaman lain bila data cukup.
 

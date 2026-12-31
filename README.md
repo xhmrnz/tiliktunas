@@ -27,10 +27,6 @@
   <strong>English</strong> · <a href="README.id.md">Bahasa Indonesia</a>
 </p>
 
-<p align="center">
-  <sub>Formerly Flora AI. <a href="#switching-to-tiliktunas">What changes for you</a></sub>
-</p>
-
 ![TilikTunas home screen with the scanner, photo sources, and sample plants](docs/images/scanner-dark.png)
 
 <p align="center">
@@ -70,9 +66,9 @@ Open [TilikTunas on this computer](http://127.0.0.1:3000/). On Windows, you can 
 
 The demo links above require a running local server. In the offline version, use the buttons on the home page. The sample garden and model leave your own garden records untouched.
 
-### Switching to TilikTunas
+### Updating TilikTunas
 
-Flora AI is now TilikTunas. The app still reads your existing history, garden records, and JSON backups.
+New versions still read your existing history, garden records, and JSON backups.
 
 **Local server.** Open the same address in your usual browser profile. TilikTunas can read **History** and **Garden** as long as the protocol, host, and port stay the same and the browser still has your site data.
 
