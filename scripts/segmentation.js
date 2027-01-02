@@ -79,6 +79,7 @@ export async function testSegmentation(page,offline){
  assert.equal((await records(page)).length,0);
 
  await page.getByText('Selada',{exact:true}).click();
+ await page.click('#more summary');
  await click('segment');
  await ready(page);
  assert.match(await page.textContent('#segHint'),/tepi/);
@@ -113,7 +114,7 @@ export async function testSegmentation(page,offline){
   const [local]=await records(page);
   assert.equal(local.segment.width,511);
   assert.equal(local.type,'Lokal');
-  await page.click('nav a[href="#saved"]');
+  await page.click('nav a[href="#history"]');
   await page.locator('#entries .item').filter({hasText:'Analisis warna'}).click();
   await click('segment');
   await ready(page);

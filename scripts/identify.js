@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 
-// The website sends the camera photo from the browser. Pl@ntNet and the camera are simulated.
-export async function testIdentify(page,key){
+export async function simulateCamera(page){
  await page.evaluate(()=>{
   const requests=window.testCamera=[];
   Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async options=>{
@@ -17,6 +16,11 @@ export async function testIdentify(page,key){
    return stream;
   }}});
  });
+}
+
+// The website sends the camera photo from the browser. Pl@ntNet and the camera are simulated.
+export async function testIdentify(page,key){
+ await simulateCamera(page);
  const cors={'Access-Control-Allow-Origin':'*'},calls=[];
  const reply=[
   {status:429,json:{}},

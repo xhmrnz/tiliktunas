@@ -18,6 +18,7 @@ import {testWeights} from './weights.js';
 import {testModel} from './model.js';
 import {testForecast} from './forecast.js';
 import {testIdentify} from './identify.js';
+import {testEveryday} from './everyday.js';
 
 // Separate profiles, sample files and simulated providers only.
 const errors=[],servers=[];
@@ -73,8 +74,8 @@ async function website(page,mobile){
  console.log('Versi web lulus untuk '+(mobile?'layar HP.':'layar lebar.'));
 }
 const useTouch=width=>width<760;
-async function open(url,width=1366){
- const context=await browser.newContext({viewport:{width,height:810},hasTouch:useTouch(width),reducedMotion:'reduce'});
+async function open(url,width=1366,height=810,isMobile=false,hasTouch=useTouch(width)){
+ const context=await browser.newContext({viewport:{width,height},isMobile,hasTouch,reducedMotion:'reduce'});
  const page=await context.newPage();
  page.setDefaultTimeout(8500);
  page.on('pageerror',error=>errors.push(error.message));
@@ -108,7 +109,7 @@ async function scan(page){
  await page.reload();
  await page.locator('#entries .item').filter({hasText:'Selada'}).click();
  await click('save');
- assert.equal(await page.textContent('#save'),'Simpan');
+ assert.equal(await page.textContent('#save'),'Jadikan favorit');
  await click('again');
  for(const [mimeType,buffer,pattern] of [['text/plain',Buffer.from('x'),/Gunakan JPG/],
   ['image/jpeg',Buffer.from('x'),/rusak/],['image/png',Buffer.alloc(10485761),/Gunakan JPG/]]){
@@ -304,6 +305,11 @@ try{
   await fits(plant);
   await plant.context().close();
  }
+ await Promise.all([[360,640],[390,664],[412,760]].map(async([width,height])=>{
+  const everyday=await open(webKeyed,width,height,true);
+  await testEveryday(everyday);
+  await everyday.context().close();
+ }));
  for(const offline of [false,true]){
   const segment=await open(offline?pathToFileURL(demo).href:local,offline?390:1366);
   await testSegmentation(segment,offline);
@@ -333,7 +339,8 @@ try{
  const storage=await open(local);
  await storageFailures(storage);
  await storage.context().close();
- const media=await open(local,375);
+ // Screen capture is offered on computers only, so use a narrow window with a mouse.
+ const media=await open(local,375,810,false,false);
  await testMedia(media);
  await media.context().close();
  const online=await open(mock);

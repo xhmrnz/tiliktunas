@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Unduh kode sumber dalam format ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.3.0"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.4.0"></a>
   <a href="#cara-menjalankan"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 atau lebih baru"></a>
   <a href="#pengujian-dan-dokumentasi"><img src="docs/images/badges/tests.svg" alt="122 tes Node.js lulus"></a>
 </p>
@@ -194,7 +194,7 @@ npm test
 npm run test:ui
 ```
 
-Versi 1.3.0 diuji dengan 122 tes Node.js dan pengujian antarmuka Chrome di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Situs web versi 1.2.0 sudah diperiksa dengan layanan Pl@ntNet asli memakai tiga gambar contoh. Identifikasi dengan kamera HP fisik belum diuji. Pengujian ponsel menggunakan emulasi lebar layar.
+Versi 1.4.0 diuji dengan 122 tes Node.js dan pengujian antarmuka Chrome di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Situs web versi 1.2.0 sudah diperiksa dengan layanan Pl@ntNet asli memakai tiga gambar contoh. Identifikasi dengan kamera HP fisik belum diuji. Pengujian ponsel menggunakan emulasi lebar layar.
 
 - [Panduan teknis lengkap](docs/panduan-teknis.md) memuat struktur proyek, kontrak API, format cadangan, rumus dan roadmap.
 - [Skenario uji manual](test/antarmuka.md) mencakup perangkat fisik dan validasi lapangan.

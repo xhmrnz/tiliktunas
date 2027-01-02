@@ -2,11 +2,13 @@
 
 [Kembali ke ringkasan proyek](../README.id.md) · [Proyeksi panen dan hasil pindai](#proyeksi-panen-dan-hasil-pindai)
 
-**Pemindai tanaman berbasis web · Prototipe 1.3.0 · 2 Januari 2027**
+**Pemindai tanaman berbasis web · Prototipe 1.4.0 · 2 Januari 2027**
 
 TilikTunas membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
 
 **Mulai di Windows** dengan [Jalankan-TilikTunas.cmd](../Jalankan-TilikTunas.cmd) dan buka [TilikTunas lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `TilikTunas.html` setelah [membuat demo](#membuat-demo-satu-file).
+
+**Baru di 1.4.0** — Alur sehari-hari dibuat lebih ringkas. Di HP, **Kenali tanaman** langsung terlihat. Hasil menampilkan nama, tingkat keyakinan dan **Tambah ke Kebun**. Ukuran, segmentasi dan angka teknis ada di **Ukur tanaman dan detail lain**. **Simpan** berganti menjadi **Jadikan favorit**. Profil tanaman memiliki tombol **Sudah disiram**. Panduan dibuka dengan tiga langkah.
 
 **Baru di 1.3.0** — Hasil identifikasi menampilkan nama yang umum dikenal, misalnya **Singkong**, dengan nama ilmiah di bawahnya. Nama berasal dari daftar bawaan dan berlaku juga untuk riwayat lama. Tampilan bahasa Inggris tidak berubah.
 
@@ -185,11 +187,11 @@ Browser menyimpan pilihan di perangkat bila penyimpanan situs diizinkan. Lihat [
 
 1. Buka **Pemindai**. Pratinjau awal menampilkan Monstera. Pilih **Visual 3D**, seret untuk memutar, perbesar tampilan, lalu kembali ke **Foto 2D**.
 2. Pilih contoh **Selada**. Hasil seharusnya menampilkan *Lactuca sativa*, famili Asteraceae, persentase hijau, dan penanda **Contoh**. Tidak ada panggilan identifikasi. Tekan **Sorot hijau** untuk melihat bagian gambar yang dihitung dan tekan sekali lagi untuk kembali.
-3. Tekan **Simpan**, buka **Tersimpan**, lalu buka ulang kartu. Mengubah status simpan hanya mengubah penanda favorit. **Hapus** meminta konfirmasi dan menghapus catatan dari kedua daftar.
+3. Tekan **Jadikan favorit**, buka **Favorit**, lalu buka ulang kartu. Semua hasil sudah otomatis tersimpan di Riwayat. Tombol ini hanya mengubah penanda favorit. **Hapus** meminta konfirmasi dan menghapus catatan dari kedua daftar.
 4. Pilih **Pindai lagi**. Unggah `public/sample0.webp` sebagai file biasa. Pilih **Potong foto**, atur kotak, lalu **Gunakan potongan**. Periksa resolusi. **Foto awal** mengembalikan gambar sebelum crop.
-5. Pilih **Simpan analisis warna**. Hasil diberi label **Lokal** dan otomatis masuk Tersimpan. File contoh yang diunggah manual mengikuti alur foto pribadi dan tidak otomatis diberi nama Monstera.
+5. Pilih **Simpan analisis warna**. Hasil diberi label **Lokal** dan otomatis masuk Riwayat. File contoh yang diunggah manual mengikuti alur foto pribadi dan tidak otomatis diberi nama Monstera.
 6. Buka **Riwayat**, cari nama ilmiah atau famili dan pilih sumber. Coba **Ekspor** untuk membuat cadangan lokal. Impor file yang sama dua kali untuk memeriksa bahwa catatan tidak digandakan.
-7. Pada contoh Selada, pilih **Segmentasi** dan **Simpan ke riwayat**. Buka kembali catatan untuk melihat rincian di **Area terpilih**.
+7. Pada contoh Selada, buka **Ukur tanaman dan detail lain**, lalu pilih **Segmentasi** dan **Simpan ke riwayat**. Buka kembali catatan untuk melihat rincian di **Area terpilih**.
 
 8. Dari Pemindai, buka **Simulasi pengukuran**. Periksa bahwa keempat sudut marker ditandai, lalu ubah panjang sisi dari 5 menjadi 2,5 cm. Lebar dan panjang menjadi separuh, sedangkan luas menjadi seperempat. Simulasi tidak menambah riwayat.
 9. Buka **Validasi → Lihat contoh laporan** bila belum ada foto pribadi yang terukur. Enam pengukuran simulasi menghasilkan MAE 0,57 cm setelah pembulatan. Pilih satu metode dan periksa perubahan jumlah foto, lalu tutup contoh.
@@ -211,7 +213,7 @@ Browser menyimpan pilihan di perangkat bila penyimpanan situs diizinkan. Lihat [
 | Ukur tanaman | Metode ArUco dan dua titik, penggaris interaktif, ukuran dalam cm dan pembanding penggaris fisik. |
 | Hasil | Nama, nama ilmiah, famili jika tersedia, persentase hijau, skor jika tersedia, kandidat alternatif serta tautan GBIF bila ada ID. |
 | Riwayat · `#history` | Pencarian nama atau famili, filter sumber, cadangan JSON dan pemulihan catatan. Entri terbaru muncul lebih dahulu. |
-| Tersimpan · `#saved` | Tampilan tersaring dari riwayat yang sama. Belum ada akun atau sinkronisasi. |
+| Favorit · `#saved` | Tampilan tersaring dari riwayat yang sama. Belum ada akun atau sinkronisasi. |
 | Kebun · `#garden` | Profil individual, tanggal tanam, jadwal perawatan, galeri foto dan grafik ukuran. |
 | Dataset berat · `#dataset` | Periksa pasangan foto dan berat, saring penimbangan dan ekspor CSV. |
 | Estimasi berat · `#model` | Latih regresi per spesies dan bagian, tinjau galat, perkirakan berat dan ekspor model. |
@@ -224,7 +226,7 @@ Kamera dan layar menyediakan **pratinjau langsung**. Aplikasi memproses gambar d
 
 1. Buka **Kebun → Tambah tanaman**. Beri nama yang mudah dikenali dan isi tanggal tanam. Nama spesies, lokasi, media dan jeda perawatan bersifat opsional. Profil memiliki ID tetap walaupun namanya berubah. Dua pot dengan spesies dan nama yang sama tetap memiliki riwayat terpisah.
 2. Buka profil lalu pilih **Pindai tanaman ini**. Ambil atau unggah foto, pilih **Ukur tanaman**, kalibrasi dengan marker atau penggaris, lalu pilih **Gunakan hasil** dan **Simpan analisis**. Tekan **Tautkan ke tanaman** dan periksa tanggal serta sudut foto. Pemindaian tetap masuk Riwayat jika penautan dibatalkan.
-3. Untuk foto yang sudah ada, gunakan **Tautkan foto** di profil atau **Buka di Kebun** pada hasil pribadi. Satu pemindaian hanya dapat terhubung ke satu tanaman pada satu waktu. Pilih foto di galeri untuk mengoreksi tanggal atau sudut, membuka hasil, atau melepas tautan. Untuk memindahkan foto ke tanaman lain, lepas dulu tautan lama. Foto tanpa ukuran tetap bisa disimpan di galeri.
+3. Untuk foto yang sudah ada, gunakan **Tautkan foto** di profil atau **Tambah ke Kebun** pada hasil pribadi. Foto tanpa ukuran langsung ditautkan saat kamu membuat tanaman baru dari hasil itu. Satu pemindaian hanya dapat terhubung ke satu tanaman pada satu waktu. Pilih foto di galeri untuk mengoreksi tanggal atau sudut, membuka hasil, atau melepas tautan. Untuk memindahkan foto ke tanaman lain, lepas dulu tautan lama. Foto tanpa ukuran tetap bisa disimpan di galeri.
 4. Gunakan foto **Atas** untuk lebar, panjang dan luas proyeksi. Pertahankan arah marker dan metode kalibrasi saat mengulang foto. Untuk tinggi, gunakan foto **Samping** yang memiliki jarak penggaris terkalibrasi. Centang konfirmasi hanya bila kedua titik menandai pangkal dan pucuk. **Lainnya** menyimpan foto di galeri tanpa menyertakan ukurannya di grafik.
 5. Pilih ukuran pada panel **Pertumbuhan**. Geser atau pilih titik, gunakan tombol tanggal, atau gunakan tombol panah pada keyboard. Titik memakai tanggal pengamatan yang kamu masukkan. Beberapa ukuran sejenis pada hari yang sama dirata-ratakan. Perubahan adalah selisih nilai terakhir dan pertama. Laju harian membagi selisih itu dengan jumlah hari kalender di antara keduanya. Kedua angka baru muncul setelah ada dua tanggal yang berbeda. Grafik memakai hasil pengukuran TilikTunas. Angka penggaris fisik dari Validasi tetap menjadi data pembanding.
 6. Tekan **Catat** di panel Perawatan untuk menambah penyiraman atau pemupukan. Pilih catatan untuk mengubah atau menghapusnya. Interval 1–365 hari dihitung dari tanggal perawatan terakhir pada jenis yang sama atau dari tanggal tanam jika belum pernah dicatat. Kosongkan atau isi 0 untuk menonaktifkan pengingat. Gunakan filter **Perlu perawatan** untuk jadwal hari ini dan yang sudah lewat. Jadwal tampil saat aplikasi dibuka, tanpa pemberitahuan sistem.
@@ -364,7 +366,7 @@ flowchart TD
     D --> M["Riwayat browser"]
     J --> M
     L --> M
-    M --> N["Filter Tersimpan"]
+    M --> N["Filter Favorit"]
     C --> O["Visual 3D opsional"]
     C --> P["Segmentasi lokal dengan OpenCV.js"]
     P --> Q["PNG atau ringkasan untuk riwayat"]
@@ -374,7 +376,7 @@ flowchart TD
 
 | Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
 |---|---|
-| [package.json](../package.json) | `tiliktunas` versi 1.3.0. Skrip `start`, `build`, `build:web`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [package.json](../package.json) | `tiliktunas` versi 1.4.0. Skrip `start`, `build`, `build:web`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
 | [server.js](../server.js) | Membaca konfigurasi, menyediakan aset dan API, memeriksa JPEG dan meneruskannya ke `plantnet-core.js`. Mengekspor `server` agar tes bisa memilih porta sementara. |
 | [build.js](../build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
 | [build-web.js](../build-web.js) | Membuat situs statis di `dist/` dengan pustaka lokal, penanda PDF dan lisensi. |
@@ -387,7 +389,7 @@ flowchart TD
 | [public/style.css](../public/style.css) | Tata letak dua kolom desktop, penyesuaian pada 960 px, satu kolom hingga 760 px, dan animasi dengan dukungan pengurangan gerak. |
 | [public/app.js](../public/app.js) | `route`, `home`, `live`, `read`, `scale`, `review`, `identify`, `add`, `show` dan pengendalian kamera. |
 | [public/history.js](../public/history.js) | Validasi catatan lama, cadangan JSON, penggabungan, penyimpanan dan pemulihan. |
-| [public/library.js](../public/library.js) | Antarmuka Riwayat dan Tersimpan, pencarian, impor dan ekspor. |
+| [public/library.js](../public/library.js) | Antarmuka Riwayat dan Favorit, pencarian, impor dan ekspor. |
 | [public/plantnet-core.js](../public/plantnet-core.js) | Memanggil Pl@ntNet, menyaring kandidat dan mencari ID GBIF. Dipakai server dan situs web. |
 | [public/plant-names.js](../public/plant-names.js) | Daftar nama Indonesia per spesies dari iNaturalist. Dibuat oleh `node scripts/plant-names.js`, jangan diedit manual. |
 | [public/names-core.js](../public/names-core.js) | Koreksi nama manual, pencarian nama dari nama ilmiah dan pemilihan nama dari GBIF. Dipakai server dan browser. |
@@ -681,7 +683,7 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 
 ## 8. Pengujian dan pemecahan masalah
 
-### Hasil verifikasi 1.3.0 di Windows
+### Hasil verifikasi 1.4.0 di Windows
 
 - Pada 29 Desember 2026, situs web versi 1.2.0 diperiksa dengan kunci dan layanan Pl@ntNet asli memakai gambar contoh. Selada mendapat 94,0%, Monstera 44,1% dan Tomat 27,1%, semuanya kandidat teratas yang benar. Pola hijau tanpa tanaman mendapat 0,6%, yang menjadi alasan batas 5% di 1.2.1. Gambar contoh adalah ilustrasi, jadi angka ini bukan ukuran akurasi di lapangan.
 - `npm test` menjalankan 122 tes Node.js, terdiri dari 11 tes API, 5 tes Pl@ntNet dan build web, 6 tes nama tanaman, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 13 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat, 10 tes regresi berat, 4 tes estimasi di hasil pindai dan 6 tes proyeksi. Semuanya lulus dengan Node.js 24.22.1.
@@ -691,6 +693,7 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 - Uji model menggunakan contoh dengan hubungan luas dan berat yang diketahui. Tes memeriksa pengelompokan seluruh tanggal milik satu tanaman, pembanding, model lemah, pemilihan foto baru, batas luas, navigasi keyboard dan ekspor JSON. Tes ini tidak mengukur akurasi di lapangan.
 - Uji berat dengan data sintetis mencakup dua tanaman bernama sama, penggantian tanggal dan pasangan foto, filter, panen akhir, penyuntingan, ekspor CSV, pemulihan cadangan, pelepasan foto dan pemisahan data simulasi.
 - Tes timelapse mencakup foto dengan tanggal sama, pemindaian yang terlambat ditambahkan, foto hilang, pemisahan sudut, putar dan jeda, navigasi keyboard serta pembatalan dan pengunduhan WebM pada browser yang mendukung. Dimensi video diverifikasi setelah dekode.
+- Uji alur sehari-hari berjalan di layar HP 360 × 640, 390 × 664 dan 412 × 760. Tes memeriksa bahwa tombol utama terlihat tanpa digulir, lalu mengenali tanaman, menambahkannya ke Kebun dan mencatat penyiraman.
 - Uji Kebun mencakup dua tanaman sejenis, pengingat, catatan perawatan, pemindaian dari profil, tautan foto, grafik lintas tanggal, perubahan dari tab lain, ekspor dan impor data.
 - Pengujian laporan mencakup pembanding kosong, selisih nol, pengubahan data lapangan, penyaringan, CSV tanpa gambar dan pencocokan statistik dengan hasil perhitungan pada data sintetis.
 - Pengukuran diuji pada gambar sintetis dengan panjang dan luas diketahui, termasuk rotasi, transformasi perspektif, lubang, gambar tanpa marker dan skala tidak valid. Di browser, persegi panjang 300 × 200 piksel dengan marker 120 piksel bersisi 5 cm ditargetkan berukuran 12,5 × 8,33 cm. Toleransi 4% pada uji interaksi mencakup kompresi dan posisi kursor. Ini bukan batas galat lapangan.
@@ -755,7 +758,7 @@ surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3
 
 ## 9. Prioritas menuju versi 1.0
 
-Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.3.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.4.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
 
 | Urutan | Pekerjaan | Status |
 |---|---|---|
@@ -883,7 +886,7 @@ Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
 ## 12. Pengembangan arsitektur dan data
 
-Pilihan di bawah berasal dari rencana produk. Implementasi 1.3.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+Pilihan di bawah berasal dari rencana produk. Implementasi 1.4.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
 
 | Lapisan | Arah pengembangan | Kapan dievaluasi |
 |---|---|---|

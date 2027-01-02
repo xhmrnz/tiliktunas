@@ -2,9 +2,9 @@
 
 Gunakan browser dengan ukuran desktop dan HP.
 
-1. Pilih Monstera. Periksa label Contoh, nama ilmiah, famili, dan persentase piksel hijau. Simpan dan buka Tersimpan. Buka hasil, hapus, lalu periksa Riwayat.
+1. Pilih Monstera. Periksa label Contoh, nama ilmiah, famili, dan persentase piksel hijau di Ukur tanaman dan detail lain. Jadikan favorit dan buka Favorit. Buka hasil, hapus, lalu periksa Riwayat.
 2. Unggah public/sample0.webp. Pilih Potong foto, geser batas kiri, dan gunakan potongan. Pastikan lebar foto berubah. Tekan Foto awal dan pastikan resolusi kembali.
-3. Pilih Simpan analisis warna. Buka ulang halaman dan periksa Tersimpan. Pastikan hasil lokal tidak mencantumkan prediksi spesies.
+3. Pilih Simpan analisis warna. Buka ulang halaman dan periksa Riwayat. Pastikan hasil lokal tidak mencantumkan prediksi spesies.
 4. Pilih kamera dan berikan izin. Uji pergantian kamera bila tersedia lalu ambil foto. Periksa indikator kamera padam setelah pengambilan. Ulangi pada Tangkap layar di browser desktop. Tolak izin pada percobaan berikutnya dan pastikan unggah tetap berfungsi.
 5. Pilih Visual 3D dan seret gambar. Uji tombol perbesar, perkecil, dan Foto 2D. Jalankan juga tanpa internet. Untuk membedakan mode render, buka konsol DevTools saat Visual 3D terbuka dan jalankan `document.querySelector('#cloud canvas').getContext('webgl2')`. Hasil berupa konteks WebGL jika Three.js aktif dan null untuk Canvas 2D.
 6. Untuk pengujian dengan kunci yang valid, kirim foto satu tanaman. Pastikan kandidat muncul atau ada pesan jika layanan tidak menemukan kecocokan. Jangan gunakan gambar berisi informasi pribadi.
@@ -22,7 +22,7 @@ Gunakan browser dengan ukuran desktop dan HP.
 ## Segmentasi 0.3.0
 
 13. Tekan **Segmentasi** pada Monstera awal. Bandingkan kontur daun dan lubang dengan foto asli. Pot seharusnya hilang pada **Tanpa latar**. Unduh kedua jenis PNG dan periksa transparansi dan warna masker.
-14. Pilih contoh Selada. Buka **Segmentasi** dan coba sensitivitas 0, 50 dan 100. Periksa kotak, luas, peringatan tepi foto, warna dan penggeser **Bandingkan**. Simpan ringkasan dan pastikan Riwayat hanya mempunyai satu catatan untuk pemindaian itu.
+14. Pilih contoh Selada. Buka **Ukur tanaman dan detail lain → Segmentasi** dan coba sensitivitas 0, 50 dan 100. Periksa kotak, luas, peringatan tepi foto, warna dan penggeser **Bandingkan**. Simpan ringkasan dan pastikan Riwayat hanya mempunyai satu catatan untuk pemindaian itu.
 15. Ulangi pada unggahan. Klik **Gunakan hasil** lalu **Simpan analisis**. Pastikan tombol **Segmentasi pratinjau** tidak menimpa ringkasan yang sudah disimpan. Potong foto baru setelah menerapkan seleksi sementara dan pastikan pengukuran sebelumnya hilang.
 16. Coba gambar merah tanpa daun. Pastikan layar memberi panduan dan menonaktifkan tombol unduh. Ulangi uji foto dalam HTML mandiri tanpa internet. Jalankan pada HP fisik untuk memeriksa performa, navigasi dan geser dengan sentuhan.
 17. Sebelum menggunakan data untuk perbandingan pertumbuhan, kumpulkan foto berizin dan anotasi manual. Uji latar hijau, cahaya redup, daun kuning dan tumpang tindih secara terpisah. Jangan menafsirkan area piksel sebagai ukuran sentimeter.
@@ -90,4 +90,4 @@ Untuk versi 1.1.0, gunakan profil browser khusus pengujian. Uji situs statis dan
 58. Unggah `public/sample0.webp`, lalu ganti bahasa saat meninjau foto. Batalkan pada peringatan dan pastikan foto serta bahasa awal bertahan. Coba lagi dan setujui peringatan. Periksa bahwa pemindaian yang belum disimpan hilang tanpa menambah entri Riwayat. Ulangi dari tampilan segmentasi.
 59. Simpan contoh di Riwayat serta profil dan catatan perawatan di Kebun. Pilih **English** dan **Dark**. Tutup dan buka lagi alamat yang sama di profil yang sama. Periksa bahwa pilihan bertahan dan data asli tetap utuh. Di penyimpanan browser, pastikan `tiliktunas-language` berisi `en` dan `tiliktunas-theme` berisi `dark`. Uji perubahan tema dari tab kedua yang berbagi penyimpanan.
 60. Coba alamat dengan akhiran `?lang=id#forecast/demo` saat preferensi bahasa berisi `en`. Periksa bahwa simulasi terbuka dalam Bahasa Indonesia. Di profil uji yang memblokir penyimpanan situs, ganti bahasa dan pastikan parameter `lang` mempertahankan bahasa yang dipilih setelah pemuatan ulang. Pastikan tema tetap dapat diganti pada halaman aktif.
-61. Buka situs web di HP asli. Pilih **Kenali tanaman**, beri izin kamera, lalu foto satu daun. Pastikan hasil muncul tanpa langkah tambahan, dengan nama, skor dan tautan GBIF. Coba juga foto benda selain tanaman dan pastikan pesan kesalahan tampil serta foto tetap bisa dikirim ulang.
+61. Buka situs web di HP asli. Pilih **Kenali tanaman**, beri izin kamera, lalu foto satu daun. Pastikan hasil muncul tanpa langkah tambahan, dengan nama dan tingkat keyakinan. Periksa skor serta tautan GBIF di **Ukur tanaman dan detail lain**. Pilih **Tambah ke Kebun**, lalu catat penyiraman dengan **Sudah disiram**. Coba juga foto benda selain tanaman dan pastikan pesan kesalahan tampil serta foto tetap bisa dikirim ulang.

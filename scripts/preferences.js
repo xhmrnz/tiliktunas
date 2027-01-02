@@ -34,7 +34,7 @@ export async function testPreferences(page) {
  assert.equal(await page.textContent('#camera'),'Open camera');
  assert.equal(await page.getAttribute('#preview','alt'),'Sample Monstera plant');
  await page.click('#guide');
- assert.match(await page.textContent('#details'),/Scanner guide/);
+ assert.match(await page.textContent('#details'),/How to use TilikTunas/);
  await page.keyboard.press('Escape');
  for (const width of [320,390,761,940,1061,1131,1231,1366]) {
   await page.setViewportSize({width,height:820});
