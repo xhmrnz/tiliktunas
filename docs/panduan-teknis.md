@@ -2,11 +2,13 @@
 
 [Kembali ke ringkasan proyek](../README.id.md) · [Proyeksi panen dan hasil pindai](#proyeksi-panen-dan-hasil-pindai)
 
-**Pemindai tanaman berbasis web · Prototipe 1.2.1 · 29 Desember 2026**
+**Pemindai tanaman berbasis web · Prototipe 1.3.0 · 2 Januari 2027**
 
 TilikTunas membantu pengguna memotret satu tanaman, meninjau gambar, mengenali kandidat spesies, dan menyimpan hasil. Tujuan jangka panjangnya adalah mengikuti **tanaman yang sama** sejak ditanam hingga dipanen. Selada dipilih sebagai kandidat percobaan pertama untuk pengukuran dan prediksi berat.
 
 **Mulai di Windows** dengan [Jalankan-TilikTunas.cmd](../Jalankan-TilikTunas.cmd) dan buka [TilikTunas lokal](http://127.0.0.1:3000/). Untuk demo tanpa server, buka `TilikTunas.html` setelah [membuat demo](#membuat-demo-satu-file).
+
+**Baru di 1.3.0** — Hasil identifikasi menampilkan nama yang umum dikenal, misalnya **Singkong**, dengan nama ilmiah di bawahnya. Nama berasal dari daftar bawaan dan berlaku juga untuk riwayat lama. Tampilan bahasa Inggris tidak berubah.
 
 **Baru di 1.2.1** — Hasil dengan skor tertinggi di bawah 5% ditampilkan sebagai **Tanaman belum dikenali**. Sebelumnya gambar tanpa tanaman tetap diberi nama.
 
@@ -372,7 +374,7 @@ flowchart TD
 
 | Berkas relatif terhadap root | Tanggung jawab dan titik masuk |
 |---|---|
-| [package.json](../package.json) | `tiliktunas` versi 1.2.1. Skrip `start`, `build`, `build:web`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
+| [package.json](../package.json) | `tiliktunas` versi 1.3.0. Skrip `start`, `build`, `build:web`, `test`, `test:ui`. Three.js 0.170.0, `@techstark/opencv-js` 5.0.0-release.1 dan Playwright Core untuk pengujian. |
 | [server.js](../server.js) | Membaca konfigurasi, menyediakan aset dan API, memeriksa JPEG dan meneruskannya ke `plantnet-core.js`. Mengekspor `server` agar tes bisa memilih porta sementara. |
 | [build.js](../build.js) | Membuat HTML mandiri melalui penggantian pola di HTML dan CSS. Periksa build lagi jika nama file, susunan tag, atau format URL font berubah. |
 | [build-web.js](../build-web.js) | Membuat situs statis di `dist/` dengan pustaka lokal, penanda PDF dan lisensi. |
@@ -387,6 +389,8 @@ flowchart TD
 | [public/history.js](../public/history.js) | Validasi catatan lama, cadangan JSON, penggabungan, penyimpanan dan pemulihan. |
 | [public/library.js](../public/library.js) | Antarmuka Riwayat dan Tersimpan, pencarian, impor dan ekspor. |
 | [public/plantnet-core.js](../public/plantnet-core.js) | Memanggil Pl@ntNet, menyaring kandidat dan mencari ID GBIF. Dipakai server dan situs web. |
+| [public/plant-names.js](../public/plant-names.js) | Daftar nama Indonesia per spesies dari iNaturalist. Dibuat oleh `node scripts/plant-names.js`, jangan diedit manual. |
+| [public/names-core.js](../public/names-core.js) | Koreksi nama manual, pencarian nama dari nama ilmiah dan pemilihan nama dari GBIF. Dipakai server dan browser. |
 | [public/crop.js](../public/crop.js) | `openCrop` memetakan koordinat pointer ke piksel gambar. Ada empat slider batas dan validasi luas pilihan positif. |
 | [public/aruco.js](../public/aruco.js) | Deteksi ID 0 dari DICT_4X4_50 pada foto di worker dengan OpenCV.js. |
 | [public/measure-core.js](../public/measure-core.js) | Kalibrasi, transformasi perspektif, luas masker pada bidang acuan dan jarak dua titik. |
@@ -582,7 +586,7 @@ Contoh satu objek di dalam array respons, dengan skor fiktif dan tanpa ID GBIF.
 
 1. Server memeriksa header, ketersediaan kunci, ukuran, serta struktur JPEG termasuk penanda awal dan akhir, panjang segmen, dimensi positif dan data pemindaian. Server tidak mendekode seluruh piksel.
 2. Server membungkus gambar sebagai multipart dengan `images=photo.jpg` dan `organs=auto` serta `lang` sesuai bahasa antarmuka untuk [Pl@ntNet single-species identification](https://my.plantnet.org/doc/api/identify). Endpoint upstream adalah `POST /v2/identify/all` pada `my-api.plantnet.org`, dengan batas waktu 25 detik. Versi aplikasi ini mengirim satu foto. API penyedia mendukung hingga lima foto dari individu yang sama.
-3. Nama umum pertama dipakai bila ada. Jika kosong, aplikasi menggunakan nama ilmiah tanpa nama penulis. Nama umum bisa tetap berbahasa lain jika Pl@ntNet tidak memilikinya dalam bahasa antarmuka. Skor dari 0 hingga 1 ditampilkan dalam persen dengan satu angka desimal. Jika skor tertinggi di bawah 5%, hasil dianggap `NO_MATCH` karena Pl@ntNet juga memberi nama pada foto tanpa tanaman.
+3. Dalam Bahasa Indonesia, urutan nama adalah koreksi di `names-core.js`, daftar `plant-names.js`, nama GBIF berkode `ind` yang paling sering muncul, nama umum pertama dari Pl@ntNet, lalu nama ilmiah. GBIF hanya dihubungi untuk kandidat yang punya ID dan tidak ada di daftar, dengan batas 3,5 detik. Nama dari daftar dipasang saat ditampilkan dan tidak mengubah catatan tersimpan. Respons API tetap memuat nama dari Pl@ntNet atau GBIF. Dalam bahasa Inggris, nama umum pertama dari Pl@ntNet dipakai bila ada. Nama umum bisa tetap berbahasa lain jika Pl@ntNet tidak memilikinya dalam bahasa antarmuka. Skor dari 0 hingga 1 ditampilkan dalam persen dengan satu angka desimal. Jika skor tertinggi di bawah 5%, hasil dianggap `NO_MATCH` karena Pl@ntNet juga memberi nama pada foto tanpa tanaman.
 4. Jika kandidat tertinggi belum memiliki ID GBIF, server mengirim nama ilmiah ke [GBIF Species API](https://techdocs.gbif.org/en/openapi/v1/species) melalui `GET /v1/species/match?name=...`, dengan batas waktu 3,5 detik. Hanya kecocokan `EXACT` yang diambil dari pencarian ini. Kegagalan GBIF tidak membatalkan hasil utama. ID untuk tautan harus berupa angka.
 5. Data identifikasi disimpan di browser setelah respons sukses dan masih relevan dengan sesi tinjau.
 
@@ -677,10 +681,10 @@ Impor cadangan Riwayat dan Kebun melalui menu masing-masing. Urutannya bebas. Ta
 
 ## 8. Pengujian dan pemecahan masalah
 
-### Hasil verifikasi 1.2.1 di Windows
+### Hasil verifikasi 1.3.0 di Windows
 
 - Pada 29 Desember 2026, situs web versi 1.2.0 diperiksa dengan kunci dan layanan Pl@ntNet asli memakai gambar contoh. Selada mendapat 94,0%, Monstera 44,1% dan Tomat 27,1%, semuanya kandidat teratas yang benar. Pola hijau tanpa tanaman mendapat 0,6%, yang menjadi alasan batas 5% di 1.2.1. Gambar contoh adalah ilustrasi, jadi angka ini bukan ukuran akurasi di lapangan.
-- `npm test` menjalankan 115 tes Node.js, terdiri dari 11 tes API, 4 tes Pl@ntNet dan build web, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 13 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat, 10 tes regresi berat, 4 tes estimasi di hasil pindai dan 6 tes proyeksi. Semuanya lulus dengan Node.js 22.15.0.
+- `npm test` menjalankan 122 tes Node.js, terdiri dari 11 tes API, 5 tes Pl@ntNet dan build web, 6 tes nama tanaman, 18 tes riwayat, 5 tes visualisasi, 6 tes segmentasi, 5 tes ArUco, 6 tes geometri, 6 tes validasi ukuran, 13 tes penyimpanan kebun, 3 tes jadwal, 9 tes pertumbuhan, 4 tes urutan dan perbandingan foto, 5 tes dataset berat, 10 tes regresi berat, 4 tes estimasi di hasil pindai dan 6 tes proyeksi. Semuanya lulus dengan Node.js 24.22.1.
 - Uji API tanpa kunci memeriksa respons `503 KEY_MISSING` dalam bahasa Indonesia dan Inggris. Pesan dan `Content-Language` mengikuti bahasa permintaan, kode kesalahan tetap sama dan penyedia tidak dihubungi.
 - [Uji manual bahasa dan tema](../test/antarmuka.md#bahasa-dan-tema) mencakup pergantian bahasa, pemindaian yang belum disimpan, perubahan tema perangkat, penyimpanan preferensi dan tampilan di layar kecil.
 - `npm run test:ui` menjalankan [skrip Playwright](../scripts/ui.js) dengan profil terpisah. Pengujian di Chrome dan Edge mencakup server lokal 1.366 px, demo HTML luring 390 px dan pemeriksaan lebar halaman 320 px. Uji kamera memakai lebar 375 px. Ukuran tersebut merupakan emulasi tata letak.
@@ -751,7 +755,7 @@ surface ? (surface.getContext('webgl2') ? 'WebGL 2' : 'Canvas') : 'Buka Visual 3
 
 ## 9. Prioritas menuju versi 1.0
 
-Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.2.1** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
+Rilis pertama menargetkan alur pemindaian satu tanaman secara menyeluruh di web, termasuk mode tanpa API. **Status versi 1.3.0** tercantum di bawah ini. Pengujian selanjutnya memerlukan perangkat fisik dan akses penyedia.
 
 | Urutan | Pekerjaan | Status |
 |---|---|---|
@@ -879,7 +883,7 @@ Rancangan satu baris pengamatan untuk eksperimen awal, dengan data fiktif.
 
 ## 12. Pengembangan arsitektur dan data
 
-Pilihan di bawah berasal dari rencana produk. Implementasi 1.2.1 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
+Pilihan di bawah berasal dari rencana produk. Implementasi 1.3.0 memakai arsitektur pada bagian 4. Lakukan perubahan teknologi seiring munculnya kebutuhan yang terukur.
 
 | Lapisan | Arah pengembangan | Kapan dievaluasi |
 |---|---|---|

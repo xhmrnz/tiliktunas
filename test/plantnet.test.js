@@ -4,6 +4,8 @@ import {execFileSync} from 'node:child_process';
 import {existsSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import '../public/plant-names.js';
+import '../public/names-core.js';
 import '../public/plantnet-core.js';
 
 const {identify} = globalThis.FloraPlantNet;
@@ -26,6 +28,23 @@ test('a best score below 5% counts as no match', async t => {
   assert.equal((await run()).code, 'NO_MATCH');
   score = .05;
   assert.equal((await run()).results[0].latin, 'Aloe vera');
+});
+
+test('only species missing from the bundled names are looked up in GBIF, and only for Indonesian', async t => {
+  const species = (latin, id) => ({score:.5, species:{scientificNameWithoutAuthor:latin, commonNames:['Frangipani']}, gbif:{id}});
+  let vernacular = () => Response.json({results:[{vernacularName:'kamboja bali', language:'ind'}]});
+  const fetch = t.mock.method(globalThis, 'fetch', async url => url.hostname === 'api.gbif.org'
+    ? vernacular() : Response.json({results:[species('Aloe vera', 7), species('Plumeria obtusa', 8)]}));
+  const names = async lang => (await identify({key:'mock', photo, lang, signal:new AbortController().signal})).results.map(item => item.name);
+  assert.deepEqual(await names('id'), ['Frangipani', 'Kamboja Bali']);
+  assert.deepEqual(fetch.mock.calls.slice(1).map(call => call.arguments[0].pathname), ['/v1/species/8/vernacularNames']);
+  for (const failure of [() => new Response(null, {status:500}), () => new Response('x'), () => { throw TypeError('offline') }]) {
+    vernacular = failure;
+    assert.deepEqual(await names('id'), ['Frangipani', 'Frangipani']);
+  }
+  const before = fetch.mock.callCount();
+  assert.deepEqual(await names('en'), ['Frangipani', 'Frangipani']);
+  assert.equal(fetch.mock.callCount(), before + 1);
 });
 
 test('failures carry both languages, and caller cancellation rejects', async t => {

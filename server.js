@@ -2,6 +2,8 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import './public/plant-names.js';
+import './public/names-core.js';
 import './public/plantnet-core.js';
 
 if (existsSync('.env')) process.loadEnvFile();

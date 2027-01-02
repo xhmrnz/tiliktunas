@@ -18,9 +18,9 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Unduh kode sumber dalam format ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.2.1"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.3.0"></a>
   <a href="#cara-menjalankan"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 atau lebih baru"></a>
-  <a href="#pengujian-dan-dokumentasi"><img src="docs/images/badges/tests.svg" alt="115 tes Node.js lulus"></a>
+  <a href="#pengujian-dan-dokumentasi"><img src="docs/images/badges/tests.svg" alt="122 tes Node.js lulus"></a>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ Selada menjadi contoh percobaan pertama. Fitur pengukuran dan prediksi masih mem
 
 ## Cara menjalankan
 
-Buka [projects.xhmrnz.me/tiliktunas](https://projects.xhmrnz.me/tiliktunas/) di komputer atau HP. Tidak perlu memasang apa pun. Semua fitur tersedia di sana kecuali identifikasi spesies, yang memerlukan server sendiri.
+Buka [projects.xhmrnz.me/tiliktunas](https://projects.xhmrnz.me/tiliktunas/) di komputer atau HP. Tidak perlu memasang apa pun. Semua fitur tersedia di sana, termasuk identifikasi spesies.
 
 Gunakan **ikon bola dunia** di kanan atas untuk memilih **Bahasa Indonesia** atau **English**. Menu **Tema** di sebelahnya menyediakan **Sistem**, **Terang**, dan **Gelap**. Sistem mengikuti pengaturan perangkat. Tema langsung berubah. Mengganti bahasa memuat ulang halaman, jadi simpan dulu pemindaian yang belum selesai. Browser mengingat kedua pilihan jika penyimpanan lokal tersedia.
 
@@ -83,11 +83,13 @@ Versi baru tetap bisa membaca Riwayat, Kebun, dan cadangan JSON dari versi sebel
 
 Di [situs web](https://projects.xhmrnz.me/tiliktunas/), pilih **Kenali tanaman**, arahkan kamera ke satu daun atau bunga, lalu ambil foto. Aplikasi mengirimnya ke Pl@ntNet dan menampilkan hingga tiga kandidat spesies. Jika skor tertinggi di bawah 5%, aplikasi menampilkan **Tanaman belum dikenali** tanpa menyebut nama. Foto tetap ada, jadi bisa dipotong atau dicoba lagi. Untuk foto yang sudah ada, unggah lalu pilih **Kenali tanaman**.
 
+Dalam Bahasa Indonesia, hasil menampilkan nama yang umum dikenal lebih dulu, misalnya **Singkong** untuk *Manihot esculenta*. Daftar namanya ikut di dalam aplikasi, jadi tetap tersedia saat luring dan berlaku juga untuk riwayat lama. Jika spesies tidak ada di daftar, aplikasi bertanya ke GBIF, lalu memakai nama dari Pl@ntNet atau nama ilmiah. Nama umum bisa berbeda di tiap daerah, jadi nama ilmiah selalu ikut ditampilkan.
+
 Untuk memakainya di server sendiri:
 
 Pengukuran, jurnal, grafik dan regresi berjalan lokal tanpa kunci API. Untuk mendapatkan kandidat spesies dari foto sendiri, salin [.env.example](.env.example) menjadi `.env`, isi `PLANTNET_API_KEY` dari [Pl@ntNet](https://my.plantnet.org/), lalu mulai ulang server. Simpan kunci di server.
 
-Saat pengguna memilih **Kenali tanaman** di server sendiri, server mengirim JPEG yang disiapkan aplikasi ke Pl@ntNet. Nama ilmiah dapat dikirim ke GBIF untuk mencocokkan takson. Tinjau kandidat dan foto sebelum mengandalkan hasilnya. Contoh berlabel dan hitungan piksel hijau di mode lokal tidak mengidentifikasi spesies.
+Saat pengguna memilih **Kenali tanaman** di server sendiri, server mengirim JPEG yang disiapkan aplikasi ke Pl@ntNet. Nama ilmiah atau ID takson dapat dikirim ke GBIF untuk mencocokkan takson dan mencari nama umum. Tinjau kandidat dan foto sebelum mengandalkan hasilnya. Contoh berlabel dan hitungan piksel hijau di mode lokal tidak mengidentifikasi spesies.
 
 ## Fitur yang tersedia
 
@@ -192,11 +194,11 @@ npm test
 npm run test:ui
 ```
 
-Versi 1.2.1 diuji dengan 115 tes Node.js dan pengujian antarmuka Chrome di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Situs web juga sudah diperiksa dengan layanan Pl@ntNet asli memakai tiga gambar contoh. Identifikasi dengan kamera HP fisik belum diuji. Pengujian ponsel menggunakan emulasi lebar layar.
+Versi 1.3.0 diuji dengan 122 tes Node.js dan pengujian antarmuka Chrome di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Situs web versi 1.2.0 sudah diperiksa dengan layanan Pl@ntNet asli memakai tiga gambar contoh. Identifikasi dengan kamera HP fisik belum diuji. Pengujian ponsel menggunakan emulasi lebar layar.
 
 - [Panduan teknis lengkap](docs/panduan-teknis.md) memuat struktur proyek, kontrak API, format cadangan, rumus dan roadmap.
 - [Skenario uji manual](test/antarmuka.md) mencakup perangkat fisik dan validasi lapangan.
-- [Lisensi DM Sans](LICENSE-font.txt) dan [lisensi ikon Lucide](LICENSE-lucide.txt) disertakan dalam repositori. Lisensi distribusi kode aplikasi belum ditetapkan.
+- [Lisensi DM Sans](LICENSE-font.txt) dan [lisensi ikon Lucide](LICENSE-lucide.txt) disertakan dalam repositori. Nama tanaman di [plant-names.js](public/plant-names.js) berasal dari kontribusi komunitas [iNaturalist](https://www.inaturalist.org/taxa). Lisensi distribusi kode aplikasi belum ditetapkan.
 
 ### Atribusi Pl@ntNet
 

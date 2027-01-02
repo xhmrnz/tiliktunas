@@ -23,13 +23,19 @@ export async function testIdentify(page,key){
   {status:200,json:{results:[{score:.006,species:{scientificNameWithoutAuthor:'Epipremnum aureum',commonNames:['Sirih Gading']}}]}},
   {status:200,json:{results:[
    {score:.18,species:{scientificNameWithoutAuthor:'Plumeria rubra',commonNames:['Kamboja'],family:{scientificNameWithoutAuthor:'Apocynaceae'}},gbif:{id:'3169690'}},
-   {score:.07,species:{scientificNameWithoutAuthor:'Plumeria alba'}}
+   {score:.07,species:{scientificNameWithoutAuthor:'Plumeria alba'}},
+   {score:.06,species:{scientificNameWithoutAuthor:'Plumeria obtusa'},gbif:{id:'3169695'}}
   ]}}
  ];
  await page.route('https://my-api.plantnet.org/**',route=>{
   const request=route.request();
   calls.push({url:new URL(request.url()),method:request.method(),type:request.headers()['content-type']});
   return route.fulfill({...reply[calls.length-1],headers:cors});
+ });
+ const lookups=[];
+ await page.route('https://api.gbif.org/**',route=>{
+  lookups.push(new URL(route.request().url()).pathname);
+  return route.fulfill({json:{results:[{vernacularName:'kamboja bali',language:'ind'}]},headers:cors});
  });
  assert.equal(await page.textContent('#mode'),'Siap mengenali');
  await page.click('#mode');
@@ -53,6 +59,11 @@ export async function testIdentify(page,key){
  await page.waitForSelector('#save');
  assert.equal(await page.textContent('#panel h2'),'Kamboja');
  assert.match(await page.textContent('#panel'),/Plumeria rubra[\s\S]*Skor rendah/);
+ // Familiar names first, with the scientific name kept underneath.
+ assert.deepEqual(await page.locator('#panel .candidate span').evaluateAll(all=>all.map(el=>[el.firstChild.textContent,el.querySelector('i').textContent])),
+  [['Kamboja Putih','Plumeria alba'],['Kamboja Bali','Plumeria obtusa']]);
+ assert.match(await page.textContent('#panel'),/Nama lain\s*Kamboja Merah/);
+ assert.deepEqual(lookups,['/v1/species/3169695/vernacularNames']);
  assert.equal(await page.getAttribute('#panel a','href'),'https://www.gbif.org/species/3169690');
  assert.equal(await page.textContent('#mode'),'Pl@ntNet terhubung');
  for(const {url,method,type} of calls){

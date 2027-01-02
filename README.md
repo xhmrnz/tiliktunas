@@ -18,9 +18,9 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Download the source code as a ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.2.1"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.3.0"></a>
   <a href="#getting-started"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 or later"></a>
-  <a href="#testing-and-documentation"><img src="docs/images/badges/tests.svg" alt="115 Node.js tests passed"></a>
+  <a href="#testing-and-documentation"><img src="docs/images/badges/tests.svg" alt="122 Node.js tests passed"></a>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ Lettuce is the first test crop. Measurements and predictions still need field va
 
 ## Getting started
 
-Open [projects.xhmrnz.me/tiliktunas](https://projects.xhmrnz.me/tiliktunas/) on a computer or phone. There is nothing to install. Everything works there except species identification, which needs your own server.
+Open [projects.xhmrnz.me/tiliktunas](https://projects.xhmrnz.me/tiliktunas/) on a computer or phone. There is nothing to install. Everything works there, including species identification.
 
 Use the **globe** in the top bar to switch from Bahasa Indonesia to **English**. The adjacent **Theme** menu offers **System**, **Light**, and **Dark**. System follows your device. A theme change takes effect immediately. Switching languages reloads the page, so save any unfinished scan first. Your browser remembers both preferences when local storage is available.
 
@@ -83,11 +83,13 @@ New versions still read your existing history, garden records, and JSON backups.
 
 On the [website](https://projects.xhmrnz.me/tiliktunas/), select **Identify plant**, point the camera at one leaf or flower, and take the photo. The app sends it to Pl@ntNet and shows up to three likely species. If the best score is below 5%, the app reports that it found no match instead of naming a plant. Your photo stays in place so you can crop it or try again. To identify a photo you already have, upload it and select **Identify plant**.
 
+In Bahasa Indonesia, matches show a familiar name first, such as **Singkong** for *Manihot esculenta*. Names come from a list bundled with the app, so they also work offline and apply to older scans. If a species is missing from the list, the app asks GBIF, then falls back to the name from Pl@ntNet or the scientific name. Common names vary by region, so the scientific name always stays visible.
+
 To use identification on your own server:
 
 Measurements, journal entries, charts, and regression all work locally without an API key. To identify possible species from your own photos, copy [.env.example](.env.example) to `.env`, set `PLANTNET_API_KEY` using a key from [Pl@ntNet](https://my.plantnet.org/), and restart the server. Keep the key on the server.
 
-When you select **Identify plant** on your own server, it sends a JPEG prepared by the app to Pl@ntNet. It may also send a scientific name to GBIF to match the taxon. Review the suggested species and photos before relying on a match. The labeled examples and green pixel counts in local mode do not identify species.
+When you select **Identify plant** on your own server, it sends a JPEG prepared by the app to Pl@ntNet. It may also send scientific names or taxon IDs to GBIF to match the taxon and find a common name. Review the suggested species and photos before relying on a match. The labeled examples and green pixel counts in local mode do not identify species.
 
 ## Features
 
@@ -193,11 +195,11 @@ npm test
 npm run test:ui
 ```
 
-Version 1.2.1 passed 115 Node.js tests and interface tests in Chrome on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. The live website was also checked against the real Pl@ntNet service using the three sample images. Identification with a physical phone camera has yet to be tested. Mobile layout tests emulate phone screen widths.
+Version 1.3.0 passed 122 Node.js tests and interface tests in Chrome on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. The live website was checked at version 1.2.0 against the real Pl@ntNet service using the three sample images. Identification with a physical phone camera has yet to be tested. Mobile layout tests emulate phone screen widths.
 
 - The [technical guide](docs/panduan-teknis.md) (in Indonesian) covers the project structure, API contract, backup formats, formulas, and roadmap.
 - The [manual test scenarios](test/antarmuka.md) (in Indonesian) cover physical devices and field validation.
-- The repository includes the [DM Sans license](LICENSE-font.txt) and [Lucide icon license](LICENSE-lucide.txt). A distribution license for the application code has yet to be selected.
+- The repository includes the [DM Sans license](LICENSE-font.txt) and [Lucide icon license](LICENSE-lucide.txt). Indonesian plant names in [plant-names.js](public/plant-names.js) were contributed by the [iNaturalist](https://www.inaturalist.org/taxa) community. A distribution license for the application code has yet to be selected.
 
 ### Pl@ntNet attribution
 
