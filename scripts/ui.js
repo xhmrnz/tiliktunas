@@ -87,7 +87,7 @@ async function open(url,width=1366,height=810,isMobile=false,hasTouch=useTouch(w
  if(url.startsWith('file:'))await page.context().setOffline(true);
  await page.goto(url);
  await page.waitForSelector('#camera');
- assert.equal(await page.title(),'TilikTunas · Pemindai tanaman');
+ assert.equal(await page.title(),'TilikTunas · Kenali tanaman');
  assert.equal(await page.textContent('a.brand'),'TilikTunas');
  return page;
 }
@@ -104,9 +104,11 @@ async function scan(page){
  assert.ok(await page.locator('#mask').isVisible());
  assert.ok((await page.textContent('#panel')).includes((await page.textContent('#caption')).split(' ')[0]));
  await click('save');
- await page.click('nav a[href="#saved"]');
+ await page.click('nav a[href="#history"]');
+ await page.click('#favorites');
  await page.waitForSelector('#entries .item');
  await page.reload();
+ assert.equal(await page.getAttribute('#favorites','aria-pressed'),'true');
  await page.locator('#entries .item').filter({hasText:'Selada'}).click();
  await click('save');
  assert.equal(await page.textContent('#save'),'Jadikan favorit');
@@ -207,7 +209,7 @@ async function renderer(page){
  await page.click('#depth');
  await page.waitForSelector('#cloud[data-renderer=webgl]');
  assert.equal(await page.locator('#cloud canvas').evaluate(c=>!!c.getContext('webgl2')),true);
- assert.match(await page.textContent('#caption'),/Three.js/);
+ assert.equal(await page.textContent('#caption'),'Geser untuk memutar');
  await page.click('#expand');
  const box=await page.locator('#cloud').boundingBox();
  await page.mouse.move(box.width/2,box.height/2);
@@ -219,7 +221,6 @@ async function renderer(page){
  await page.locator('#cloud canvas').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
  await page.waitForSelector('#cloud[data-renderer=canvas]');
  assert.equal(await page.locator('#cloud canvas').evaluate(c=>!!c.getContext('2d')),true);
- assert.match(await page.textContent('#caption'),/Canvas/);
  await page.click('#depth');
  assert.equal(await page.locator('#cloud canvas').count(),0);
  console.log('WebGL 2 dan perpindahan ke Canvas lulus untuk '+(page.url().startsWith('file:')?'HTML luring.':'server lokal.'));

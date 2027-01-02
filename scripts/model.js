@@ -61,8 +61,8 @@ async function fits(page){
 export async function testModel(page,offline){
  const stored=()=>page.evaluate(()=>[localStorage.getItem('flora-v1'),localStorage.getItem('flora-garden-v1')]);
  const empty=await stored();
- await page.click('nav a[href="#garden"]');
- await page.click('#gardenDataset');
+ await page.evaluate(()=>location.hash='#tools');
+ await page.click('#tools a[href="#dataset"]');
  await page.click('#datasetModel');
  await page.waitForSelector('#modelEmpty');
  await fits(page);
@@ -158,8 +158,8 @@ export async function testModel(page,offline){
  await openScan('private-new',110);
  assert.equal(await scanStatus(),'side');
  assert.equal(await page.isVisible('#scanWeightOutput'),false);
- await page.click('nav a[href="#garden"]');
- await page.click('#gardenDataset');
+ await page.evaluate(()=>location.hash='#tools');
+ await page.click('#tools a[href="#dataset"]');
  await page.waitForSelector('#datasetModel');
  assert.deepEqual(await stored(),original);
  // A negative relationship should show diagnostics but no predictor or download.

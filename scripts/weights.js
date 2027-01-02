@@ -57,8 +57,8 @@ export async function testWeights(page,offline){
  const options=selector=>page.locator(selector+' option').evaluateAll(items=>
   items.filter(o=>o.value&&!o.disabled).map(o=>o.value));
  await page.reload();
- await page.click('nav a[href="#garden"]');
- await page.click('#gardenDataset');
+ await page.evaluate(()=>location.hash='#tools');
+ await page.click('#tools a[href="#dataset"]');
  await page.waitForSelector('#datasetStart');
  assert.equal(await page.isEnabled('#datasetCsv'),false);
  const beforeDemo=await garden();
@@ -175,6 +175,7 @@ export async function testWeights(page,offline){
  await page.fill('#weightDate','2025-05-08');
  await done();
  await page.click('#datasetBack');
+ await page.click('nav a[href="#garden"]');
  await page.selectOption('#gardenFilter','harvest');
  assert.deepEqual(await page.locator('#gardenCards [data-plant]').evaluateAll(items=>items.map(x=>x.dataset.plant)),['A']);
  await page.selectOption('#gardenFilter','due');
@@ -183,9 +184,10 @@ export async function testWeights(page,offline){
  const backup=JSON.parse(await download(page,'#gardenExport'));
  assert.deepEqual(backup.weights.map(w=>w.id).sort(),records.map(w=>w.id).sort());
  for(const w of backup.weights)assert.deepEqual(w,records.find(r=>r.id===w.id));
- await page.click('#gardenDataset');
+ await page.evaluate(()=>location.hash='#dataset');
  await page.waitForSelector('#datasetView');
  await page.click('#datasetBack');
+ await page.click('nav a[href="#garden"]');
  await profile();
  await edit();
  await page.click('#weightRemove');
@@ -219,6 +221,7 @@ export async function testWeights(page,offline){
  await done();
  assert.equal((await weights()).find(w=>w.id===pending.id).grams,1.5e-15);
  await page.click('#datasetBack');
+ await page.click('nav a[href="#garden"]');
  await profile();
  await page.click('#weightAdd');
  assert.equal(await page.inputValue('#weightDate'),'2025-05-11');

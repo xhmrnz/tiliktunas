@@ -75,7 +75,9 @@ export async function testEveryday(page){
  await page.click('#careRemove');
  await page.click('#confirmCareRemove');
  await page.waitForSelector('[data-quick=water]:enabled');
- await page.click('nav a[href="#saved"]');
+ assert.equal(await page.locator('nav a').count(),3);
+ await page.click('nav a[href="#history"]');
+ await page.click('#favorites');
  await page.locator('#entries .item').filter({hasText:'Singkong'}).click();
  assert.equal(await page.textContent('#gardenEntry'),'Buka di Kebun');
  console.log('Alur sehari-hari lulus di HP '+size.width+' × '+size.height+'.');

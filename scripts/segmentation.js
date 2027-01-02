@@ -42,6 +42,7 @@ export async function testSegmentation(page,offline){
  const click=id=>page.locator('#'+id).click();
  const mode=name=>page.click('[data-view="'+name+'"]');
  assert.equal(await page.evaluate(()=>typeof window.cv),'undefined');
+ await page.click('#discover a');
  await click('demoSegment');
  await ready(page);
  assert.equal(workers.length,1);
@@ -77,7 +78,9 @@ export async function testSegmentation(page,offline){
  await page.keyboard.press('Escape');
  assert.equal(await page.isVisible('#segmenter'),false);
  assert.equal((await records(page)).length,0);
-
+ // Closing a demo leads back to the tools it was opened from.
+ await page.waitForSelector('#tools');
+ await page.click('nav a[href="#scan"]');
  await page.getByText('Selada',{exact:true}).click();
  await page.click('#more summary');
  await click('segment');
@@ -141,6 +144,7 @@ export async function testSegmentation(page,offline){
   assert.equal(await page.locator('#segCanvas').evaluate(c=>c.width),1280);
   await click('segBack');
   await click('cancel');
+  await page.click('#discover a');
 
   // A failed decode from an abandoned attempt must not affect the new worker.
   await page.locator('#preview').evaluate(img=>{

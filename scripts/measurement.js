@@ -56,6 +56,7 @@ async function mark(page,x,y,useTouch){
 const stored=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('flora-v1')||'[]')[0]?.segment?.measurement);
 
 export async function testMeasurement(page,offline,useTouch){
+ await page.click('#discover a');
  await page.click('#demoMeasure');
  await page.waitForSelector('#segLoading',{state:'hidden',timeout:25000});
  assert.match(await page.textContent('#calStatus'),/ArUco ID 0/);
@@ -66,6 +67,8 @@ export async function testMeasurement(page,offline,useTouch){
  assert.equal(file.suggestedFilename(),'Marker-TilikTunas.pdf');
  assert.deepEqual(await readFile(await file.path()),await readFile('output/pdf/Marker-TilikTunas.pdf'));
  await page.click('#segBack');
+ await page.waitForSelector('#tools');
+ await page.click('nav a[href="#scan"]');
  assert.equal(await stored(page),undefined);
  await upload(page,true);
  await dimensions(page,5/120);

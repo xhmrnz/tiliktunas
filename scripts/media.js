@@ -88,7 +88,6 @@ export async function testMedia(page){
  // Pengguna membatalkan kamera, lalu izin lama baru diberikan.
  await permission('delay');
  await click('camera');
- assert.ok(await page.locator('#demoSegment').isHidden(),'Jangan buka segmentasi saat ada permintaan izin');
  await click('cancel');
  await page.evaluate(()=>window.testMediaState.grant());
  await stopped();

@@ -56,7 +56,12 @@ async function download(page,id){
 }
 
 export async function testValidation(page,offline){
- await page.click('nav a[href="#validation"]');
+ const openTool=async()=>{
+  await page.click('nav a[href="#scan"]');
+  await page.click('#discover a');
+  await page.click('#tools a[href="#validation"]');
+ };
+ await openTool();
  await page.waitForSelector('#trialStart');
  assert.ok(await page.isHidden('#mode'));
  await page.click('#trialDemo');
@@ -83,7 +88,7 @@ export async function testValidation(page,offline){
   assert.deepEqual(await stored(page),expected,'Hanya data pembanding dan kondisi foto yang boleh berubah');
  };
  await page.reload();
- await page.click('nav a[href="#validation"]');
+ await openTool();
  await rows.first().waitFor();
  assert.equal(await rows.count(),2,'Contoh dan foto tanpa ukuran harus dikecualikan');
  await metric(page,'#trialCount',1);

@@ -2,7 +2,7 @@
 
 Gunakan browser dengan ukuran desktop dan HP.
 
-1. Pilih Monstera. Periksa label Contoh, nama ilmiah, famili, dan persentase piksel hijau di Ukur tanaman dan detail lain. Jadikan favorit dan buka Favorit. Buka hasil, hapus, lalu periksa Riwayat.
+1. Pilih Monstera. Periksa label Contoh, nama ilmiah, famili, dan persentase piksel hijau di Ukur tanaman dan detail lain. Jadikan favorit, buka Riwayat dan aktifkan Favorit. Buka hasil, hapus, lalu periksa Riwayat.
 2. Unggah public/sample0.webp. Pilih Potong foto, geser batas kiri, dan gunakan potongan. Pastikan lebar foto berubah. Tekan Foto awal dan pastikan resolusi kembali.
 3. Pilih Simpan analisis warna. Buka ulang halaman dan periksa Riwayat. Pastikan hasil lokal tidak mencantumkan prediksi spesies.
 4. Pilih kamera dan berikan izin. Uji pergantian kamera bila tersedia lalu ambil foto. Periksa indikator kamera padam setelah pengambilan. Ulangi pada Tangkap layar di browser desktop. Tolak izin pada percobaan berikutnya dan pastikan unggah tetap berfungsi.
@@ -13,7 +13,7 @@ Gunakan browser dengan ukuran desktop dan HP.
 
 7. Jalankan `npm run test:ui` setelah `npm ci`. Pengujian memakai Chrome atau Edge dengan profil sementara. Kamera dan layar menggunakan Canvas. Lakukan uji perangkat asli pada langkah 4 secara terpisah.
 8. Pilih Selada dan aktifkan **Sorot hijau**. Periksa apakah bagian hijau tampak terang dan bagian lain lebih gelap. Bandingkan dengan angka di panel. Ulangi dengan foto yang dipotong. Saat membuka ulang foto pribadi, perhatikan perbedaan penghitungan ulang pada pratinjau kecil.
-9. Periksa label pada **Visual 3D**. Coba halaman server dan HTML hasil build saat offline. WebGL yang tersedia seharusnya menampilkan **Three.js · WebGL**. Ulangi pada browser tanpa WebGL dan periksa **Canvas 2D**. Pastikan geser, perbesar dan kembali ke foto berfungsi pada kedua renderer.
+9. Buka **Visual 3D** dan putar contoh Monstera satu lingkaran penuh. Pot harus bulat dan daun tampak di semua sisi. Periksa juga foto biasa, yang putarannya terbatas. Coba halaman server dan HTML hasil build saat offline. WebGL yang tersedia seharusnya mengisi atribut `data-renderer` pada `#cloud` dengan `webgl`. Ulangi pada browser tanpa WebGL dan periksa nilai `canvas`. Pastikan geser, perbesar dan kembali ke foto berfungsi pada kedua renderer.
 10. Di **Riwayat**, coba pencarian nama ilmiah dan filter sumber. Uji **Ekspor** hanya pada profil uji dengan contoh bawaan. Buka profil kosong dan impor file yang baru dibuat. Pastikan favorit kembali dan impor kedua tidak membuat duplikat. Uji file JSON yang rusak dan pastikan riwayat lama tetap utuh.
 11. Untuk pengujian kegagalan, pakai simulasi bawaan di `npm test` dan `npm run test:ui`. Hindari mengubah data asli pada profil pribadi. Pastikan foto tetap dapat ditinjau setelah pembatalan identifikasi dan permintaan yang dibatalkan tidak menambah riwayat.
 12. Saat ada kunci, cek label **Kunci Pl@ntNet terpasang** sebelum identifikasi pertama. Gunakan hanya foto yang diizinkan untuk dikirim. Periksa perubahan label setelah respons sukses dan tombol analisis lokal sesudah layanan gagal.
@@ -21,7 +21,7 @@ Gunakan browser dengan ukuran desktop dan HP.
 
 ## Segmentasi 0.3.0
 
-13. Tekan **Segmentasi** pada Monstera awal. Bandingkan kontur daun dan lubang dengan foto asli. Pot seharusnya hilang pada **Tanpa latar**. Unduh kedua jenis PNG dan periksa transparansi dan warna masker.
+13. Buka **Alat lanjutan → Pisahkan dari latar**. Bandingkan kontur daun dan lubang dengan foto asli. Pot seharusnya hilang pada **Tanpa latar**. Unduh kedua jenis PNG dan periksa transparansi dan warna masker.
 14. Pilih contoh Selada. Buka **Ukur tanaman dan detail lain → Segmentasi** dan coba sensitivitas 0, 50 dan 100. Periksa kotak, luas, peringatan tepi foto, warna dan penggeser **Bandingkan**. Simpan ringkasan dan pastikan Riwayat hanya mempunyai satu catatan untuk pemindaian itu.
 15. Ulangi pada unggahan. Klik **Gunakan hasil** lalu **Simpan analisis**. Pastikan tombol **Segmentasi pratinjau** tidak menimpa ringkasan yang sudah disimpan. Potong foto baru setelah menerapkan seleksi sementara dan pastikan pengukuran sebelumnya hilang.
 16. Coba gambar merah tanpa daun. Pastikan layar memberi panduan dan menonaktifkan tombol unduh. Ulangi uji foto dalam HTML mandiri tanpa internet. Jalankan pada HP fisik untuk memeriksa performa, navigasi dan geser dengan sentuhan.
@@ -29,12 +29,12 @@ Gunakan browser dengan ukuran desktop dan HP.
 
 ## Pengukuran 0.4.0
 
-18. Buka **Simulasi pengukuran**. Pastikan keempat sudut marker terdeteksi, garis dimensi dan satuan terlihat, serta simulasi tidak masuk riwayat. Uji perubahan skala dan kembalikan ke 5 cm.
+18. Buka **Alat lanjutan → Ukur dalam cm**. Pastikan keempat sudut marker terdeteksi, garis dimensi dan satuan terlihat, serta simulasi tidak masuk riwayat. Uji perubahan skala dan kembalikan ke 5 cm.
 19. Unduh marker dari halaman pengukuran dan ulangi saat demo HTML luring. Cetak dengan skala 100%, verifikasi sisi hitam dan garis uji. Tempatkan penanda sejajar dengan tajuk. Bandingkan lebar objek yang diketahui dengan hasil TilikTunas, lalu ulangi setelah mengubah jarak dan sudut kamera.
 20. Unggah gambar tanpa marker dan periksa bahwa centang simpan pengukuran belum aktif. Masukkan panjang acuan, tandai dua titik, geser titik dan uji masukan tidak valid. Gunakan penggaris untuk mengukur jarak yang berbeda dari acuan. Ulangi pada foto samping untuk tinggi.
 21. Buka **Bandingkan dengan penggaris asli** dan masukkan pengukuran independen. Cek selisih pada layar, riwayat setelah muat ulang, ekspor dan impor. Pastikan acuan tidak terbawa ke foto baru. Uji hasil lama dengan kalibrasi yang belum lengkap dan pastikan hasil tersimpan tetap utuh.
 
-22. Saat belum ada pengukuran, buka **Validasi → Lihat contoh laporan**. Periksa enam foto, MAE 0,57 cm, perbandingan metode, filter serta tidak adanya ekspor contoh. Tutup laporan dan periksa bahwa Riwayat tetap sama.
+22. Saat belum ada pengukuran, buka **Alat lanjutan → Validasi ukuran → Lihat contoh laporan**. Periksa enam foto, MAE 0,57 cm, perbandingan metode, filter serta tidak adanya ekspor contoh. Tutup laporan dan periksa bahwa Riwayat tetap sama.
 23. Buka **Validasi ukuran** dari foto pribadi terukur. Isi ID tanaman, sudut, cahaya, jarak kamera dan ukuran penggaris yang searah. Coba koma desimal dan masukan salah. Simpan dan muat ulang. Pastikan foto, kalibrasi, ukuran estimasi dan favorit tetap sama.
 24. Ulangi dengan dua metode pada tanaman yang sama. Uji filter dan hitung selisih manual untuk mencocokkan MAE, MAPE, RMSE dan bias. Kosongkan pembanding satu foto. Pastikan foto itu masih terlihat di **Belum dibandingkan**, tanpa mengubah rata-rata foto lainnya.
 25. Unduh CSV dengan filter aktif dan periksa bahwa ID, jumlah baris dan data pengukuran sesuai serta tidak ada foto. Uji ekspor JSON dan impor ke profil terpisah. Ubah pembanding di tab kedua dan periksa bahwa laporan tab pertama ikut berubah.
@@ -51,7 +51,7 @@ Gunakan browser dengan ukuran desktop dan HP.
 
 ### Berat dan panen
 
-36. Buka Kebun dan pilih Dataset berat. Saat kebun kosong, pastikan ekspor tidak aktif. Coba simulasi, ubah sumbu grafik dan pilih titik lewat keyboard. Tutup contoh dan pastikan kebun tetap kosong.
+36. Buka Alat lanjutan dan pilih Dataset berat. Saat kebun kosong, pastikan ekspor tidak aktif. Coba simulasi, ubah sumbu grafik dan pilih titik lewat keyboard. Tutup contoh dan pastikan kebun tetap kosong.
 37. Buat dua pot bernama sama. Tautkan foto atas dan samping dari dua tanggal berbeda. Konfirmasi garis tinggi pada satu foto samping. Periksa pilihan foto menurut pot dan tanggal, lalu simpan berat dengan dan tanpa foto. Coba angka nol, desimal koma, tanggal ganda dan tanggal sebelum tanam.
 38. Tandai panen akhir, muat ulang dan periksa umur di profil, filter tanaman dipanen serta pengingat. Coba menambah penimbangan sesudah panen akhir. Hapus atau batalkan tanda panen dan periksa jadwal kembali.
 39. Saring bagian, spesies, tahap dan status. Bandingkan grafik, total berat panen dan jumlah baris CSV. Pastikan foto menyentuh tepi, tanpa kalibrasi, hilang atau tanpa pasangan tidak masuk CSV. Periksa bahwa tinggi kosong tanpa foto samping dan tidak ada foto, lokasi atau catatan pribadi dalam CSV.
@@ -69,7 +69,7 @@ Gunakan browser dengan ukuran desktop dan HP.
 
 ### Target panen dan estimasi di hasil pindai
 
-48. Pilih Proyeksi panen di halaman awal. Coba 200, 260 dan 5.000 cm² pada simulasi. Periksa pesan sudah tercapai, tanggal proyeksi dan target di luar periode. Geser tanggal dengan keyboard. Simulasi tidak boleh mengubah Kebun.
+48. Pilih Proyeksi panen di Alat lanjutan. Coba 200, 260 dan 5.000 cm² pada simulasi. Periksa pesan sudah tercapai, tanggal proyeksi dan target di luar periode. Geser tanggal dengan keyboard. Simulasi tidak boleh mengubah Kebun.
 49. Pada lima tanggal pengukuran atas, simpan target, muat ulang, ubah profil dan impor cadangan. Pastikan target bertahan dan Hapus target tidak menghilangkan pengukuran. Uji pula tanggal tidak berurutan, foto di tepi, metode bercampur dan pengamatan lama.
 50. Periksa estimasi dari foto baru pada spesies yang sama dengan sedikitnya lima tanaman lain. Ganti bagian timbang. Pastikan foto samping, foto tanpa profil dan model lemah tidak menghasilkan estimasi. Bandingkan foto yang sudah ditimbang dengan berat aktual.
 51. Coba target gram di luar rentang regresi, lalu target dalam rentang. Tandai panen akhir dan periksa bahwa proyeksi serta pengingat berhenti. Uji ulang pada HTML luring.
@@ -84,7 +84,7 @@ Gunakan browser dengan ukuran desktop dan HP.
 
 Untuk versi 1.1.0, gunakan profil browser khusus pengujian. Uji situs statis dan server lokal. Ulangi pemeriksaan pada `TilikTunas.html` tanpa koneksi internet. Bandingkan hasil pada layar desktop dan lebar 320–390 px. Setiap alamat dapat memiliki penyimpanan tersendiri.
 
-55. Buka halaman awal tanpa parameter bahasa dan tanpa preferensi tersimpan. Periksa ikon bola dunia **ID**, judul **Pemindai tanaman** dan pilihan **Sistem**. Coba kedua pemilih dengan tombol Tab, panah dan Enter. Pastikan indikator fokus terlihat dan bilah atas tidak terpotong.
+55. Buka halaman awal tanpa parameter bahasa dan tanpa preferensi tersimpan. Periksa ikon bola dunia **ID**, judul **Kenali tanaman** dan pilihan **Sistem**. Coba kedua pemilih dengan tombol Tab, panah dan Enter. Pastikan indikator fokus terlihat dan bilah atas tidak terpotong.
 56. Ubah tema perangkat saat halaman terbuka. Pada **Sistem**, tampilan harus mengikuti perubahan tanpa memuat ulang. Coba **Terang** lalu **Gelap**. Pada masing-masing pilihan, ganti kembali tema perangkat dan pastikan aplikasi mempertahankan tema pilihan. Periksa teks, grafik, formulir dan dialog. Foto dan warna masker harus tetap sama.
 57. Dari `#model/demo`, pilih **English** pada ikon bola dunia. Setelah halaman dimuat ulang, periksa rute, kode **EN**, judul tab, tombol dan pilihan **System**, **Light**, **Dark**. Bandingkan angka desimal dan format tanggal dengan Bahasa Indonesia di simulasi model dan proyeksi panen. Nilai dan satuan harus tetap sama.
 58. Unggah `public/sample0.webp`, lalu ganti bahasa saat meninjau foto. Batalkan pada peringatan dan pastikan foto serta bahasa awal bertahan. Coba lagi dan setujui peringatan. Periksa bahwa pemindaian yang belum disimpan hilang tanpa menambah entri Riwayat. Ulangi dari tampilan segmentasi.

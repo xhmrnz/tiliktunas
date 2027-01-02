@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Download the source code as a ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.4.0"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.5.0"></a>
   <a href="#getting-started"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 or later"></a>
   <a href="#testing-and-documentation"><img src="docs/images/badges/tests.svg" alt="122 Node.js tests passed"></a>
 </p>
@@ -59,12 +59,12 @@ Open [TilikTunas on this computer](http://127.0.0.1:3000/). On Windows, you can 
 
 | Try it | Steps |
 |---|---|
-| Measure without a camera | On the home page, select **Measurement demo**. Adjust the sensitivity and inspect the selected area. |
+| Measure without a camera | From the home page, open **Advanced tools → Measure in cm**. Adjust the sensitivity and inspect the selected area. |
 | Explore growth and harvest | Open the [harvest demo](http://127.0.0.1:3000/#forecast/demo), change the target from 280 to 260 cm², and select **Try target**. |
 | Estimate weight | Open the [regression demo](http://127.0.0.1:3000/#model/demo), enter an area of 180 cm², and compare the model’s performance with the mean-weight baseline. |
 | Work offline | After installation, run `npm run build`. Open `TilikTunas.html` without a server. Your browser may keep data for this file separate from data for the local server. |
 
-The demo links above require a running local server. In the offline version, use the buttons on the home page. The sample garden and model leave your own garden records untouched.
+The demo links above require a running local server. In the offline version, open **Advanced tools** from the home page. The sample garden and model leave your own garden records untouched.
 
 ### Updating TilikTunas
 
@@ -110,7 +110,7 @@ When you select **Identify plant** on your own server, it sends a JPEG prepared 
 2. Select **Scan this plant**. Take an overhead photo with the size reference in the same plane as the part you want to measure. Check the mask, calibrate the scale, and save the photo. Link it to the profile with the correct observation date.
 3. Repeat with a consistent camera position and calibration. Review the chart after several observations. Measurements from five qualifying dates unlock a short-term forecast.
 4. To collect weight data, photograph the plant before cutting, then weigh it without the pot, growing medium, or excess water. In **Record weight**, choose the part you weighed and the overhead photo from that day. Avoid assigning a harvest weight to older photos.
-5. Once you have enough plants, open **Weight dataset → Weight estimate**. Record predictions first, then compare them with scale readings for plants you excluded from training.
+5. Once you have enough plants, open **Advanced tools → Weight estimate**. Record predictions first, then compare them with scale readings for plants you excluded from training.
 
 ![Lettuce forecast showing measured points, the projected trend, and the target canopy area](docs/images/forecast-dark.png)
 
@@ -124,7 +124,7 @@ When you select **Identify plant** on your own server, it sends a JPEG prepared 
 | Interface | HTML, responsive CSS, and JavaScript. Canvas, SVG, and keyboard controls support scanning, measurement, and charts. |
 | Media | MediaDevices for camera and screen capture. Canvas and MediaRecorder for time-lapse videos. |
 | Image processing | [OpenCV.js](https://github.com/TechStark/opencv-js) via `@techstark/opencv-js` 5.0.0-release.1 and a Web Worker for segmentation and marker detection. |
-| Visualization | Three.js 0.170.0, WebGL 2, and a Canvas fallback. The third axis in the 3D view represents pixel intensity. This view cannot measure physical depth. |
+| Visualization | Three.js 0.170.0, WebGL 2, and a Canvas fallback. The 3D shape is an illustration estimated from a single photo. This view cannot measure physical depth. |
 | Storage | Browser-specific `localStorage` for history and garden records. JSON for backups and models, CSV for tabular analysis. |
 | Server | [Node.js](server.js) with its built-in HTTP module. [Pl@ntNet](https://my.plantnet.org/doc/api/identify) and [GBIF](https://techdocs.gbif.org/en/openapi/v1/species) support optional species identification. |
 | Modeling | Statistics and regression run in JavaScript in the browser. No Python installation or dedicated GPU is required. |
@@ -195,7 +195,7 @@ npm test
 npm run test:ui
 ```
 
-Version 1.4.0 passed 122 Node.js tests and interface tests in Chrome on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. The live website was checked at version 1.2.0 against the real Pl@ntNet service using the three sample images. Identification with a physical phone camera has yet to be tested. Mobile layout tests emulate phone screen widths.
+Version 1.5.0 passed 125 Node.js tests and interface tests in Chrome on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. The live website was checked at version 1.2.0 against the real Pl@ntNet service using the three sample images. Identification with a physical phone camera has yet to be tested. Mobile layout tests emulate phone screen widths.
 
 - The [technical guide](docs/panduan-teknis.md) (in Indonesian) covers the project structure, API contract, backup formats, formulas, and roadmap.
 - The [manual test scenarios](test/antarmuka.md) (in Indonesian) cover physical devices and field validation.

@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Unduh kode sumber dalam format ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.4.0"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.5.0"></a>
   <a href="#cara-menjalankan"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 atau lebih baru"></a>
   <a href="#pengujian-dan-dokumentasi"><img src="docs/images/badges/tests.svg" alt="122 tes Node.js lulus"></a>
 </p>
@@ -59,7 +59,7 @@ Buka [TilikTunas di komputer ini](http://127.0.0.1:3000/). Di Windows, [Jalankan
 
 | Ingin mencoba | Langkah |
 |---|---|
-| Pengukuran tanpa kamera | Buka **Simulasi pengukuran** di halaman awal. Coba ubah sensitivitas dan periksa area terpilih. |
+| Pengukuran tanpa kamera | Buka **Alat lanjutan → Ukur dalam cm** dari halaman awal. Coba ubah sensitivitas dan periksa area terpilih. |
 | Pertumbuhan dan panen | Buka [simulasi panen](http://127.0.0.1:3000/#forecast/demo), ubah target dari 280 menjadi 260 cm², lalu pilih **Coba target**. |
 | Model berat | Buka [simulasi regresi](http://127.0.0.1:3000/#model/demo), masukkan luas 180 cm² dan bandingkan hasil uji dengan rata-rata. |
 | Versi luring | Jalankan `npm run build` setelah instalasi. Buka `TilikTunas.html` tanpa server. Fitur luring memakai penyimpanan browser yang dapat berbeda dari mode server. |
@@ -110,7 +110,7 @@ Saat pengguna memilih **Kenali tanaman** di server sendiri, server mengirim JPEG
 2. Pilih **Pindai tanaman ini**. Ambil foto dari atas dengan acuan pada bidang yang sama dengan objek ukur. Periksa masker, kalibrasi ukuran, simpan dan tautkan foto ke profil dengan tanggal pengamatan yang benar.
 3. Ulangi dengan posisi kamera dan kalibrasi yang konsisten. Amati grafik setelah beberapa tanggal. Lima tanggal yang memenuhi syarat membuka proyeksi jangka pendek.
 4. Untuk mengumpulkan data berat, ambil foto sebelum pemotongan, lalu timbang tanpa pot, media atau air bebas. Di **Catat berat**, pilih bagian yang ditimbang dan foto atas dari hari itu. Hindari menyalin angka panen ke foto lama.
-5. Buka **Dataset berat → Estimasi berat** setelah tersedia cukup tanaman. Catat prediksi terlebih dahulu, kemudian bandingkan dengan timbangan pada tanaman lain yang belum dilibatkan dalam pelatihan.
+5. Buka **Alat lanjutan → Estimasi berat** setelah tersedia cukup tanaman. Catat prediksi terlebih dahulu, kemudian bandingkan dengan timbangan pada tanaman lain yang belum dilibatkan dalam pelatihan.
 
 ![Contoh proyeksi selada dengan titik hasil ukur, garis proyeksi dan sasaran luas](docs/images/panen.png)
 
@@ -123,7 +123,7 @@ Saat pengguna memilih **Kenali tanaman** di server sendiri, server mengirim JPEG
 | Antarmuka | HTML, CSS responsif dan JavaScript. Canvas, SVG dan kontrol keyboard untuk pemindaian, pengukuran dan grafik. |
 | Media | MediaDevices untuk kamera dan layar. Canvas dan MediaRecorder untuk timelapse. |
 | Pengolahan citra | [OpenCV.js](https://github.com/TechStark/opencv-js) melalui `@techstark/opencv-js` 5.0.0-release.1 dan Web Worker untuk segmentasi serta deteksi marker. |
-| Visualisasi | Three.js 0.170.0, WebGL 2 dan Canvas sebagai cadangan. Sumbu ketiga tampilan 3D mewakili intensitas piksel. Fitur ini tidak mengukur kedalaman fisik. |
+| Visualisasi | Three.js 0.170.0, WebGL 2 dan Canvas sebagai cadangan. Bentuk 3D diperkirakan dari satu foto sebagai ilustrasi. Fitur ini tidak mengukur kedalaman fisik. |
 | Penyimpanan | `localStorage` untuk Riwayat dan Kebun per browser. JSON untuk cadangan dan model, CSV untuk analisis tabular. |
 | Server | [Node.js](server.js) dengan modul HTTP bawaan. [Pl@ntNet](https://my.plantnet.org/doc/api/identify) dan [GBIF](https://techdocs.gbif.org/en/openapi/v1/species) untuk identifikasi opsional. |
 | Pemodelan | Perhitungan statistik dan regresi dalam JavaScript, langsung di browser. Tidak memerlukan Python atau GPU khusus. |
@@ -194,7 +194,7 @@ npm test
 npm run test:ui
 ```
 
-Versi 1.4.0 diuji dengan 122 tes Node.js dan pengujian antarmuka Chrome di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Situs web versi 1.2.0 sudah diperiksa dengan layanan Pl@ntNet asli memakai tiga gambar contoh. Identifikasi dengan kamera HP fisik belum diuji. Pengujian ponsel menggunakan emulasi lebar layar.
+Versi 1.5.0 diuji dengan 125 tes Node.js dan pengujian antarmuka Chrome di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Situs web versi 1.2.0 sudah diperiksa dengan layanan Pl@ntNet asli memakai tiga gambar contoh. Identifikasi dengan kamera HP fisik belum diuji. Pengujian ponsel menggunakan emulasi lebar layar.
 
 - [Panduan teknis lengkap](docs/panduan-teknis.md) memuat struktur proyek, kontrak API, format cadangan, rumus dan roadmap.
 - [Skenario uji manual](test/antarmuka.md) mencakup perangkat fisik dan validasi lapangan.

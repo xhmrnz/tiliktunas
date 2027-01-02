@@ -27,7 +27,7 @@ writeFileSync(join(out, 'licenses.txt'), [
 const meta = `<meta name="description" content="${about}">
 <link rel="canonical" href="${site}">
 <meta property="og:type" content="website"><meta property="og:url" content="${site}">
-<meta property="og:title" content="TilikTunas · Pemindai tanaman"><meta property="og:description" content="${about}">
+<meta property="og:title" content="TilikTunas · Kenali tanaman"><meta property="og:description" content="${about}">
 </head>`;
 const html = readFileSync('public/index.html', 'utf8')
   // Keep the page and its translation helpers on the same release.
