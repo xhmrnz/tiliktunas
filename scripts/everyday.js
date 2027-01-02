@@ -40,6 +40,8 @@ export async function testEveryday(page){
  assert.equal(await page.textContent('#panel .verdict'),'Sangat mungkin');
  await onScreen('#panel h2');
  for(const id of ['#segment','#measureEntry','#panel .candidate'])assert.equal(await page.isVisible(id),false);
+ assert.match(await page.textContent('#panel .care'),/Umbi mentah beracun/);
+ assert.equal(await page.getAttribute('#panel .care a','href'),'https://plants.ces.ncsu.edu/plants/manihot-esculenta/');
  await page.click('#more summary');
  assert.equal(await page.isVisible('#segment'),true);
  assert.match(await page.textContent('#more'),/Skor kecocokan\s*82,0%/);
@@ -60,6 +62,7 @@ export async function testEveryday(page){
  const {plants,links}=await garden();
  assert.deepEqual(links.map(l=>[l.plantId,l.view,l.height]),[[plants[0].id,'other',false]]);
  assert.equal(await page.locator('#gardenPhotos [data-scan]').count(),1);
+ assert.match(await page.textContent('.gardenProfile .care'),/Siram saat permukaan tanah sudah kering/);
  await page.evaluate(()=>scrollTo(0,0));
  await onScreen('[data-quick=water]');
  await page.click('[data-quick=water]');

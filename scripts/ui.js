@@ -261,7 +261,7 @@ async function provider(page){
  await page.waitForSelector('#save');
  assert.match(await page.textContent('#mode'),/terhubung/);
  assert.match(await page.textContent('#panel'),/92,0%/);
- assert.equal(await page.getAttribute('#panel a','href'),'https://www.gbif.org/species/123');
+ assert.equal(await page.getAttribute('#more a','href'),'https://www.gbif.org/species/123');
  assert.equal(calls,3);
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('flora-v1'))[0].type),'Pl@ntNet');
  console.log('Identifikasi simulasi lulus untuk JPEG dari Chrome, kuota, pembatalan dan kandidat.');

@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Download the source code as a ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.5.0"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Version v1.6.0"></a>
   <a href="#getting-started"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 or later"></a>
   <a href="#testing-and-documentation"><img src="docs/images/badges/tests.svg" alt="122 Node.js tests passed"></a>
 </p>
@@ -88,6 +88,8 @@ In Bahasa Indonesia, matches show a familiar name first, such as **Singkong** fo
 To use identification on your own server:
 
 Measurements, journal entries, charts, and regression all work locally without an API key. To identify possible species from your own photos, copy [.env.example](.env.example) to `.env`, set `PLANTNET_API_KEY` using a key from [Pl@ntNet](https://my.plantnet.org/), and restart the server. Keep the key on the server.
+
+For about 150 plants common in Indonesia, results and Garden profiles also show **How to care for it**: light, water, and a caution when the plant is poisonous. The advice is summarized from NC State Extension and NParks Singapore, with a link to the source page. It is general guidance, so adjust it to your soil and weather.
 
 When you select **Identify plant** on your own server, it sends a JPEG prepared by the app to Pl@ntNet. It may also send scientific names or taxon IDs to GBIF to match the taxon and find a common name. Review the suggested species and photos before relying on a match. The labeled examples and green pixel counts in local mode do not identify species.
 
@@ -195,7 +197,7 @@ npm test
 npm run test:ui
 ```
 
-Version 1.5.0 passed 125 Node.js tests and interface tests in Chrome on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. The live website was checked at version 1.2.0 against the real Pl@ntNet service using the three sample images. Identification with a physical phone camera has yet to be tested. Mobile layout tests emulate phone screen widths.
+Version 1.6.0 passed 128 Node.js tests and interface tests in Chrome on Windows. The tests cover the local server, the website build, and the offline HTML file. They use simulated camera input, identification services, and plant data. The live website was checked at version 1.2.0 against the real Pl@ntNet service using the three sample images. Identification with a physical phone camera has yet to be tested. Mobile layout tests emulate phone screen widths.
 
 - The [technical guide](docs/panduan-teknis.md) (in Indonesian) covers the project structure, API contract, backup formats, formulas, and roadmap.
 - The [manual test scenarios](test/antarmuka.md) (in Indonesian) cover physical devices and field validation.

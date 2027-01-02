@@ -68,7 +68,7 @@ export async function testIdentify(page,key){
   [['Kamboja Putih','Plumeria alba'],['Kamboja Bali','Plumeria obtusa']]);
  assert.match(await page.textContent('#panel'),/Nama lain\s*Kamboja Merah/);
  assert.deepEqual(lookups,['/v1/species/3169695/vernacularNames']);
- assert.equal(await page.getAttribute('#panel a','href'),'https://www.gbif.org/species/3169690');
+ assert.equal(await page.getAttribute('#more a','href'),'https://www.gbif.org/species/3169690');
  assert.equal(await page.textContent('#mode'),'Pl@ntNet terhubung');
  for(const {url,method,type} of calls){
   assert.equal(url.pathname,'/v2/identify/all');

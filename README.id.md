@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/xhmrnz/tiliktunas/archive/refs/heads/main.zip"><img src="docs/images/badges/download.svg" alt="Unduh kode sumber dalam format ZIP"></a>
-  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.5.0"></a>
+  <a href="package.json"><img src="docs/images/badges/version.svg" alt="Versi v1.6.0"></a>
   <a href="#cara-menjalankan"><img src="docs/images/badges/node.svg" alt="Node.js 22.13 atau lebih baru"></a>
   <a href="#pengujian-dan-dokumentasi"><img src="docs/images/badges/tests.svg" alt="122 tes Node.js lulus"></a>
 </p>
@@ -84,6 +84,8 @@ Versi baru tetap bisa membaca Riwayat, Kebun, dan cadangan JSON dari versi sebel
 Di [situs web](https://projects.xhmrnz.me/tiliktunas/), pilih **Kenali tanaman**, arahkan kamera ke satu daun atau bunga, lalu ambil foto. Aplikasi mengirimnya ke Pl@ntNet dan menampilkan hingga tiga kandidat spesies. Jika skor tertinggi di bawah 5%, aplikasi menampilkan **Tanaman belum dikenali** tanpa menyebut nama. Foto tetap ada, jadi bisa dipotong atau dicoba lagi. Untuk foto yang sudah ada, unggah lalu pilih **Kenali tanaman**.
 
 Dalam Bahasa Indonesia, hasil menampilkan nama yang umum dikenal lebih dulu, misalnya **Singkong** untuk *Manihot esculenta*. Daftar namanya ikut di dalam aplikasi, jadi tetap tersedia saat luring dan berlaku juga untuk riwayat lama. Jika spesies tidak ada di daftar, aplikasi bertanya ke GBIF, lalu memakai nama dari Pl@ntNet atau nama ilmiah. Nama umum bisa berbeda di tiap daerah, jadi nama ilmiah selalu ikut ditampilkan.
+
+Untuk sekitar 150 tanaman yang umum di Indonesia, hasil dan profil Kebun juga menampilkan **Cara merawat**: cahaya, air, dan peringatan jika tanamannya beracun. Isinya diringkas dari NC State Extension dan NParks Singapura, dengan tautan ke halaman sumbernya. Panduan ini bersifat umum, jadi sesuaikan dengan kondisi tanah dan cuaca.
 
 Untuk memakainya di server sendiri:
 
@@ -194,7 +196,7 @@ npm test
 npm run test:ui
 ```
 
-Versi 1.5.0 diuji dengan 125 tes Node.js dan pengujian antarmuka Chrome di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Situs web versi 1.2.0 sudah diperiksa dengan layanan Pl@ntNet asli memakai tiga gambar contoh. Identifikasi dengan kamera HP fisik belum diuji. Pengujian ponsel menggunakan emulasi lebar layar.
+Versi 1.6.0 diuji dengan 128 tes Node.js dan pengujian antarmuka Chrome di Windows. Pengujian mencakup server lokal, situs web, dan HTML luring. Kamera, layanan identifikasi dan data tanaman memakai simulasi. Situs web versi 1.2.0 sudah diperiksa dengan layanan Pl@ntNet asli memakai tiga gambar contoh. Identifikasi dengan kamera HP fisik belum diuji. Pengujian ponsel menggunakan emulasi lebar layar.
 
 - [Panduan teknis lengkap](docs/panduan-teknis.md) memuat struktur proyek, kontrak API, format cadangan, rumus dan roadmap.
 - [Skenario uji manual](test/antarmuka.md) mencakup perangkat fisik dan validasi lapangan.

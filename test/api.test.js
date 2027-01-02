@@ -51,7 +51,7 @@ async function checkError(response, status, code) {
 test('static assets, local mode and private config', async t => {
   const {request, identify, provider} = await start(t, '   ');
   assert.equal((await (await request('/api/status')).json()).ready, false);
-  for (const path of ['/','/dm400.woff','/plant.webp','/shape.js','/cloud.js','/plant-names.js','/names-core.js','/history.js','/library.js','/aruco.js','/measure-core.js','/measure.js','/app.js','/crop.js','/style.css','/appearance.css','/preferences.js','/interface.js','/icons.js','/sample1.webp']) {
+  for (const path of ['/','/dm400.woff','/plant.webp','/shape.js','/cloud.js','/plant-names.js','/names-core.js','/care.js','/history.js','/library.js','/aruco.js','/measure-core.js','/measure.js','/app.js','/crop.js','/style.css','/appearance.css','/preferences.js','/interface.js','/icons.js','/sample1.webp']) {
     assert.equal((await request(path)).status, 200);
   }
   for (const path of ['/.env','/../.env','/server.js','/package.json']) {
